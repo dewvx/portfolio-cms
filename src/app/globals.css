@@ -1,0 +1,332 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-blueprint: #1557d6;
+  --color-blueprint-vivid: #0f52e8;
+  --color-navy-deep: #071a42;
+  --color-navy-mid: #0d348c;
+  --color-paper: #fffdf9;
+  --color-paper-soft: #f6f8fc;
+  --color-kraft: #d8b486;
+  --color-kraft-dark: #a67c4e;
+  --color-sticker-yellow: #ffd23f;
+  --color-clip-pink: #ff4fa3;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+
+  --font-sans: var(--font-noto-sans-thai), var(--font-space-grotesk), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-noto-sans-thai), system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #1557d6;
+  color: #0f172a;
+  font-family: var(--font-noto-sans-thai), var(--font-space-grotesk), system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-space-grotesk), var(--font-noto-sans-thai), system-ui, sans-serif;
+}
+
+.font-editorial {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+}
+
+/* Blueprint Royal Blue Cutting-Mat Grid */
+.blueprint-grid {
+  background-color: #1557d6;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% 15%, rgba(96, 165, 250, 0.28) 0%, rgba(21, 87, 214, 0) 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 128px 128px, 128px 128px, 32px 32px, 32px 32px;
+}
+
+/* Deep Navy Dark Contrast Grid */
+.navy-grid {
+  background-color: #071a42;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 22% 18%, rgba(56, 189, 248, 0.22) 0%, rgba(13, 52, 140, 0.18) 38%, rgba(7, 26, 66, 0) 72%),
+    radial-gradient(ellipse 65% 55% at 82% 72%, rgba(15, 82, 232, 0.34) 0%, rgba(7, 26, 66, 0) 70%),
+    linear-gradient(to right, rgba(147, 197, 253, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(147, 197, 253, 0.11) 1px, transparent 1px),
+    linear-gradient(160deg, #071a42 0%, #0a2564 52%, #0d348c 100%);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+}
+
+/* Light Warm Paper Grid */
+.paper-grid {
+  background-color: #fffdf9;
+  background-image:
+    radial-gradient(circle at 85% 15%, rgba(21, 87, 214, 0.07) 0%, transparent 45%),
+    radial-gradient(circle at 12% 88%, rgba(255, 210, 63, 0.12) 0%, transparent 40%),
+    linear-gradient(to right, rgba(21, 87, 214, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 87, 214, 0.085) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+/* Subtle Graph Paper inside notebooks */
+.notebook-grid {
+  background-color: #fffdf9;
+  background-image:
+    linear-gradient(to right, rgba(21, 87, 214, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 87, 214, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Ruled Note Paper */
+.lined-paper {
+  background-color: #fffdf9;
+  background-image:
+    linear-gradient(to bottom, transparent 27px, rgba(21, 87, 214, 0.16) 28px);
+  background-size: 100% 28px;
+}
+
+/* Desk Kraft Clipboard Texture */
+.kraft-board {
+  background-color: #d8b486;
+  background-image:
+    repeating-linear-gradient(
+      92deg,
+      rgba(166, 124, 78, 0.08) 0px,
+      rgba(166, 124, 78, 0.08) 2px,
+      transparent 2px,
+      transparent 14px
+    ),
+    linear-gradient(145deg, #e2c398 0%, #d8b486 48%, #c79f6f 100%);
+  box-shadow:
+    0 24px 48px -18px rgba(7, 26, 66, 0.45),
+    inset 0 2px 0 rgba(255, 250, 238, 0.55),
+    inset 0 -4px 10px rgba(120, 82, 38, 0.25);
+}
+
+/* Tactile Paper Sheet & Center Fold */
+.paper-sheet {
+  background-color: #fffdf9;
+  box-shadow:
+    0 24px 52px -18px rgba(7, 26, 66, 0.42),
+    0 6px 14px -6px rgba(7, 26, 66, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.paper-fold {
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 47%,
+      rgba(7, 26, 66, 0.04) 49.5%,
+      rgba(255, 255, 255, 0.65) 50.2%,
+      rgba(7, 26, 66, 0.025) 51.5%,
+      transparent 54%
+    );
+}
+
+/* Decorative Torn Edge placed BELOW / OUTSIDE content so text is never clipped */
+.torn-paper {
+  position: relative;
+}
+
+.torn-paper::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 10px;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L120 0 L120 4 L112 11 L104 4 L95 10 L86 3 L78 11 L69 5 L60 11 L52 4 L43 10 L35 3 L26 10 L17 4 L9 11 L0 4 Z' fill='%23FFFDF9'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 120px 10px;
+  filter: drop-shadow(0 3px 3px rgba(7, 26, 66, 0.14));
+}
+
+/* Subtle Torn Edge accent at top of a secondary note */
+.torn-paper-top {
+  position: relative;
+}
+
+.torn-paper-top::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -7px;
+  height: 8px;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 L100 10 L100 6 L91 1 L82 6 L73 1 L64 7 L55 2 L46 6 L37 1 L28 7 L19 2 L10 6 L0 2 Z' fill='%23FFFDF9'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 100px 8px;
+}
+
+/* Hard Tactile Sticker Shadow */
+.sticker-shadow {
+  box-shadow: 4px 4px 0 rgba(7, 26, 66, 0.9);
+}
+
+.sticker-shadow-sm {
+  box-shadow: 2.5px 2.5px 0 rgba(7, 26, 66, 0.9);
+}
+
+/* Photoshop / Figma Selection Bounding Box */
+.selection-box {
+  position: relative;
+  border: 2px solid rgba(21, 87, 214, 0.65);
+}
+
+/* 3D Translucent Glowing Glass Folder (Dark Contrast Zone) */
+.glass-folder {
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.glass-folder-back {
+  background: linear-gradient(155deg, rgba(29, 78, 216, 0.52) 0%, rgba(13, 52, 140, 0.78) 100%);
+  border: 1px solid rgba(147, 197, 253, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.glass-folder-peeks {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: bottom center;
+}
+
+.glass-folder-flap {
+  background: linear-gradient(
+    145deg,
+    rgba(56, 189, 248, 0.34) 0%,
+    rgba(15, 82, 232, 0.42) 48%,
+    rgba(13, 52, 140, 0.68) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(125, 211, 252, 0.68);
+  box-shadow:
+    0 18px 34px -12px rgba(2, 12, 36, 0.78),
+    0 0 22px -4px rgba(56, 189, 248, 0.36),
+    inset 0 2px 1px rgba(255, 255, 255, 0.48),
+    inset 0 -10px 24px rgba(7, 26, 66, 0.35);
+  transform-origin: bottom center;
+  transform: rotateX(-12deg);
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    box-shadow 240ms ease,
+    background 240ms ease;
+}
+
+.glass-folder:hover .glass-folder-flap,
+.glass-folder:focus-visible .glass-folder-flap {
+  transform: rotateX(-24deg) translateY(2px);
+  border-color: rgba(186, 230, 253, 0.95);
+  box-shadow:
+    0 24px 40px -12px rgba(2, 12, 36, 0.85),
+    0 0 32px -2px rgba(56, 189, 248, 0.58),
+    inset 0 2px 2px rgba(255, 255, 255, 0.65);
+}
+
+.glass-folder:hover .glass-folder-peeks,
+.glass-folder:focus-visible .glass-folder-peeks {
+  transform: translateY(-10px) scale(1.03);
+}
+
+.glass-folder-active .glass-folder-flap {
+  background: linear-gradient(
+    145deg,
+    rgba(56, 189, 248, 0.48) 0%,
+    rgba(15, 82, 232, 0.58) 50%,
+    rgba(21, 87, 214, 0.78) 100%
+  );
+  border-color: #ffd23f;
+  box-shadow:
+    0 22px 42px -12px rgba(2, 12, 36, 0.85),
+    0 0 34px -4px rgba(56, 189, 248, 0.68),
+    0 0 0 1px rgba(255, 210, 63, 0.45),
+    inset 0 2px 2px rgba(255, 255, 255, 0.7);
+  transform: rotateX(-20deg);
+}
+
+.glass-folder-active .glass-folder-peeks {
+  transform: translateY(-12px) scale(1.04);
+}
+
+/* Tactile Binder Clip Card Tilt & Lift */
+.project-card-tilt {
+  transform: rotate(var(--card-tilt, 0deg));
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms ease;
+}
+
+.project-card-tilt:hover,
+.project-card-tilt:focus-visible {
+  transform: rotate(0deg) translateY(-8px);
+  box-shadow: 0 28px 46px -16px rgba(2, 10, 30, 0.62);
+}
+
+/* Focus Area Card Tilt */
+.focus-card-tilt {
+  transform: rotate(var(--focus-tilt, 0deg));
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms ease;
+}
+
+.focus-card-tilt:hover {
+  transform: rotate(0deg) translateY(-6px);
+  box-shadow: 0 26px 40px -16px rgba(7, 26, 66, 0.48);
+}
+
+/* Punch hole edge strip */
+.punch-holes {
+  background-image: radial-gradient(circle at center, #1557d6 0 7px, rgba(7, 26, 66, 0.25) 7.5px, transparent 8.5px);
+  background-size: 40px 24px;
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+.punch-holes-navy {
+  background-image: radial-gradient(circle at center, #092259 0 5.5px, rgba(7, 26, 66, 0.22) 6px, transparent 7px);
+  background-size: 28px 18px;
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+/* Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .glass-folder-peeks,
+  .glass-folder-flap,
+  .project-card-tilt,
+  .focus-card-tilt {
+    transition: none !important;
+  }
+
+  .glass-folder:hover .glass-folder-flap,
+  .glass-folder:focus-visible .glass-folder-flap,
+  .glass-folder:hover .glass-folder-peeks,
+  .glass-folder:focus-visible .glass-folder-peeks,
+  .glass-folder-active .glass-folder-flap,
+  .glass-folder-active .glass-folder-peeks,
+  .project-card-tilt:hover,
+  .project-card-tilt:focus-visible,
+  .focus-card-tilt:hover {
+    transform: none !important;
+  }
+}
