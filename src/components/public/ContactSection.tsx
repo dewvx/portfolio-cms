@@ -47,7 +47,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
               พร้อมร่วมงานหรือพูดคุยไอเดียใหม่
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-blue-100 sm:text-base">
-              หากสนใจร่วมงานด้าน Brand Identity, UI/UX หรือโปรเจกต์ออกแบบพิเศษ สามารถส่งอีเมลหรือติดตามช่องทางด้านล่างได้เลยครับ
+              หากสนใจร่วมงานด้าน Full-Stack Web Development, UI/UX หรือโปรเจกต์ออกแบบ สามารถส่งอีเมลหรือติดตามช่องทางด้านล่างได้เลยครับ
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
