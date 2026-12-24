@@ -68,10 +68,24 @@ describe('web crypto session tokens', () => {
   it('rejects tampered signature', async () => {
     const token = await signSessionToken(samplePayload, SECRET);
     const [payloadPart, sigPart] = token.split('.');
-    const flippedLastChar = sigPart.endsWith('A') ? 'B' : 'A';
-    const tampered = `${payloadPart}.${sigPart.slice(0, -1)}${flippedLastChar}`;
+    const flippedFirstChar = sigPart[0] === 'A' ? 'B' : 'A';
+    const tampered = `${payloadPart}.${flippedFirstChar}${sigPart.slice(1)}`;
 
     expect(await verifySessionToken(tampered, SECRET, nowSec * 1000)).toBeNull();
+  });
+
+  it('rejects non-canonical base64url trailing bits in signature', async () => {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const token = await signSessionToken(samplePayload, SECRET);
+    const [payloadPart, sigPart] = token.split('.');
+    const lastCharIndex = alphabet.indexOf(sigPart[sigPart.length - 1]);
+    expect(lastCharIndex).toBeGreaterThanOrEqual(0);
+    // Flip bit 0 of the 2 unused trailing bits in a 43-char (258-bit) SHA-256 base64url signature
+    const nonCanonicalLastChar = alphabet[lastCharIndex ^ 1];
+    const nonCanonicalToken = `${payloadPart}.${sigPart.slice(0, -1)}${nonCanonicalLastChar}`;
+
+    expect(nonCanonicalToken).not.toBe(token);
+    expect(await verifySessionToken(nonCanonicalToken, SECRET, nowSec * 1000)).toBeNull();
   });
 
   it('rejects tampered payload', async () => {
