@@ -1,7 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { FocusAreasSection } from '@/components/public/FocusAreasSection';
 import { MarkdownContent, safeUrlTransform } from '@/components/public/MarkdownContent';
+import { trapFocusOnTab } from '@/components/public/ProjectGalleryLightbox';
 import { TopNav } from '@/components/public/TopNav';
 import { WorksSection } from '@/components/public/WorksSection';
 import type { ProjectDTO } from '@/server/services/project.service';
@@ -204,5 +208,92 @@ describe('TopNav', () => {
     expect(html).toContain('href="/#focus-areas"');
     expect(html).toContain('href="/#works"');
     expect(html).toContain('href="/#contact"');
+  });
+});
+
+describe('FocusAreasSection', () => {
+  it('aligns SVG pushpin thread coordinates to desktopCols on partial rows with non-scaling-stroke', () => {
+    const areas = Array.from({ length: 5 }, (_, i) => ({
+      id: `fa-${i + 1}`,
+      title: `Focus ${i + 1}`,
+      description: `Description ${i + 1}`,
+      imageUrl: `/api/media/focus-${i + 1}.png`,
+      sortOrder: i + 1,
+      isVisible: true,
+    }));
+
+    const html = renderToStaticMarkup(createElement(FocusAreasSection, { focusAreas: areas }));
+    const pathMatches = Array.from(html.matchAll(/<path[^>]*d="(M [^"]+)"[^>]*>/g));
+
+    // Row 1 (3 cards) has 2 segments; partial Row 2 (2 cards in 3-col grid) has 1 segment.
+    expect(pathMatches).toHaveLength(3);
+    expect(pathMatches[2][1]).toMatch(/^M 166\.67 /);
+    expect(pathMatches[2][1]).toMatch(/ 500 \d+$/);
+    expect(html).toContain('vector-effect="non-scaling-stroke"');
+  });
+});
+
+describe('WorksSection 3D glass folder perspective', () => {
+  it('places perspective: 900px on the direct parent stage of .glass-folder-flap', () => {
+    const css = fs.readFileSync(path.resolve(process.cwd(), 'src/app/globals.css'), 'utf8');
+    const stageBlock = css.match(/\.glass-folder-stage\s*\{[^}]*\}/);
+    const folderBlock = css.match(/\.glass-folder\s*\{[^}]*\}/);
+
+    expect(stageBlock?.[0]).toContain('perspective: 900px');
+    expect(folderBlock?.[0]).not.toContain('perspective:');
+
+    const html = renderToStaticMarkup(
+      createElement(WorksSection, {
+        categories: [],
+        projects: [],
+        folderPreviews: { all: [] },
+      }),
+    );
+
+    expect(html).toMatch(/class="glass-folder-stage[^"]*"[^>]*>[\s\S]*?glass-folder-flap/);
+  });
+});
+
+describe('ProjectGalleryLightbox focus trap', () => {
+  function makeButton(visible = true) {
+    return {
+      focus: vi.fn(),
+      getClientRects: () => ({ length: visible ? 1 : 0 }),
+    };
+  }
+
+  it('wraps Tab and Shift+Tab within visible dialog controls and recovers escaped focus', () => {
+    const closeBtn = makeButton(true);
+    const hiddenBtn = makeButton(false);
+    const prevBtn = makeButton(true);
+    const nextBtn = makeButton(true);
+    const visibleSet = new Set([closeBtn, prevBtn, nextBtn]);
+
+    const outsideEl = makeButton(true);
+    const dialog = {
+      contains: (node: ReturnType<typeof makeButton> | null) =>
+        Boolean(node && visibleSet.has(node)),
+      focus: vi.fn(),
+      querySelectorAll: () => [closeBtn, hiddenBtn, prevBtn, nextBtn],
+    };
+
+    const tabForwardFromLast = { key: 'Tab', shiftKey: false, preventDefault: vi.fn() };
+    trapFocusOnTab(dialog, tabForwardFromLast, nextBtn);
+    expect(tabForwardFromLast.preventDefault).toHaveBeenCalledTimes(1);
+    expect(closeBtn.focus).toHaveBeenCalledTimes(1);
+
+    const tabBackwardFromFirst = { key: 'Tab', shiftKey: true, preventDefault: vi.fn() };
+    trapFocusOnTab(dialog, tabBackwardFromFirst, closeBtn);
+    expect(tabBackwardFromFirst.preventDefault).toHaveBeenCalledTimes(1);
+    expect(nextBtn.focus).toHaveBeenCalledTimes(1);
+
+    const tabMiddle = { key: 'Tab', shiftKey: false, preventDefault: vi.fn() };
+    trapFocusOnTab(dialog, tabMiddle, prevBtn);
+    expect(tabMiddle.preventDefault).not.toHaveBeenCalled();
+
+    const escapedFocus = { key: 'Tab', shiftKey: false, preventDefault: vi.fn() };
+    trapFocusOnTab(dialog, escapedFocus, outsideEl);
+    expect(escapedFocus.preventDefault).toHaveBeenCalledTimes(1);
+    expect(closeBtn.focus).toHaveBeenCalledTimes(2);
   });
 });

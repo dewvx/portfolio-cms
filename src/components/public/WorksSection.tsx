@@ -36,7 +36,7 @@ function GlassFolderCard({ label, count, previews, isActive, onSelect }: GlassFo
         isActive ? 'glass-folder-active' : ''
       }`}
     >
-      <div className="relative h-36 w-full sm:h-40">
+      <div className="glass-folder-stage relative h-36 w-full sm:h-40">
         {/* Count badge pinned top-right */}
         <span
           className={`font-display absolute -right-1.5 -top-3 z-30 flex h-8 min-w-8 items-center justify-center rounded-full border-2 px-1.5 text-xs font-bold shadow-md ${

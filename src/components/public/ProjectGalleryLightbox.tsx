@@ -1,8 +1,63 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { ProjectImage } from '@prisma/client';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
+
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+export type FocusableLike = {
+  focus: () => void;
+  getClientRects: () => { length: number };
+};
+
+export function trapFocusOnTab<T extends FocusableLike>(
+  dialog: {
+    contains: (node: T | null) => boolean;
+    focus: () => void;
+    querySelectorAll: (selector: string) => Iterable<T>;
+  },
+  event: { key: string; shiftKey: boolean; preventDefault: () => void },
+  activeElement: T | null,
+): void {
+  if (event.key !== 'Tab') {
+    return;
+  }
+
+  const focusables = Array.from(dialog.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+    (el) => el.getClientRects().length > 0,
+  );
+
+  if (focusables.length === 0) {
+    event.preventDefault();
+    dialog.focus();
+    return;
+  }
+
+  if (focusables.length === 1) {
+    event.preventDefault();
+    focusables[0].focus();
+    return;
+  }
+
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+
+  if (!activeElement || !dialog.contains(activeElement)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+    return;
+  }
+
+  if (event.shiftKey && activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
 
 export type ProjectGalleryLightboxProps = {
   images: ProjectImage[];
@@ -12,6 +67,7 @@ export type ProjectGalleryLightboxProps = {
 export function ProjectGalleryLightbox({ images, projectTitle }: ProjectGalleryLightboxProps) {
   const sortedImages = [...images].sort((a, b) => a.sortOrder - b.sortOrder);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const lastIndexRef = useRef<number | null>(null);
@@ -62,6 +118,18 @@ export function ProjectGalleryLightbox({ images, projectTitle }: ProjectGalleryL
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
         showNext();
+      } else if (event.key === 'Tab' && dialogRef.current) {
+        const dialog = dialogRef.current;
+        const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        trapFocusOnTab(
+          {
+            contains: (node) => dialog.contains(node),
+            focus: () => dialog.focus(),
+            querySelectorAll: (selector) => dialog.querySelectorAll<HTMLElement>(selector),
+          },
+          event,
+          active,
+        );
       }
     };
 
@@ -128,6 +196,8 @@ export function ProjectGalleryLightbox({ images, projectTitle }: ProjectGalleryL
 
       {isOpen && activeImage && (
         <div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={`ภาพขยาย ${activeIndex + 1} จาก ${sortedImages.length}`}

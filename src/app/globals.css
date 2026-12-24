@@ -189,8 +189,11 @@ body {
 
 /* 3D Translucent Glowing Glass Folder (Dark Contrast Zone) */
 .glass-folder {
+  display: flex;
+}
+
+.glass-folder-stage {
   perspective: 900px;
-  transform-style: preserve-3d;
 }
 
 .glass-folder-back {

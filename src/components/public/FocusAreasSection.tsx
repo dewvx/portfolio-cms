@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import React, { type CSSProperties } from 'react';
 import type { FocusArea } from '@prisma/client';
 import { Layers } from 'lucide-react';
 import { PushPin, SparkleStar } from './CraftOrnaments';
@@ -79,13 +79,13 @@ export function FocusAreasSection({ focusAreas }: FocusAreasSectionProps) {
                   >
                     {row.slice(0, -1).map((_, idx) => {
                       const pinY = (globalIndex: number) => [22, 62, 30, 54][globalIndex % 4];
-                      const x1 = ((idx + 0.5) / row.length) * 1000;
-                      const x2 = ((idx + 1.5) / row.length) * 1000;
+                      const x1 = Number((((idx + 0.5) / desktopCols) * 1000).toFixed(2));
+                      const x2 = Number((((idx + 1.5) / desktopCols) * 1000).toFixed(2));
                       const globalIdx1 = rowIndex * desktopCols + idx;
                       const globalIdx2 = rowIndex * desktopCols + idx + 1;
                       const y1 = pinY(globalIdx1);
                       const y2 = pinY(globalIdx2);
-                      const cx = (x1 + x2) / 2;
+                      const cx = Number(((x1 + x2) / 2).toFixed(2));
                       const cy = Math.max(4, Math.min(y1, y2) - 22);
                       return (
                         <path
@@ -95,6 +95,7 @@ export function FocusAreasSection({ focusAreas }: FocusAreasSectionProps) {
                           stroke="#071A42"
                           strokeWidth="2.5"
                           strokeLinecap="round"
+                          vectorEffect="non-scaling-stroke"
                         />
                       );
                     })}
