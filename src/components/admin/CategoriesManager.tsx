@@ -146,6 +146,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
       });
       if (!response.ok) {
         setError(await extractApiError(response, 'ลบหมวดหมู่ไม่สำเร็จ'));
+        setDeleteTarget(null);
         return;
       }
       const result = (await response.json()) as { uncategorizedCount?: number };
@@ -159,6 +160,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
       setDeleteTarget(null);
     } catch {
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+      setDeleteTarget(null);
     } finally {
       setIsDeleting(false);
     }

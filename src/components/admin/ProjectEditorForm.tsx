@@ -87,6 +87,7 @@ export function ProjectEditorForm({
   const [queuedFiles, setQueuedFiles] = useState<QueuedGalleryFile[]>([]);
   const [isGalleryDragging, setIsGalleryDragging] = useState(false);
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
+  const [isReorderingGallery, setIsReorderingGallery] = useState(false);
   const [imageBusyId, setImageBusyId] = useState<string | null>(null);
 
   // Save/feedback state
@@ -291,13 +292,15 @@ export function ProjectEditorForm({
   };
 
   const handleMoveSavedImage = async (index: number, direction: 'up' | 'down') => {
-    if (!initialProject) return;
+    if (!initialProject || isReorderingGallery) return;
     const reordered = moveItem(savedImages, index, direction);
     if (reordered.every((item, idx) => item.id === savedImages[idx].id)) return;
 
     const previous = savedImages;
     setSavedImages(reordered);
+    setIsReorderingGallery(true);
     setError(null);
+    setNotice(null);
 
     try {
       const response = await fetch(`/api/admin/projects/${initialProject.id}/images/reorder`, {
@@ -312,6 +315,8 @@ export function ProjectEditorForm({
     } catch {
       setSavedImages(previous);
       setError('เกิดข้อผิดพลาดในการจัดลำดับรูปภาพ');
+    } finally {
+      setIsReorderingGallery(false);
     }
   };
 
@@ -327,6 +332,7 @@ export function ProjectEditorForm({
       );
       if (!response.ok) {
         setError(await extractApiError(response, 'ลบรูปภาพไม่สำเร็จ'));
+        setDeleteImageTarget(null);
         return;
       }
       setSavedImages((prev) => prev.filter((img) => img.id !== deleteImageTarget.id));
@@ -334,6 +340,7 @@ export function ProjectEditorForm({
       setNotice('ลบรูปภาพออกจากแกลเลอรีแล้ว');
     } catch {
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+      setDeleteImageTarget(null);
     } finally {
       setIsDeletingImage(false);
     }
@@ -349,6 +356,7 @@ export function ProjectEditorForm({
       });
       if (!response.ok) {
         setError(await extractApiError(response, 'ลบผลงานไม่สำเร็จ'));
+        setConfirmDeleteProject(false);
         setIsDeletingProject(false);
         return;
       }
@@ -356,6 +364,7 @@ export function ProjectEditorForm({
       router.refresh();
     } catch {
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+      setConfirmDeleteProject(false);
       setIsDeletingProject(false);
     }
   };
@@ -408,6 +417,7 @@ export function ProjectEditorForm({
     };
 
     setIsSaving(true);
+    let didNavigate = false;
     try {
       if (mode === 'create') {
         const response = await fetch('/api/admin/projects', {
@@ -417,7 +427,6 @@ export function ProjectEditorForm({
         });
         if (!response.ok) {
           setError(await extractApiError(response, 'สร้างผลงานไม่สำเร็จ'));
-          setIsSaving(false);
           return;
         }
         const created = (await response.json()) as ProjectDTO;
@@ -452,6 +461,7 @@ export function ProjectEditorForm({
               )}`
             : `/admin/projects/${created.id}`;
 
+        didNavigate = true;
         router.push(nextUrl);
         router.refresh();
         return;
@@ -465,7 +475,6 @@ export function ProjectEditorForm({
       });
       if (!response.ok) {
         setError(await extractApiError(response, 'บันทึกการแก้ไขไม่สำเร็จ'));
-        setIsSaving(false);
         return;
       }
 
@@ -477,7 +486,9 @@ export function ProjectEditorForm({
     } catch {
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
     } finally {
-      setIsSaving(false);
+      if (!didNavigate) {
+        setIsSaving(false);
+      }
     }
   };
 
@@ -925,7 +936,7 @@ export function ProjectEditorForm({
                           <button
                             type="button"
                             aria-label={`เลื่อนรูปที่ ${index + 1} ขึ้น`}
-                            disabled={index === 0 || busy}
+                            disabled={index === 0 || busy || isReorderingGallery}
                             onClick={() => void handleMoveSavedImage(index, 'up')}
                             className="rounded border border-slate-200 p-1 text-slate-600 hover:bg-slate-100 disabled:opacity-30"
                           >
@@ -934,7 +945,7 @@ export function ProjectEditorForm({
                           <button
                             type="button"
                             aria-label={`เลื่อนรูปที่ ${index + 1} ลง`}
-                            disabled={index === savedImages.length - 1 || busy}
+                            disabled={index === savedImages.length - 1 || busy || isReorderingGallery}
                             onClick={() => void handleMoveSavedImage(index, 'down')}
                             className="rounded border border-slate-200 p-1 text-slate-600 hover:bg-slate-100 disabled:opacity-30"
                           >

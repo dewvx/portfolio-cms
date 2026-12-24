@@ -180,6 +180,7 @@ export function ProjectsManager({ initialProjects, categories }: ProjectsManager
       });
       if (!response.ok) {
         setError(await extractApiError(response, 'ลบผลงานไม่สำเร็จ'));
+        setDeleteTarget(null);
         return;
       }
       setProjects((prev) => prev.filter((item) => item.id !== deleteTarget.id));
@@ -187,6 +188,7 @@ export function ProjectsManager({ initialProjects, categories }: ProjectsManager
       setDeleteTarget(null);
     } catch {
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+      setDeleteTarget(null);
     } finally {
       setIsDeleting(false);
     }

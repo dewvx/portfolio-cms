@@ -100,9 +100,12 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
   const [focusVisible, setFocusVisible] = useState(true);
   const [isSavingFocus, setIsSavingFocus] = useState(false);
 
-  // Shared delete dialog
+  // Shared delete dialog & per-list reorder locks
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isReorderingExperiences, setIsReorderingExperiences] = useState(false);
+  const [isReorderingSkills, setIsReorderingSkills] = useState(false);
+  const [isReorderingFocus, setIsReorderingFocus] = useState(false);
 
   const flashNotice = (message: string) => {
     setError(null);
@@ -124,8 +127,12 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
         return;
       }
       const updated = (await response.json()) as SiteProfileDTO;
-      setProfileImageUrl(updated.profileImageUrl);
-      setContactQrImageUrl(updated.contactQrImageUrl);
+      if ('profileImageUrl' in payload) {
+        setProfileImageUrl(updated.profileImageUrl);
+      }
+      if ('contactQrImageUrl' in payload) {
+        setContactQrImageUrl(updated.contactQrImageUrl);
+      }
       flashNotice(successMessage);
     } catch {
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
@@ -253,10 +260,14 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
   };
 
   const handleReorderExperiences = async (index: number, direction: 'up' | 'down') => {
+    if (isReorderingExperiences) return;
     const reordered = moveItem(experiences, index, direction);
     if (reordered.every((item, idx) => item.id === experiences[idx].id)) return;
     const previous = experiences;
     setExperiences(reordered);
+    setIsReorderingExperiences(true);
+    setError(null);
+    setNotice(null);
     try {
       const response = await fetch('/api/admin/experiences/reorder', {
         method: 'POST',
@@ -270,6 +281,8 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
     } catch {
       setExperiences(previous);
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+    } finally {
+      setIsReorderingExperiences(false);
     }
   };
 
@@ -317,10 +330,14 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
   };
 
   const handleReorderSkills = async (index: number, direction: 'up' | 'down') => {
+    if (isReorderingSkills) return;
     const reordered = moveItem(skills, index, direction);
     if (reordered.every((item, idx) => item.id === skills[idx].id)) return;
     const previous = skills;
     setSkills(reordered);
+    setIsReorderingSkills(true);
+    setError(null);
+    setNotice(null);
     try {
       const response = await fetch('/api/admin/skills/reorder', {
         method: 'POST',
@@ -334,6 +351,8 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
     } catch {
       setSkills(previous);
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+    } finally {
+      setIsReorderingSkills(false);
     }
   };
 
@@ -409,10 +428,14 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
   };
 
   const handleReorderFocusAreas = async (index: number, direction: 'up' | 'down') => {
+    if (isReorderingFocus) return;
     const reordered = moveItem(focusAreas, index, direction);
     if (reordered.every((item, idx) => item.id === focusAreas[idx].id)) return;
     const previous = focusAreas;
     setFocusAreas(reordered);
+    setIsReorderingFocus(true);
+    setError(null);
+    setNotice(null);
     try {
       const response = await fetch('/api/admin/focus-areas/reorder', {
         method: 'POST',
@@ -426,6 +449,8 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
     } catch {
       setFocusAreas(previous);
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+    } finally {
+      setIsReorderingFocus(false);
     }
   };
 
@@ -446,6 +471,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
       const response = await fetch(endpoint, { method: 'DELETE' });
       if (!response.ok) {
         setError(await extractApiError(response, 'ลบข้อมูลไม่สำเร็จ'));
+        setDeleteTarget(null);
         return;
       }
 
@@ -465,6 +491,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
       setDeleteTarget(null);
     } catch {
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+      setDeleteTarget(null);
     } finally {
       setIsDeleting(false);
     }
@@ -865,7 +892,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
                         <button
                           type="button"
                           aria-label={`เลื่อนประสบการณ์ "${item.title}" ขึ้น`}
-                          disabled={idx === 0}
+                          disabled={isReorderingExperiences || idx === 0}
                           onClick={() => void handleReorderExperiences(idx, 'up')}
                           className="rounded p-0.5 text-slate-500 hover:bg-slate-200 disabled:opacity-30"
                         >
@@ -874,7 +901,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
                         <button
                           type="button"
                           aria-label={`เลื่อนประสบการณ์ "${item.title}" ลง`}
-                          disabled={idx === experiences.length - 1}
+                          disabled={isReorderingExperiences || idx === experiences.length - 1}
                           onClick={() => void handleReorderExperiences(idx, 'down')}
                           className="rounded p-0.5 text-slate-500 hover:bg-slate-200 disabled:opacity-30"
                         >
@@ -986,7 +1013,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
                         <button
                           type="button"
                           aria-label={`เลื่อนทักษะ "${item.name}" ขึ้น`}
-                          disabled={idx === 0}
+                          disabled={isReorderingSkills || idx === 0}
                           onClick={() => void handleReorderSkills(idx, 'up')}
                           className="rounded p-0.5 text-slate-500 hover:bg-slate-200 disabled:opacity-30"
                         >
@@ -995,7 +1022,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
                         <button
                           type="button"
                           aria-label={`เลื่อนทักษะ "${item.name}" ลง`}
-                          disabled={idx === skills.length - 1}
+                          disabled={isReorderingSkills || idx === skills.length - 1}
                           onClick={() => void handleReorderSkills(idx, 'down')}
                           className="rounded p-0.5 text-slate-500 hover:bg-slate-200 disabled:opacity-30"
                         >
@@ -1142,7 +1169,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
                       <button
                         type="button"
                         aria-label={`เลื่อน Focus Area "${area.title}" ขึ้น`}
-                        disabled={idx === 0}
+                        disabled={isReorderingFocus || idx === 0}
                         onClick={() => void handleReorderFocusAreas(idx, 'up')}
                         className="rounded p-0.5 text-slate-500 hover:bg-slate-200 disabled:opacity-30"
                       >
@@ -1151,7 +1178,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
                       <button
                         type="button"
                         aria-label={`เลื่อน Focus Area "${area.title}" ลง`}
-                        disabled={idx === focusAreas.length - 1}
+                        disabled={isReorderingFocus || idx === focusAreas.length - 1}
                         onClick={() => void handleReorderFocusAreas(idx, 'down')}
                         className="rounded p-0.5 text-slate-500 hover:bg-slate-200 disabled:opacity-30"
                       >
