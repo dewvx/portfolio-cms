@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+data/*.db*
+data/uploads/
+coverage/
+*.log
+*.tsbuildinfo
+.superpowers/
