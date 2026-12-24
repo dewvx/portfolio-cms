@@ -369,6 +369,19 @@ describe('middleware, auth, and protected admin API routes', () => {
       const meAfterLogout = await meGET();
       expect(meAfterLogout.status).toBe(401);
     });
+
+    it('normalizes mixed-case email on login and succeeds', async () => {
+      const res = await loginPOST(
+        jsonRequest('http://localhost/api/auth/login', 'POST', {
+          email: '  Admin@Portfolio.LOCAL  ',
+          password: 'admin1234',
+        }),
+      );
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.admin.email).toBe('admin@portfolio.local');
+      expect(cookieJar.get(SESSION_COOKIE_NAME)?.value).toBeTruthy();
+    });
   });
 
   describe('projects routes', () => {

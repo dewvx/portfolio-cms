@@ -488,7 +488,9 @@ export async function seedDatabase(
   uploadsDir: string,
   env: { adminEmail?: string; adminPassword?: string } = {},
 ): Promise<void> {
-  const adminEmail = (env.adminEmail || process.env.ADMIN_EMAIL || 'admin@portfolio.local').trim();
+  const adminEmail = (env.adminEmail || process.env.ADMIN_EMAIL || 'admin@portfolio.local')
+    .trim()
+    .toLowerCase();
   const adminPassword = env.adminPassword || process.env.ADMIN_PASSWORD || 'admin1234';
 
   writeSeedAssets(uploadsDir);

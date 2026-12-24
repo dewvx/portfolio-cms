@@ -84,11 +84,11 @@ export function ContactSection({ profile }: ContactSectionProps) {
                 className="pointer-events-none absolute -top-3 left-1/2 z-10 h-5 w-16 -translate-x-1/2 -rotate-3 border border-[#071A42]/25 bg-[#FF4FA3]/85 shadow-sm"
               />
               <div className="rotate-2 rounded-xl border-2 border-[#071A42] bg-[#FFD23F] p-3 text-center text-[#071A42] sticker-shadow transition-transform duration-300 hover:rotate-0">
-                <div className="h-36 w-36 overflow-hidden rounded-lg border-2 border-[#071A42] bg-[#FFFDF9]">
+                <div className="h-36 w-36 overflow-hidden rounded-lg border-2 border-[#071A42] bg-[#FFFDF9] p-1">
                   <img
                     src={profile.contactQrImageUrl}
                     alt={`QR Code สำหรับติดต่อ ${profile.siteName}`}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                 </div>
                 <p className="mt-2 text-xs font-bold">สแกนเพื่อติดต่อ</p>

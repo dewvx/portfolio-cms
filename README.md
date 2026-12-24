@@ -86,7 +86,7 @@ If seeded with the default values from `.env.example`:
 ## Feature & Route Overview
 
 ### Public Routes
-- **`/`** — Portfolio landing page featuring Hero banner, About (bio, profile metadata, Experience timeline, Skills), Focus Areas, Works showcase (with category filtering and search), and Contact section (email, links, QR image). Section visibility is configurable from the admin panel.
+- **`/`** — Portfolio landing page featuring Hero banner, About (bio, profile metadata, Experience timeline, Skills), Focus Areas, Works showcase (with category folder filtering), and Contact section (email, links, QR image). Section visibility is configurable from the admin panel.
 - **`/works/[slug]`** — Case study detail page with Markdown rendering (`react-markdown` + `remark-gfm`), project metadata (year, role, client, category, tags, external links), an interactive image gallery lightbox, and dynamic Open Graph metadata (`og:image`, title, summary).
 - **`/api/media/[filename]`** — Serves uploaded and seeded image assets (`jpg`, `jpeg`, `png`, `webp`, `gif`) from `StorageAdapter` with strict filename regex validation (`SAFE_MEDIA_FILENAME_REGEX`), `X-Content-Type-Options: nosniff`, and immutable caching headers.
 

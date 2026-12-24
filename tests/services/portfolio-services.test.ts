@@ -170,6 +170,26 @@ describe('domain services layer', () => {
     expect(isValidSlug(project.slug)).toBe(true);
   });
 
+  it("reserves slug 'all' for explicit category slugs and falls back to category-<6chars> when auto-slugifying 'All'", async () => {
+    await expect(
+      createCategory({ name: 'Everything', slug: 'all' }, deps()),
+    ).rejects.toThrow("Slug 'all' is reserved");
+    await expect(
+      createCategory({ name: 'Everything', slug: 'all' }, deps()),
+    ).rejects.toBeInstanceOf(ValidationError);
+
+    const cat = await createCategory({ name: 'All' }, deps());
+    expect(cat.slug).toMatch(/^category-[a-z0-9]{6}$/);
+    expect(cat.slug).not.toBe('all');
+
+    await expect(
+      updateCategory(cat.id, { slug: 'all' }, deps()),
+    ).rejects.toThrow("Slug 'all' is reserved");
+    await expect(
+      updateCategory(cat.id, { slug: 'all' }, deps()),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
   it('deletes a category with 2 projects, returning uncategorizedCount: 2 and keeping both projects with categoryId null', async () => {
     const category = await createCategory({ name: 'Web Design', slug: 'web-design' }, deps());
     const p1 = await createProject(

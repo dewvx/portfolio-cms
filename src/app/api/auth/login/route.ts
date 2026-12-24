@@ -7,7 +7,7 @@ import { prisma } from '@/server/db/prisma';
 import { handleApiError, readJsonBody } from '@/server/lib/http';
 
 const loginSchema = z.object({
-  email: z.string().trim().email('Valid email is required'),
+  email: z.string().trim().toLowerCase().email('Valid email is required'),
   password: z.string().min(1, 'Password is required'),
 });
 

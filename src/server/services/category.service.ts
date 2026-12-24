@@ -58,8 +58,14 @@ export async function createCategory(
     if (!isValidSlug(slug)) {
       throw new ValidationError('Category slug must be lowercase ASCII letters, numbers, and hyphens');
     }
+    if (slug === 'all') {
+      throw new ValidationError("Slug 'all' is reserved");
+    }
   } else {
     slug = generateSlug(name, 'category');
+    if (slug === 'all') {
+      slug = generateSlug('', 'category');
+    }
   }
 
   const maxSort = await db.category.aggregate({ _max: { sortOrder: true } });
@@ -101,6 +107,9 @@ export async function updateCategory(
     const slug = input.slug.trim();
     if (!slug || !isValidSlug(slug)) {
       throw new ValidationError('Category slug must be lowercase ASCII letters, numbers, and hyphens');
+    }
+    if (slug === 'all') {
+      throw new ValidationError("Slug 'all' is reserved");
     }
     data.slug = slug;
   }
