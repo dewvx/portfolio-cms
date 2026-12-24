@@ -58,3 +58,11 @@ export function normalizeOptionalText(value: string | null | undefined): string 
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
 }
+
+export async function listPublishedProjectSlugs(db: PrismaClient): Promise<string[]> {
+  const rows = await db.project.findMany({
+    where: { isPublished: true },
+    select: { slug: true },
+  });
+  return rows.map((row) => row.slug);
+}

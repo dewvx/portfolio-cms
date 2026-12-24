@@ -3,9 +3,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { PrismaClient } from '@prisma/client';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hashPassword, verifyPassword } from '../../src/server/auth/password';
 import { ConflictError, NotFoundError, ValidationError } from '../../src/server/lib/errors';
+import * as revalidateModule from '../../src/server/lib/revalidate';
 import { isValidSlug } from '../../src/server/lib/slug';
 import {
   createCategory,
@@ -563,5 +564,58 @@ describe('domain services layer', () => {
     expect(stats.totalProjects).toBe(0);
     expect(stats.focusAreaCount).toBe(1);
     expect(stats.isDefaultPassword).toBe(true);
+  });
+
+  it('passes affected published project slugs to revalidatePortfolio on category and ordering mutations', async () => {
+    const revalidateSpy = vi.spyOn(revalidateModule, 'revalidatePortfolio');
+    try {
+      const catA = await createCategory({ name: 'Category A', slug: 'cat-a' }, deps());
+      const catB = await createCategory({ name: 'Category B', slug: 'cat-b' }, deps());
+
+      const p1 = await createProject(
+        { title: 'Pub A', slug: 'pub-a', summary: 's1', categoryId: catA.id, isPublished: true },
+        deps(),
+      );
+      const draftA = await createProject(
+        { title: 'Draft A', slug: 'draft-a', summary: 's2', categoryId: catA.id, isPublished: false },
+        deps(),
+      );
+      revalidateSpy.mockClear();
+
+      const p2 = await createProject(
+        { title: 'Pub B', slug: 'pub-b', summary: 's3', categoryId: catB.id, isPublished: true },
+        deps(),
+      );
+      expect(revalidateSpy).toHaveBeenLastCalledWith(expect.arrayContaining(['pub-a', 'pub-b']));
+      expect(revalidateSpy.mock.calls.at(-1)?.[0]).not.toContain('draft-a');
+
+      revalidateSpy.mockClear();
+      await updateCategory(catA.id, { name: 'Category A Renamed' }, deps());
+      expect(revalidateSpy).toHaveBeenLastCalledWith(['pub-a']);
+
+      revalidateSpy.mockClear();
+      await reorderProjects([p2.id, p1.id, draftA.id], deps());
+      expect(revalidateSpy).toHaveBeenLastCalledWith(expect.arrayContaining(['pub-a', 'pub-b']));
+      expect(revalidateSpy.mock.calls.at(-1)?.[0]).not.toContain('draft-a');
+
+      revalidateSpy.mockClear();
+      await updateProject(draftA.id, { isPublished: true }, deps());
+      expect(revalidateSpy).toHaveBeenLastCalledWith(
+        expect.arrayContaining(['pub-a', 'pub-b', 'draft-a']),
+      );
+
+      revalidateSpy.mockClear();
+      await deleteCategory(catA.id, deps());
+      expect(revalidateSpy).toHaveBeenLastCalledWith(expect.arrayContaining(['pub-a', 'draft-a']));
+      expect(revalidateSpy.mock.calls.at(-1)?.[0]).not.toContain('pub-b');
+
+      revalidateSpy.mockClear();
+      await deleteProject(p2.id, deps());
+      expect(revalidateSpy).toHaveBeenLastCalledWith(
+        expect.arrayContaining(['pub-b', 'pub-a', 'draft-a']),
+      );
+    } finally {
+      revalidateSpy.mockRestore();
+    }
   });
 });

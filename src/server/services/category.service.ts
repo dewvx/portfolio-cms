@@ -114,7 +114,11 @@ export async function updateCategory(
       where: { id },
       data,
     });
-    revalidatePortfolio();
+    const affectedProjects = await db.project.findMany({
+      where: { categoryId: id, isPublished: true },
+      select: { slug: true },
+    });
+    revalidatePortfolio(affectedProjects.map((project) => project.slug));
     return updated;
   } catch (err) {
     mapPrismaError(err, {
@@ -131,12 +135,20 @@ export async function deleteCategory(
   const db = resolveDb(deps);
 
   try {
-    const uncategorizedCount = await db.$transaction(async (tx) => {
-      const count = await tx.project.count({ where: { categoryId: id } });
+    const { uncategorizedCount, affectedSlugs } = await db.$transaction(async (tx) => {
+      const affectedProjects = await tx.project.findMany({
+        where: { categoryId: id },
+        select: { slug: true, isPublished: true },
+      });
       await tx.category.delete({ where: { id } });
-      return count;
+      return {
+        uncategorizedCount: affectedProjects.length,
+        affectedSlugs: affectedProjects
+          .filter((project) => project.isPublished)
+          .map((project) => project.slug),
+      };
     });
-    revalidatePortfolio();
+    revalidatePortfolio(affectedSlugs);
     return { deletedId: id, uncategorizedCount };
   } catch (err) {
     mapPrismaError(err, { notFound: 'Category not found' });

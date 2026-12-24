@@ -8,6 +8,7 @@ import { validateImageBuffer } from '../storage/validate-image';
 import {
   assertUniqueIds,
   cleanupMediaUrl,
+  listPublishedProjectSlugs,
   mapPrismaError,
   normalizeOptionalText,
   resolveAdapter,
@@ -299,7 +300,10 @@ export async function createProject(
       },
       include: PROJECT_INCLUDE,
     });
-    revalidatePortfolio([created.slug]);
+    const slugs = created.isPublished
+      ? Array.from(new Set([created.slug, ...(await listPublishedProjectSlugs(db))]))
+      : [created.slug];
+    revalidatePortfolio(slugs);
     return toProjectDTO(created);
   } catch (err) {
     mapPrismaError(err, { conflict: 'A project with this slug already exists' });
@@ -316,7 +320,13 @@ export async function updateProject(
 
   const existing = await db.project.findUnique({
     where: { id },
-    select: { id: true, slug: true, coverImageUrl: true },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      coverImageUrl: true,
+      isPublished: true,
+    },
   });
   if (!existing) {
     throw new NotFoundError('Project not found');
@@ -406,7 +416,16 @@ export async function updateProject(
     await cleanupMediaUrl(existing.coverImageUrl, db, adapter);
   }
 
-  revalidatePortfolio([existing.slug, updated.slug]);
+  const affectsPublishedNeighbors =
+    existing.isPublished !== updated.isPublished ||
+    (updated.isPublished &&
+      (existing.slug !== updated.slug ||
+        existing.title !== updated.title ||
+        existing.coverImageUrl !== updated.coverImageUrl));
+  const slugs = affectsPublishedNeighbors
+    ? Array.from(new Set([existing.slug, updated.slug, ...(await listPublishedProjectSlugs(db))]))
+    : Array.from(new Set([existing.slug, updated.slug]));
+  revalidatePortfolio(slugs);
   return toProjectDTO(updated);
 }
 
@@ -444,7 +463,10 @@ export async function deleteProject(
     await deleteIfUnreferenced(key, db, adapter);
   }
 
-  revalidatePortfolio([existing.slug]);
+  const slugs = existing.isPublished
+    ? Array.from(new Set([existing.slug, ...(await listPublishedProjectSlugs(db))]))
+    : [existing.slug];
+  revalidatePortfolio(slugs);
   return { deletedId: id, slug: existing.slug };
 }
 
@@ -464,7 +486,7 @@ export async function reorderProjects(orderedIds: string[], deps?: ServiceDeps):
         }),
       ),
     );
-    revalidatePortfolio();
+    revalidatePortfolio(await listPublishedProjectSlugs(db));
   } catch (err) {
     mapPrismaError(err, { notFound: 'One or more projects were not found' });
   }
