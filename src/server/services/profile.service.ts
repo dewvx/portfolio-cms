@@ -52,6 +52,7 @@ export type SiteProfileDTO = {
   aboutBio: string;
   profileImageUrl: string | null;
   profileMeta: ProfileMetaItem[];
+  resumeUrl: string | null;
   contactEmail: string;
   contactQrImageUrl: string | null;
   contactLinks: ContactLink[];
@@ -59,6 +60,7 @@ export type SiteProfileDTO = {
   showFocusAreas: boolean;
   showWorks: boolean;
   showContact: boolean;
+  showResume: boolean;
   updatedAt: Date;
 };
 
@@ -99,6 +101,7 @@ export type UpdateSiteProfileInput = Partial<{
   aboutBio: string;
   profileImageUrl: string | null;
   profileMeta: ProfileMetaItem[];
+  resumeUrl: string | null;
   contactEmail: string;
   contactQrImageUrl: string | null;
   contactLinks: ContactLinkInput[];
@@ -106,6 +109,7 @@ export type UpdateSiteProfileInput = Partial<{
   showFocusAreas: boolean;
   showWorks: boolean;
   showContact: boolean;
+  showResume: boolean;
 }>;
 
 export type UpdateSeoSettingsInput = Partial<{
@@ -265,6 +269,9 @@ export async function updateSiteProfile(
   if (input.profileMeta !== undefined) {
     data.profileMetaJson = JSON.stringify(input.profileMeta);
   }
+  if (input.resumeUrl !== undefined) {
+    data.resumeUrl = normalizeOptionalText(input.resumeUrl);
+  }
   if (input.contactEmail !== undefined) data.contactEmail = input.contactEmail;
   if (input.contactQrImageUrl !== undefined) {
     data.contactQrImageUrl = normalizeOptionalText(input.contactQrImageUrl);
@@ -282,6 +289,7 @@ export async function updateSiteProfile(
   if (input.showFocusAreas !== undefined) data.showFocusAreas = input.showFocusAreas;
   if (input.showWorks !== undefined) data.showWorks = input.showWorks;
   if (input.showContact !== undefined) data.showContact = input.showContact;
+  if (input.showResume !== undefined) data.showResume = input.showResume;
 
   const updated = await db.siteProfile.update({
     where: { id: 1 },
@@ -301,6 +309,13 @@ export async function updateSiteProfile(
     existing.contactQrImageUrl !== updated.contactQrImageUrl
   ) {
     await cleanupMediaUrl(existing.contactQrImageUrl, db, adapter);
+  }
+  if (
+    input.resumeUrl !== undefined &&
+    existing.resumeUrl &&
+    existing.resumeUrl !== updated.resumeUrl
+  ) {
+    await cleanupMediaUrl(existing.resumeUrl, db, adapter);
   }
 
   revalidatePortfolio();

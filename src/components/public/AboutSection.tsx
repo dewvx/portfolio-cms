@@ -1,7 +1,9 @@
+import React from 'react';
 import type { ExperienceItem, SkillItem } from '@prisma/client';
-import { Briefcase, Sparkles, User } from 'lucide-react';
+import { ArrowUpRight, Briefcase, FileText, Sparkles, User } from 'lucide-react';
 import type { SiteProfileDTO } from '@/server/services/profile.service';
 import { MiniFolderOrnament, SparkleStar } from './CraftOrnaments';
+import { resolveSafeResumeUrl } from './HeroSection';
 
 export type AboutSectionProps = {
   profile: SiteProfileDTO;
@@ -26,6 +28,7 @@ function groupSkills(skills: SkillItem[]): Array<{ group: string; items: SkillIt
 export function AboutSection({ profile, experiences, skills }: AboutSectionProps) {
   const skillGroups = groupSkills(skills);
   const sortedExperiences = [...experiences].sort((a, b) => a.sortOrder - b.sortOrder);
+  const safeResumeUrl = resolveSafeResumeUrl(profile.showResume, profile.resumeUrl);
 
   return (
     <section
@@ -94,6 +97,19 @@ export function AboutSection({ profile, experiences, skills }: AboutSectionProps
                     ))}
                   </dl>
                 </div>
+              )}
+
+              {safeResumeUrl && (
+                <a
+                  href={safeResumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex w-full max-w-[300px] items-center justify-center gap-2 rounded-xl border-2 border-[#071A42] bg-[#FFD23F] px-5 py-3 text-sm font-bold text-[#071A42] sticker-shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFE066] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1557D6]"
+                >
+                  <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>เปิดอ่าน Resume (PDF)</span>
+                  <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
               )}
             </div>
 

@@ -40,6 +40,7 @@ A full-stack portfolio website and content management system built with **Next.j
    - `ADMIN_PASSWORD="admin1234"`
    - `SESSION_SECRET="replace-with-64-char-random-hex"`
    - `UPLOAD_DIR="./data/uploads"`
+   - `NEXT_PUBLIC_SITE_URL="http://localhost:3000"` (used for `metadataBase` so Open Graph URLs resolve to absolute URLs)
 
 3. **Push the Prisma schema to SQLite**
 
@@ -88,20 +89,21 @@ If seeded with the default values from `.env.example`:
 ### Public Routes
 - **`/`** — Portfolio landing page featuring Hero banner, About (bio, profile metadata, Experience timeline, Skills), Focus Areas, Works showcase (with category folder filtering), and Contact section (email, links, QR image). Section visibility is configurable from the admin panel.
 - **`/works/[slug]`** — Case study detail page with Markdown rendering (`react-markdown` + `remark-gfm`), project metadata (year, role, client, category, tags, external links), an interactive image gallery lightbox, and dynamic Open Graph metadata (`og:image`, title, summary).
-- **`/api/media/[filename]`** — Serves uploaded and seeded image assets (`jpg`, `jpeg`, `png`, `webp`, `gif`) from `StorageAdapter` with strict filename regex validation (`SAFE_MEDIA_FILENAME_REGEX`), `X-Content-Type-Options: nosniff`, and immutable caching headers.
+- **`/api/media/[filename]`** — Serves uploaded and seeded image assets (`jpg`, `jpeg`, `png`, `webp`, `gif`) and Resume PDFs (`pdf`) from `StorageAdapter` with strict filename regex validation (`SAFE_MEDIA_FILENAME_REGEX`), `X-Content-Type-Options: nosniff`, and immutable caching headers. PDFs are served `inline; filename="resume.pdf"` by default (or `attachment; filename="resume.pdf"` with `?download=1`).
 
 ### Admin & Auth Routes
 All `/admin/*` pages (except `/admin/login`) are guarded by `src/middleware.ts`, and all `/api/admin/*` endpoints verify the signed `portfolio_admin_session` HTTP-only cookie via `requireAdmin()`.
 
 - **`/admin/login`** — Admin sign-in page (`POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`).
 - **`/admin`** — Dashboard overview with project/category/focus-area counts, quick actions, and default-password reminder.
-- **`/admin/profile`** — Edit site profile, Hero copy & CTAs, About bio & profile image/meta, Experience items, Skills, Focus Areas, Contact details & QR image, and section visibility toggles (`/api/admin/profile`, `/api/admin/experiences*`, `/api/admin/skills*`, `/api/admin/focus-areas*`).
+- **`/admin/profile`** — Edit site profile, Hero copy & CTAs, About bio & profile image/meta, Resume PDF upload & visibility toggle (`showResume`), Experience items, Skills, Focus Areas, Contact details & QR image, and section visibility toggles (`/api/admin/profile`, `/api/admin/experiences*`, `/api/admin/skills*`, `/api/admin/focus-areas*`).
 - **`/admin/projects`** — Manage portfolio projects: list, reorder, toggle published/featured state, or delete (`/api/admin/projects*`).
 - **`/admin/projects/new`** — Create a new project.
 - **`/admin/projects/[id]`** — Edit project details, Markdown case study content, cover image, and gallery images (`/api/admin/projects/[id]/images*`).
 - **`/admin/categories`** — Create, update, reorder, and delete project categories (`/api/admin/categories*`).
 - **`/admin/settings`** — Manage site-wide SEO metadata (`siteName`, `metaDescription`, `ogImageUrl`) and update the admin password (`/api/admin/settings`, `/api/admin/settings/password`).
 - **`/api/admin/upload`** — Authenticated image upload endpoint (`MAX_UPLOAD_BYTES = 10 MB`, magic-byte validation).
+- **`/api/admin/upload/resume`** — Authenticated Resume PDF upload endpoint (`MAX_UPLOAD_BYTES = 10 MB`, `application/pdf` MIME + `%PDF-` magic-byte validation).
 
 ---
 
@@ -182,7 +184,7 @@ All media operations go through the `StorageAdapter` interface in `src/server/st
 
 ```ts
 export type StorageAdapter = {
-  save(buffer: Buffer, ext: AllowedImageExt): Promise<StoredFile>;
+  save(buffer: Buffer, ext: AllowedMediaExt): Promise<StoredFile>;
   read(storageKey: string): Promise<Buffer | null>;
   delete(storageKey: string): Promise<void>;
 };
@@ -192,5 +194,5 @@ To migrate uploads to object storage:
 
 1. Implement a new adapter (e.g., `src/server/storage/s3-r2.ts` or `src/server/storage/cloudinary.ts`) satisfying `StorageAdapter`.
 2. Return either a public CDN URL (e.g., `https://cdn.example.com/<storageKey>`) or keep `/api/media/<storageKey>` if you want the app route to proxy `storage.read(storageKey)`.
-   - Note: `src/app/api/media/[filename]/route.ts` and `src/server/storage/cleanup.ts` rely on `SAFE_MEDIA_FILENAME_REGEX` (`/^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp|gif)$/`). Keep generated `storageKey` values matching that format if proxying through `/api/media/[filename]`, or update `cleanup.ts` to match your adapter's URL/key format.
+   - Note: `src/app/api/media/[filename]/route.ts` and `src/server/storage/cleanup.ts` rely on `SAFE_MEDIA_FILENAME_REGEX` (`/^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp|gif|pdf)$/`). Keep generated `storageKey` values matching that format if proxying through `/api/media/[filename]`, or update `cleanup.ts` to match your adapter's URL/key format.
 3. Export the new adapter as `storage` from `src/server/storage/local-disk.ts` (or a central `src/server/storage/index.ts` factory selected by env vars) so upload routes, media serving, and orphan cleanup swap seamlessly without touching UI or service logic.

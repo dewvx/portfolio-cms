@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Instrument_Serif, Noto_Sans_Thai, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { prisma } from '@/server/db/prisma';
+import { getMetadataBase } from '@/server/lib/site-url';
 import './globals.css';
 
 const notoSansThai = Noto_Sans_Thai({
@@ -45,6 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
     const ogImage = profile?.ogImageUrl?.trim() || undefined;
 
     return {
+      metadataBase: getMetadataBase(),
       title: {
         default: siteName,
         template: `%s | ${siteName}`,
@@ -59,6 +61,7 @@ export async function generateMetadata(): Promise<Metadata> {
     };
   } catch {
     return {
+      metadataBase: getMetadataBase(),
       title: {
         default: DEFAULT_SITE_NAME,
         template: `%s | ${DEFAULT_SITE_NAME}`,

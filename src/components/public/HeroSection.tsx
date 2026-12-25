@@ -1,6 +1,8 @@
+import React from 'react';
 import type { FocusArea } from '@prisma/client';
-import { ArrowDownRight, Mail } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, FileText, Mail } from 'lucide-react';
 import type { SiteProfileDTO } from '@/server/services/profile.service';
+import { safeUrlTransform } from './MarkdownContent';
 import {
   BinderClip,
   CursorArrowOrnament,
@@ -18,8 +20,19 @@ export type HeroSectionProps = {
   focusAreas: FocusArea[];
 };
 
+export function resolveSafeResumeUrl(showResume: boolean, resumeUrl: string | null): string | null {
+  if (!showResume || !resumeUrl) return null;
+  const safe = safeUrlTransform(resumeUrl);
+  if (!safe) return null;
+  if (safe.startsWith('/') || safe.startsWith('http://') || safe.startsWith('https://')) {
+    return safe;
+  }
+  return null;
+}
+
 export function HeroSection({ profile, focusAreas }: HeroSectionProps) {
   const chips = focusAreas.slice(0, 6);
+  const safeResumeUrl = resolveSafeResumeUrl(profile.showResume, profile.resumeUrl);
   const primaryHref = profile.showWorks
     ? '#works'
     : profile.showFocusAreas
@@ -149,6 +162,19 @@ export function HeroSection({ profile, focusAreas }: HeroSectionProps) {
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" />
                   <span>{profile.heroSecondaryCta}</span>
+                </a>
+              )}
+
+              {safeResumeUrl && (
+                <a
+                  href={safeResumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border-2 border-[#071A42] bg-[#FFD23F] px-6 py-3 text-sm font-bold text-[#071A42] sticker-shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFE066] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1557D6] sm:text-base"
+                >
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                  <span>Resume (PDF)</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               )}
             </div>

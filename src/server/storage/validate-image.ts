@@ -1,7 +1,7 @@
 import { AppError, ValidationError } from '../lib/errors';
-import { type AllowedImageExt, MAX_UPLOAD_BYTES, MIME_BY_EXT } from './types';
+import { type AllowedImageExt, IMAGE_MIME_BY_EXT, MAX_UPLOAD_BYTES } from './types';
 
-const ALLOWED_MIMES = new Set<string>(Object.values(MIME_BY_EXT));
+const ALLOWED_MIMES = new Set<string>(Object.values(IMAGE_MIME_BY_EXT));
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const GIF89A_MAGIC = Buffer.from('GIF89a', 'ascii');

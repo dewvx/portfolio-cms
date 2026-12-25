@@ -19,6 +19,7 @@ import type { ContactLink, ProfileMetaItem } from '@/server/lib/json-fields';
 import type { AdminProfileBundle, SiteProfileDTO } from '@/server/services/profile.service';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ImageUploadField } from './ImageUploadField';
+import { PdfUploadField } from './PdfUploadField';
 import { extractApiError, moveItem } from './helpers';
 
 type TabKey = 'hero' | 'about' | 'focus' | 'contact';
@@ -56,11 +57,13 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
   const [showFocusAreas, setShowFocusAreas] = useState(initialBundle.profile.showFocusAreas);
   const [showWorks, setShowWorks] = useState(initialBundle.profile.showWorks);
   const [showContact, setShowContact] = useState(initialBundle.profile.showContact);
+  const [showResume, setShowResume] = useState(initialBundle.profile.showResume);
 
   // About profile fields
   const [profileImageUrl, setProfileImageUrl] = useState<string | null>(
     initialBundle.profile.profileImageUrl,
   );
+  const [resumeUrl, setResumeUrl] = useState<string | null>(initialBundle.profile.resumeUrl);
   const [aboutBio, setAboutBio] = useState(initialBundle.profile.aboutBio);
   const [profileMeta, setProfileMeta] = useState<ProfileMetaItem[]>(
     initialBundle.profile.profileMeta,
@@ -133,6 +136,12 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
       if ('contactQrImageUrl' in payload) {
         setContactQrImageUrl(updated.contactQrImageUrl);
       }
+      if ('resumeUrl' in payload) {
+        setResumeUrl(updated.resumeUrl);
+      }
+      if ('showResume' in payload) {
+        setShowResume(updated.showResume);
+      }
       flashNotice(successMessage);
     } catch {
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
@@ -155,6 +164,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
         showFocusAreas,
         showWorks,
         showContact,
+        showResume,
       },
       'บันทึก Hero และการเปิด-ปิด Section แล้ว',
     );
@@ -177,6 +187,8 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
     await saveProfilePatch(
       {
         profileImageUrl: profileImageUrl || null,
+        resumeUrl: resumeUrl || null,
+        showResume,
         aboutBio,
         profileMeta: cleanedMeta,
       },
@@ -659,6 +671,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
                 { label: 'What I Do', desc: 'การ์ดความเชี่ยวชาญ / บริการบนบอร์ดไม้', checked: showFocusAreas, set: setShowFocusAreas },
                 { label: 'Works Showcase', desc: 'โฟลเดอร์หมวดหมู่และรายการผลงาน', checked: showWorks, set: setShowWorks },
                 { label: 'Contact & Footer', desc: 'อีเมล QR Code และปุ่มโซเชียลท้ายหน้า', checked: showContact, set: setShowContact },
+                { label: 'ปุ่มเปิดอ่าน Resume (PDF)', desc: 'แสดงปุ่มเปิดอ่าน Resume ในหน้า Hero และ About เมื่ออัปโหลดไฟล์ PDF ในแท็บ About Me แล้ว', checked: showResume, set: setShowResume },
               ].map((toggle) => (
                 <label
                   key={toggle.label}
@@ -789,6 +802,45 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
                   ))}
                 </div>
               </div>
+            </div>
+
+            <div className="space-y-4 border-t border-slate-200 pt-5">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">ไฟล์ Resume (PDF)</h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  เมื่อเปิดใช้งานและมีไฟล์ PDF ระบบจะแสดงปุ่มเปิดอ่านไฟล์ในแท็บใหม่บนหน้า Hero และ About
+                </p>
+              </div>
+
+              <PdfUploadField
+                label="อัปโหลดไฟล์ Resume (.pdf)"
+                value={resumeUrl}
+                onChange={setResumeUrl}
+                disabled={isSavingProfile}
+              />
+
+              <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-slate-200 p-4 hover:bg-slate-50">
+                <div>
+                  <span className="block text-sm font-semibold text-slate-900">
+                    เปิดแสดงปุ่มเปิดอ่าน Resume (PDF) บนหน้าเว็บ
+                  </span>
+                  <span className="text-xs text-slate-500">
+                    หากปิดสวิตช์นี้ ปุ่มจะถูกซ่อนจากผู้เข้าชมหน้าเว็บทั้งหมด
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={showResume}
+                  onChange={(event) => setShowResume(event.target.checked)}
+                  className="mt-1 h-4 w-4 accent-[#1557D6]"
+                />
+              </label>
+
+              {showResume && !resumeUrl ? (
+                <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+                  เปิดใช้งานปุ่ม Resume แล้ว แต่ยังไม่ได้อัปโหลดไฟล์ PDF — กรุณาอัปโหลดไฟล์เพื่อให้ปุ่มแสดงบนหน้าเว็บ
+                </p>
+              ) : null}
             </div>
 
             <div className="flex justify-end">

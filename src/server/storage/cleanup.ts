@@ -27,6 +27,7 @@ export async function isStorageKeyReferenced(
           { profileImageUrl: mediaUrl },
           { contactQrImageUrl: mediaUrl },
           { ogImageUrl: mediaUrl },
+          { resumeUrl: mediaUrl },
         ],
       },
       select: { id: true },

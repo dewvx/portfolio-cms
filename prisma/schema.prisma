@@ -30,6 +30,7 @@ model SiteProfile {
   aboutBio          String
   profileImageUrl   String?
   profileMetaJson   String   @default("[]")
+  resumeUrl         String?
   contactEmail      String
   contactQrImageUrl String?
   contactLinksJson  String   @default("[]")
@@ -37,6 +38,7 @@ model SiteProfile {
   showFocusAreas    Boolean  @default(true)
   showWorks         Boolean  @default(true)
   showContact       Boolean  @default(true)
+  showResume        Boolean  @default(false)
   updatedAt         DateTime @updatedAt
 }
 

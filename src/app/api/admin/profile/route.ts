@@ -20,6 +20,7 @@ const updateProfileSchema = z.object({
   aboutBio: z.string().optional(),
   profileImageUrl: optionalSafeUrlSchema,
   profileMeta: z.array(profileMetaItemSchema).optional(),
+  resumeUrl: optionalSafeUrlSchema,
   contactEmail: z.union([z.string().trim().email('Valid email is required'), z.literal('')]).optional(),
   contactQrImageUrl: optionalSafeUrlSchema,
   contactLinks: z.array(contactLinkSchema).optional(),
@@ -27,6 +28,7 @@ const updateProfileSchema = z.object({
   showFocusAreas: z.boolean().optional(),
   showWorks: z.boolean().optional(),
   showContact: z.boolean().optional(),
+  showResume: z.boolean().optional(),
 });
 
 export async function GET(): Promise<NextResponse> {

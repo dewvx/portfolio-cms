@@ -9,6 +9,9 @@ import { deleteIfUnreferenced, extractStorageKeyFromUrl, isStorageKeyReferenced 
 import { createLocalDiskStorage } from '../../src/server/storage/local-disk';
 import { MAX_UPLOAD_BYTES, SAFE_MEDIA_FILENAME_REGEX } from '../../src/server/storage/types';
 import { validateImageBuffer } from '../../src/server/storage/validate-image';
+import { validatePdfBuffer } from '../../src/server/storage/validate-pdf';
+
+const PDF_BYTES = Buffer.from('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n', 'ascii');
 
 const JPEG_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);
 const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
@@ -75,6 +78,51 @@ describe('validateImageBuffer', () => {
     expect(validateImageBuffer(GIF89A_BYTES, 'image/gif')).toEqual({ ext: 'gif', mime: 'image/gif' });
     expect(validateImageBuffer(GIF87A_BYTES, 'image/gif')).toEqual({ ext: 'gif', mime: 'image/gif' });
     expect(validateImageBuffer(WEBP_BYTES, 'image/webp')).toEqual({ ext: 'webp', mime: 'image/webp' });
+  });
+
+  it('still rejects valid PDF bytes even when declared as PDF or PNG', () => {
+    expect(() => validateImageBuffer(PDF_BYTES, 'application/pdf')).toThrow(ValidationError);
+    expect(() => validateImageBuffer(PDF_BYTES, 'image/png')).toThrow(ValidationError);
+  });
+});
+
+describe('validatePdfBuffer', () => {
+  it('accepts valid PDF bytes with application/pdf MIME', () => {
+    expect(validatePdfBuffer(PDF_BYTES, 'application/pdf')).toEqual({
+      ext: 'pdf',
+      mime: 'application/pdf',
+    });
+  });
+
+  it('rejects empty buffer with ValidationError (400)', () => {
+    expect(() => validatePdfBuffer(Buffer.alloc(0), 'application/pdf')).toThrow(ValidationError);
+  });
+
+  it('rejects buffer larger than 10 MB with status 413 PAYLOAD_TOO_LARGE', () => {
+    const oversized = Buffer.alloc(MAX_UPLOAD_BYTES + 1);
+    PDF_BYTES.copy(oversized);
+
+    try {
+      validatePdfBuffer(oversized, 'application/pdf');
+      expect.unreachable('Expected AppError 413');
+    } catch (err) {
+      expect(err).toBeInstanceOf(AppError);
+      expect((err as AppError).statusCode).toBe(413);
+      expect((err as AppError).code).toBe('PAYLOAD_TOO_LARGE');
+    }
+  });
+
+  it('rejects wrong MIME types', () => {
+    expect(() => validatePdfBuffer(PDF_BYTES, 'image/png')).toThrow(ValidationError);
+    expect(() => validatePdfBuffer(PDF_BYTES, 'text/plain')).toThrow(ValidationError);
+  });
+
+  it('rejects PNG, HTML, and SVG bytes disguised as application/pdf', () => {
+    const html = Buffer.from('<!doctype html><html><body>hi</body></html>');
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+    expect(() => validatePdfBuffer(PNG_BYTES, 'application/pdf')).toThrow(ValidationError);
+    expect(() => validatePdfBuffer(html, 'application/pdf')).toThrow(ValidationError);
+    expect(() => validatePdfBuffer(svg, 'application/pdf')).toThrow(ValidationError);
   });
 });
 
@@ -182,6 +230,27 @@ describe('local-disk storage and /api/media/[filename] route', () => {
       params: Promise.resolve({ filename: missing }),
     });
     expect(res.status).toBe(404);
+  });
+
+  it('serves PDF inline by default and as attachment when ?download=1', async () => {
+    const adapter = createLocalDiskStorage(tempDir);
+    const saved = await adapter.save(PDF_BYTES, 'pdf');
+
+    const inlineRes = await GET(new Request(`http://localhost${saved.url}`), {
+      params: Promise.resolve({ filename: saved.storageKey }),
+    });
+    expect(inlineRes.status).toBe(200);
+    expect(inlineRes.headers.get('Content-Type')).toBe('application/pdf');
+    expect(inlineRes.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(inlineRes.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable');
+    expect(inlineRes.headers.get('Content-Disposition')).toBe('inline; filename="resume.pdf"');
+    expect(Buffer.from(await inlineRes.arrayBuffer()).equals(PDF_BYTES)).toBe(true);
+
+    const downloadRes = await GET(new Request(`http://localhost${saved.url}?download=1`), {
+      params: Promise.resolve({ filename: saved.storageKey }),
+    });
+    expect(downloadRes.status).toBe(200);
+    expect(downloadRes.headers.get('Content-Disposition')).toBe('attachment; filename="resume.pdf"');
   });
 });
 
@@ -308,6 +377,23 @@ describe('orphan cleanup (isStorageKeyReferenced / deleteIfUnreferenced)', () =>
     // All references cleared -> deleted!
     expect(await isStorageKeyReferenced(key, db)).toBe(false);
     expect(await deleteIfUnreferenced(key, db, adapter)).toBe(true);
+    expect(fs.existsSync(filePath)).toBe(false);
+  });
+
+  it('keeps PDF file while referenced in SiteProfile.resumeUrl and deletes it once cleared', async () => {
+    const adapter = createLocalDiskStorage(tempUploadsDir);
+    const saved = await adapter.save(PDF_BYTES, 'pdf');
+    const filePath = path.join(tempUploadsDir, saved.storageKey);
+
+    await seedProfile();
+    await db.siteProfile.update({ where: { id: 1 }, data: { resumeUrl: saved.url } });
+    expect(await isStorageKeyReferenced(saved.storageKey, db)).toBe(true);
+    expect(await deleteIfUnreferenced(saved.storageKey, db, adapter)).toBe(false);
+    expect(fs.existsSync(filePath)).toBe(true);
+
+    await db.siteProfile.update({ where: { id: 1 }, data: { resumeUrl: null } });
+    expect(await isStorageKeyReferenced(saved.storageKey, db)).toBe(false);
+    expect(await deleteIfUnreferenced(saved.storageKey, db, adapter)).toBe(true);
     expect(fs.existsSync(filePath)).toBe(false);
   });
 });

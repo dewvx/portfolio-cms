@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { ValidationError } from '../lib/errors';
 import {
-  type AllowedImageExt,
+  type AllowedMediaExt,
   MIME_BY_EXT,
   SAFE_MEDIA_FILENAME_REGEX,
   type StorageAdapter,
@@ -29,9 +29,9 @@ export function createLocalDiskStorage(baseDir?: string): StorageAdapter {
   );
 
   return {
-    async save(buffer: Buffer, ext: AllowedImageExt): Promise<StoredFile> {
+    async save(buffer: Buffer, ext: AllowedMediaExt): Promise<StoredFile> {
       if (!Object.hasOwn(MIME_BY_EXT, ext)) {
-        throw new ValidationError(`Unsupported image extension: ${ext}`);
+        throw new ValidationError(`Unsupported media extension: ${ext}`);
       }
 
       await fs.mkdir(resolvedBaseDir, { recursive: true });

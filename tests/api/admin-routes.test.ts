@@ -56,6 +56,7 @@ const PNG_BYTES = Buffer.from([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
 ]);
 const SVG_BYTES = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+const PDF_BYTES = Buffer.from('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n', 'ascii');
 
 function jsonRequest(url: string, method: string, body?: unknown): Request {
   return new Request(url, {
@@ -88,6 +89,7 @@ describe('middleware, auth, and protected admin API routes', () => {
   let meGET: typeof import('@/app/api/auth/me/route').GET;
 
   let uploadPOST: typeof import('@/app/api/admin/upload/route').POST;
+  let uploadResumePOST: typeof import('@/app/api/admin/upload/resume/route').POST;
   let profileGET: typeof import('@/app/api/admin/profile/route').GET;
   let profilePUT: typeof import('@/app/api/admin/profile/route').PUT;
   let settingsGET: typeof import('@/app/api/admin/settings/route').GET;
@@ -148,6 +150,7 @@ describe('middleware, auth, and protected admin API routes', () => {
     ({ GET: meGET } = await import('@/app/api/auth/me/route'));
 
     ({ POST: uploadPOST } = await import('@/app/api/admin/upload/route'));
+    ({ POST: uploadResumePOST } = await import('@/app/api/admin/upload/resume/route'));
     ({ GET: profileGET, PUT: profilePUT } = await import('@/app/api/admin/profile/route'));
     ({ GET: settingsGET, PUT: settingsPUT } = await import('@/app/api/admin/settings/route'));
     ({ POST: passwordPOST } = await import('@/app/api/admin/settings/password/route'));
@@ -680,6 +683,96 @@ describe('middleware, auth, and protected admin API routes', () => {
         ).status,
       ).toBe(201);
       expect((await focusAreasGET()).status).toBe(200);
+    });
+
+    it('protects /api/admin/upload/resume, validates PDF magic bytes, and cleans up replaced PDF on profile update', async () => {
+      // Unauthenticated -> 401
+      const unauthForm = new FormData();
+      unauthForm.append('file', new File([PDF_BYTES], 'resume.pdf', { type: 'application/pdf' }));
+      const unauthRes = await uploadResumePOST(
+        new Request('http://localhost/api/admin/upload/resume', {
+          method: 'POST',
+          body: unauthForm,
+        }),
+      );
+      expect(unauthRes.status).toBe(401);
+
+      await loginAsAdmin();
+
+      // Disguised PNG/SVG -> 400
+      const fakePdfForm = new FormData();
+      fakePdfForm.append('file', new File([PNG_BYTES], 'fake.pdf', { type: 'application/pdf' }));
+      const fakeRes = await uploadResumePOST(
+        new Request('http://localhost/api/admin/upload/resume', {
+          method: 'POST',
+          body: fakePdfForm,
+        }),
+      );
+      expect(fakeRes.status).toBe(400);
+
+      // Valid PDF #1 -> 201
+      const validForm1 = new FormData();
+      validForm1.append('file', new File([PDF_BYTES], 'resume-1.pdf', { type: 'application/pdf' }));
+      const res1 = await uploadResumePOST(
+        new Request('http://localhost/api/admin/upload/resume', {
+          method: 'POST',
+          body: validForm1,
+        }),
+      );
+      expect(res1.status).toBe(201);
+      const uploaded1 = (await res1.json()) as { url: string; storageKey: string };
+      expect(uploaded1.storageKey).toMatch(/\.pdf$/);
+      expect(uploaded1.url).toBe(`/api/media/${uploaded1.storageKey}`);
+      const file1Path = path.join(tempUploadsDir, uploaded1.storageKey);
+      expect(fs.existsSync(file1Path)).toBe(true);
+
+      // Save resumeUrl and enable showResume
+      const put1 = await profilePUT(
+        jsonRequest('http://localhost/api/admin/profile', 'PUT', {
+          resumeUrl: uploaded1.url,
+          showResume: true,
+        }),
+      );
+      expect(put1.status).toBe(200);
+      const profile1 = await put1.json();
+      expect(profile1.resumeUrl).toBe(uploaded1.url);
+      expect(profile1.showResume).toBe(true);
+
+      // Upload PDF #2 and replace -> old PDF #1 is deleted
+      const validForm2 = new FormData();
+      validForm2.append('file', new File([PDF_BYTES], 'resume-2.pdf', { type: 'application/pdf' }));
+      const res2 = await uploadResumePOST(
+        new Request('http://localhost/api/admin/upload/resume', {
+          method: 'POST',
+          body: validForm2,
+        }),
+      );
+      expect(res2.status).toBe(201);
+      const uploaded2 = (await res2.json()) as { url: string; storageKey: string };
+      const file2Path = path.join(tempUploadsDir, uploaded2.storageKey);
+
+      const put2 = await profilePUT(
+        jsonRequest('http://localhost/api/admin/profile', 'PUT', {
+          resumeUrl: uploaded2.url,
+          showResume: false,
+        }),
+      );
+      expect(put2.status).toBe(200);
+      const profile2 = await put2.json();
+      expect(profile2.resumeUrl).toBe(uploaded2.url);
+      expect(profile2.showResume).toBe(false);
+      expect(fs.existsSync(file1Path)).toBe(false);
+      expect(fs.existsSync(file2Path)).toBe(true);
+
+      // Clear resumeUrl -> PDF #2 is deleted
+      const putClear = await profilePUT(
+        jsonRequest('http://localhost/api/admin/profile', 'PUT', {
+          resumeUrl: null,
+        }),
+      );
+      expect(putClear.status).toBe(200);
+      expect((await putClear.json()).resumeUrl).toBeNull();
+      expect(fs.existsSync(file2Path)).toBe(false);
     });
   });
 });

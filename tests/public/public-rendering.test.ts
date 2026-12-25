@@ -3,11 +3,14 @@ import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import { AboutSection } from '@/components/public/AboutSection';
 import { FocusAreasSection } from '@/components/public/FocusAreasSection';
+import { HeroSection, resolveSafeResumeUrl } from '@/components/public/HeroSection';
 import { MarkdownContent, safeUrlTransform } from '@/components/public/MarkdownContent';
 import { trapFocusOnTab } from '@/components/public/ProjectGalleryLightbox';
 import { TopNav } from '@/components/public/TopNav';
 import { WorksSection } from '@/components/public/WorksSection';
+import type { SiteProfileDTO } from '@/server/services/profile.service';
 import type { ProjectDTO } from '@/server/services/project.service';
 
 function makeProject(overrides: Partial<ProjectDTO> & { id: string; title: string; slug: string }): ProjectDTO {
@@ -295,5 +298,87 @@ describe('ProjectGalleryLightbox focus trap', () => {
     trapFocusOnTab(dialog, escapedFocus, outsideEl);
     expect(escapedFocus.preventDefault).toHaveBeenCalledTimes(1);
     expect(closeBtn.focus).toHaveBeenCalledTimes(2);
+  });
+});
+
+function makeProfile(overrides: Partial<SiteProfileDTO> = {}): SiteProfileDTO {
+  return {
+    id: 1,
+    siteName: 'Nattawut Portfolio',
+    metaDescription: 'desc',
+    ogImageUrl: null,
+    heroTitle: 'Hello',
+    heroSubtitle: 'Developer',
+    heroBadge: 'Open to work',
+    heroIntro: 'Intro',
+    heroPrimaryCta: 'View Works',
+    heroSecondaryCta: 'Contact',
+    aboutBio: 'Bio text',
+    profileImageUrl: null,
+    profileMeta: [],
+    resumeUrl: null,
+    contactEmail: 'hello@example.com',
+    contactQrImageUrl: null,
+    contactLinks: [],
+    showAbout: true,
+    showFocusAreas: true,
+    showWorks: true,
+    showContact: true,
+    showResume: false,
+    updatedAt: new Date('2026-01-01T00:00:00Z'),
+    ...overrides,
+  };
+}
+
+describe('Resume button visibility and URL safety (HeroSection & AboutSection)', () => {
+  it('resolveSafeResumeUrl allows only relative paths and http(s) when enabled', () => {
+    expect(resolveSafeResumeUrl(false, '/api/media/test-resume.pdf')).toBeNull();
+    expect(resolveSafeResumeUrl(true, null)).toBeNull();
+    expect(resolveSafeResumeUrl(true, 'javascript:alert(1)')).toBeNull();
+    expect(resolveSafeResumeUrl(true, 'mailto:test@example.com')).toBeNull();
+    expect(resolveSafeResumeUrl(true, 'data:application/pdf;base64,JVBERi0=')).toBeNull();
+    expect(resolveSafeResumeUrl(true, '/api/media/test-resume.pdf')).toBe('/api/media/test-resume.pdf');
+    expect(resolveSafeResumeUrl(true, 'https://example.com/resume.pdf')).toBe('https://example.com/resume.pdf');
+  });
+
+  it('hides Resume button when showResume is false or resumeUrl is missing/unsafe', () => {
+    const cases = [
+      makeProfile({ showResume: false, resumeUrl: '/api/media/test-resume.pdf' }),
+      makeProfile({ showResume: true, resumeUrl: null }),
+      makeProfile({ showResume: true, resumeUrl: 'javascript:alert(1)' }),
+      makeProfile({ showResume: true, resumeUrl: 'mailto:test@example.com' }),
+      makeProfile({ showResume: true, resumeUrl: 'data:application/pdf;base64,JVBERi0=' }),
+    ];
+
+    for (const profile of cases) {
+      const heroHtml = renderToStaticMarkup(createElement(HeroSection, { profile, focusAreas: [] }));
+      const aboutHtml = renderToStaticMarkup(
+        createElement(AboutSection, { profile, experiences: [], skills: [] }),
+      );
+      expect(heroHtml).not.toContain('Resume (PDF)');
+      expect(aboutHtml).not.toContain('Resume (PDF)');
+    }
+  });
+
+  it('renders open-in-new-tab Resume links in both HeroSection and AboutSection when enabled', () => {
+    const profile = makeProfile({
+      showResume: true,
+      resumeUrl: '/api/media/test-resume.pdf',
+    });
+
+    const heroHtml = renderToStaticMarkup(createElement(HeroSection, { profile, focusAreas: [] }));
+    const aboutHtml = renderToStaticMarkup(
+      createElement(AboutSection, { profile, experiences: [], skills: [] }),
+    );
+
+    expect(heroHtml).toContain('href="/api/media/test-resume.pdf"');
+    expect(heroHtml).toContain('target="_blank"');
+    expect(heroHtml).toContain('rel="noopener noreferrer"');
+    expect(heroHtml).toContain('Resume (PDF)');
+
+    expect(aboutHtml).toContain('href="/api/media/test-resume.pdf"');
+    expect(aboutHtml).toContain('target="_blank"');
+    expect(aboutHtml).toContain('rel="noopener noreferrer"');
+    expect(aboutHtml).toContain('เปิดอ่าน Resume (PDF)');
   });
 });
