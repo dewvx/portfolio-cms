@@ -37,6 +37,7 @@ function makeProject(overrides: Partial<ProjectDTO> & { id: string; title: strin
     isFeatured: false,
     isPublished: true,
     sortOrder: 1,
+    viewCount: 0,
     images: [],
     createdAt: new Date('2026-01-01T00:00:00Z'),
     updatedAt: new Date('2026-01-01T00:00:00Z'),
@@ -176,6 +177,9 @@ describe('WorksSection', () => {
     expect(html.match(/Featured/g)?.length).toBe(1);
     expect(html).toContain('01');
     expect(html).toContain('02');
+    expect(html).toContain('ค้นหาผลงานและเทคโนโลยี');
+    expect(html).toContain('#Branding');
+    expect(html).toContain('#Grid');
   });
 });
 

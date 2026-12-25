@@ -44,6 +44,7 @@ export type ProjectDTO = {
   isFeatured: boolean;
   isPublished: boolean;
   sortOrder: number;
+  viewCount: number;
   images: ProjectImage[];
   createdAt: Date;
   updatedAt: Date;
@@ -247,6 +248,26 @@ export async function getPublicProjectBySlug(
     prevProject,
     nextProject,
   };
+}
+
+export async function incrementProjectView(
+  slug: string,
+  deps?: ServiceDeps,
+): Promise<{ viewCount: number } | null> {
+  const db = resolveDb(deps);
+  const project = await db.project.findFirst({
+    where: { slug, isPublished: true },
+    select: { id: true },
+  });
+  if (!project) {
+    return null;
+  }
+
+  return db.project.update({
+    where: { id: project.id },
+    data: { viewCount: { increment: 1 } },
+    select: { viewCount: true },
+  });
 }
 
 export async function createProject(

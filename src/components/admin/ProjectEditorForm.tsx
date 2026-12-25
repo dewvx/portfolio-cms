@@ -10,6 +10,7 @@ import {
   ArrowUp,
   Check,
   ExternalLink,
+  GripVertical,
   ImagePlus,
   Loader2,
   Plus,
@@ -24,7 +25,7 @@ import { parseVideoEmbedUrl } from '@/server/lib/video-embed';
 import type { ProjectDTO } from '@/server/services/project.service';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ImageUploadField } from './ImageUploadField';
-import { extractApiError, moveItem, parseTagsInput, slugifyPreview } from './helpers';
+import { extractApiError, moveItem, parseTagsInput, reorderList, slugifyPreview } from './helpers';
 
 const ALLOWED_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif';
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -91,6 +92,10 @@ export function ProjectEditorForm({
   const [isGalleryDragging, setIsGalleryDragging] = useState(false);
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
   const [isReorderingGallery, setIsReorderingGallery] = useState(false);
+  const [draggedSavedId, setDraggedSavedId] = useState<string | null>(null);
+  const [dragOverSavedId, setDragOverSavedId] = useState<string | null>(null);
+  const [draggedQueuedId, setDraggedQueuedId] = useState<string | null>(null);
+  const [dragOverQueuedId, setDragOverQueuedId] = useState<string | null>(null);
   const [imageBusyId, setImageBusyId] = useState<string | null>(null);
 
   // Save/feedback state
@@ -294,9 +299,8 @@ export function ProjectEditorForm({
     }
   };
 
-  const handleMoveSavedImage = async (index: number, direction: 'up' | 'down') => {
+  const commitSavedGalleryReorder = async (reordered: ProjectImage[]) => {
     if (!initialProject || isReorderingGallery) return;
-    const reordered = moveItem(savedImages, index, direction);
     if (reordered.every((item, idx) => item.id === savedImages[idx].id)) return;
 
     const previous = savedImages;
@@ -321,6 +325,35 @@ export function ProjectEditorForm({
     } finally {
       setIsReorderingGallery(false);
     }
+  };
+
+  const handleMoveSavedImage = async (index: number, direction: 'up' | 'down') => {
+    const reordered = moveItem(savedImages, index, direction);
+    await commitSavedGalleryReorder(reordered);
+  };
+
+  const handleDropSavedImage = async (targetId: string) => {
+    const sourceId = draggedSavedId;
+    setDraggedSavedId(null);
+    setDragOverSavedId(null);
+    if (!sourceId || sourceId === targetId || !initialProject || isReorderingGallery) return;
+    const fromIndex = savedImages.findIndex((img) => img.id === sourceId);
+    const toIndex = savedImages.findIndex((img) => img.id === targetId);
+    if (fromIndex < 0 || toIndex < 0) return;
+    await commitSavedGalleryReorder(reorderList(savedImages, fromIndex, toIndex));
+  };
+
+  const handleDropQueuedFile = (targetId: string) => {
+    const sourceId = draggedQueuedId;
+    setDraggedQueuedId(null);
+    setDragOverQueuedId(null);
+    if (!sourceId || sourceId === targetId) return;
+    setQueuedFiles((prev) => {
+      const fromIndex = prev.findIndex((item) => item.localId === sourceId);
+      const toIndex = prev.findIndex((item) => item.localId === targetId);
+      if (fromIndex < 0 || toIndex < 0) return prev;
+      return reorderList(prev, fromIndex, toIndex);
+    });
   };
 
   const handleConfirmDeleteImage = async () => {
@@ -843,21 +876,61 @@ export function ProjectEditorForm({
             {/* Queued files in create mode */}
             {mode === 'create' && queuedFiles.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2">
-                {queuedFiles.map((item, idx) => (
-                  <div
-                    key={item.localId}
-                    className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3"
-                  >
-                    <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-slate-200">
-                      <img
-                        src={item.previewUrl}
-                        alt={item.file.name}
-                        className="h-full w-full object-cover"
-                      />
-                      <span className="absolute left-2 top-2 rounded bg-slate-900/75 px-2 py-0.5 text-[11px] font-medium text-white">
-                        รออัปโหลด #{idx + 1}
-                      </span>
-                    </div>
+                {queuedFiles.map((item, idx) => {
+                  const isDragged = draggedQueuedId === item.localId;
+                  const isDragOver =
+                    dragOverQueuedId === item.localId && draggedQueuedId !== item.localId;
+                  return (
+                    <div
+                      key={item.localId}
+                      draggable={!isSaving}
+                      onDragStart={(event) => {
+                        event.dataTransfer.effectAllowed = 'move';
+                        event.dataTransfer.setData('text/plain', item.localId);
+                        setDraggedQueuedId(item.localId);
+                      }}
+                      onDragOver={(event) => {
+                        if (event.dataTransfer.types.includes('Files') || !draggedQueuedId) return;
+                        event.preventDefault();
+                        event.dataTransfer.dropEffect = 'move';
+                        if (dragOverQueuedId !== item.localId) {
+                          setDragOverQueuedId(item.localId);
+                        }
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverQueuedId === item.localId) {
+                          setDragOverQueuedId(null);
+                        }
+                      }}
+                      onDrop={(event) => {
+                        if (event.dataTransfer.types.includes('Files') || !draggedQueuedId) return;
+                        event.preventDefault();
+                        event.stopPropagation();
+                        handleDropQueuedFile(item.localId);
+                      }}
+                      onDragEnd={() => {
+                        setDraggedQueuedId(null);
+                        setDragOverQueuedId(null);
+                      }}
+                      className={`space-y-2.5 rounded-xl border p-3 transition ${
+                        isDragged
+                          ? 'border-[#1557D6] bg-blue-50/40 opacity-50'
+                          : isDragOver
+                            ? 'border-[#1557D6] bg-blue-50/60 ring-2 ring-[#1557D6]/40'
+                            : 'border-slate-200 bg-slate-50'
+                      }`}
+                    >
+                      <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-slate-200">
+                        <img
+                          src={item.previewUrl}
+                          alt={item.file.name}
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded bg-slate-900/75 px-2 py-0.5 text-[11px] font-medium text-white">
+                          <GripVertical className="h-3 w-3 cursor-grab" aria-hidden="true" />
+                          <span>รออัปโหลด #{idx + 1}</span>
+                        </span>
+                      </div>
                     <input
                       type="text"
                       value={item.caption}
@@ -884,7 +957,8 @@ export function ProjectEditorForm({
                       </button>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             ) : null}
 
@@ -894,11 +968,63 @@ export function ProjectEditorForm({
                 {savedImages.map((image, index) => {
                   const isCover = coverImageUrl === image.imageUrl;
                   const busy = imageBusyId === image.id;
+                  const canDrag = !isReorderingGallery && !busy;
+                  const isDragged = draggedSavedId === image.id;
+                  const isDragOver =
+                    dragOverSavedId === image.id && draggedSavedId !== image.id;
                   return (
                     <div
                       key={image.id}
-                      className={`space-y-3 rounded-xl border p-3 ${
-                        isCover ? 'border-[#1557D6] bg-blue-50/30' : 'border-slate-200 bg-white'
+                      draggable={canDrag}
+                      onDragStart={(event) => {
+                        if (!canDrag) return;
+                        event.dataTransfer.effectAllowed = 'move';
+                        event.dataTransfer.setData('text/plain', image.id);
+                        setDraggedSavedId(image.id);
+                      }}
+                      onDragOver={(event) => {
+                        if (
+                          event.dataTransfer.types.includes('Files') ||
+                          !canDrag ||
+                          !draggedSavedId
+                        ) {
+                          return;
+                        }
+                        event.preventDefault();
+                        event.dataTransfer.dropEffect = 'move';
+                        if (dragOverSavedId !== image.id) {
+                          setDragOverSavedId(image.id);
+                        }
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverSavedId === image.id) {
+                          setDragOverSavedId(null);
+                        }
+                      }}
+                      onDrop={(event) => {
+                        if (
+                          event.dataTransfer.types.includes('Files') ||
+                          !canDrag ||
+                          !draggedSavedId
+                        ) {
+                          return;
+                        }
+                        event.preventDefault();
+                        event.stopPropagation();
+                        void handleDropSavedImage(image.id);
+                      }}
+                      onDragEnd={() => {
+                        setDraggedSavedId(null);
+                        setDragOverSavedId(null);
+                      }}
+                      className={`space-y-3 rounded-xl border p-3 transition ${
+                        isDragged
+                          ? 'border-[#1557D6] bg-blue-50/40 opacity-50'
+                          : isDragOver
+                            ? 'border-[#1557D6] bg-blue-50/60 ring-2 ring-[#1557D6]/40'
+                            : isCover
+                              ? 'border-[#1557D6] bg-blue-50/30'
+                              : 'border-slate-200 bg-white'
                       }`}
                     >
                       <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-slate-100">
@@ -907,6 +1033,14 @@ export function ProjectEditorForm({
                           alt={image.caption || `รูปภาพที่ ${index + 1}`}
                           className="h-full w-full object-cover"
                         />
+                        <span
+                          title="ลากเพื่อจัดลำดับรูปภาพ"
+                          aria-hidden="true"
+                          className="absolute right-2 top-2 inline-flex items-center gap-0.5 rounded-md bg-slate-900/65 px-1.5 py-1 text-[10px] font-medium text-white backdrop-blur-xs cursor-grab active:cursor-grabbing"
+                        >
+                          <GripVertical className="h-3.5 w-3.5" />
+                          <span>#{index + 1}</span>
+                        </span>
                         {isCover ? (
                           <span className="absolute left-2 top-2 rounded-full bg-[#1557D6] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs">
                             รูปปกปัจจุบัน

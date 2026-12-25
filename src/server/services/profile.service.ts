@@ -81,12 +81,22 @@ export type AdminProfileBundle = {
   focusAreas: FocusArea[];
 };
 
+export type TopProjectView = {
+  id: string;
+  title: string;
+  slug: string;
+  viewCount: number;
+  isPublished: boolean;
+};
+
 export type DashboardStats = {
   totalProjects: number;
   publishedProjects: number;
   draftProjects: number;
   categoryCount: number;
   focusAreaCount: number;
+  totalViews: number;
+  topProjects: TopProjectView[];
   recentProjects: ProjectDTO[];
   isDefaultPassword: boolean;
 };
@@ -216,6 +226,8 @@ export async function getDashboardStats(deps?: ServiceDeps): Promise<DashboardSt
     draftProjects,
     categoryCount,
     focusAreaCount,
+    viewAgg,
+    topProjects,
     recentProjects,
     admin,
   ] = await Promise.all([
@@ -224,6 +236,19 @@ export async function getDashboardStats(deps?: ServiceDeps): Promise<DashboardSt
     db.project.count({ where: { isPublished: false } }),
     db.category.count(),
     db.focusArea.count(),
+    db.project.aggregate({ _sum: { viewCount: true } }),
+    db.project.findMany({
+      where: { isPublished: true },
+      orderBy: [{ viewCount: 'desc' }, { sortOrder: 'asc' }],
+      take: 5,
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        viewCount: true,
+        isPublished: true,
+      },
+    }),
     db.project.findMany({
       orderBy: { updatedAt: 'desc' },
       take: 5,
@@ -238,6 +263,8 @@ export async function getDashboardStats(deps?: ServiceDeps): Promise<DashboardSt
     draftProjects,
     categoryCount,
     focusAreaCount,
+    totalViews: viewAgg._sum.viewCount ?? 0,
+    topProjects,
     recentProjects: recentProjects.map(toProjectDTO),
     isDefaultPassword: Boolean(admin?.isDefaultPassword),
   };

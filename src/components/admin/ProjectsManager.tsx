@@ -6,6 +6,8 @@ import type { Category } from '@prisma/client';
 import {
   ArrowDown,
   ArrowUp,
+  Eye,
+  GripVertical,
   ImageOff,
   Loader2,
   Pencil,
@@ -16,7 +18,7 @@ import {
 } from 'lucide-react';
 import type { ProjectDTO } from '@/server/services/project.service';
 import { ConfirmDialog } from './ConfirmDialog';
-import { extractApiError, formatAdminDate, moveItem } from './helpers';
+import { extractApiError, formatAdminDate, moveItem, reorderList } from './helpers';
 
 export type ProjectsManagerProps = {
   initialProjects: ProjectDTO[];
@@ -31,6 +33,8 @@ export function ProjectsManager({ initialProjects, categories }: ProjectsManager
   const [isLoading, setIsLoading] = useState(false);
   const [isMutatingId, setIsMutatingId] = useState<string | null>(null);
   const [isReordering, setIsReordering] = useState(false);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProjectDTO | null>(null);
@@ -137,9 +141,8 @@ export function ProjectsManager({ initialProjects, categories }: ProjectsManager
     }
   };
 
-  const handleMove = async (index: number, direction: 'up' | 'down') => {
+  const commitReorder = async (reordered: ProjectDTO[]) => {
     if (hasActiveFilter || isReordering) return;
-    const reordered = moveItem(projects, index, direction);
     if (reordered.every((item, idx) => item.id === projects[idx].id)) return;
 
     const previous = projects;
@@ -166,6 +169,24 @@ export function ProjectsManager({ initialProjects, categories }: ProjectsManager
     } finally {
       setIsReordering(false);
     }
+  };
+
+  const handleMove = async (index: number, direction: 'up' | 'down') => {
+    const reordered = moveItem(projects, index, direction);
+    await commitReorder(reordered);
+  };
+
+  const handleDropRow = async (targetId: string) => {
+    const sourceId = draggedId;
+    setDraggedId(null);
+    setDragOverId(null);
+    if (!sourceId || sourceId === targetId || hasActiveFilter || isReordering) {
+      return;
+    }
+    const fromIndex = projects.findIndex((item) => item.id === sourceId);
+    const toIndex = projects.findIndex((item) => item.id === targetId);
+    if (fromIndex < 0 || toIndex < 0) return;
+    await commitReorder(reorderList(projects, fromIndex, toIndex));
   };
 
   const handleConfirmDelete = async () => {
@@ -327,6 +348,7 @@ export function ProjectsManager({ initialProjects, categories }: ProjectsManager
                   <th className="px-4 py-3">หมวดหมู่</th>
                   <th className="px-4 py-3">สถานะ</th>
                   <th className="px-4 py-3 text-center">Featured</th>
+                  <th className="px-4 py-3 text-right">ยอดเข้าชม</th>
                   <th className="px-4 py-3">อัปเดตล่าสุด</th>
                   <th className="px-4 py-3 text-right">จัดการ</th>
                 </tr>
@@ -334,11 +356,63 @@ export function ProjectsManager({ initialProjects, categories }: ProjectsManager
               <tbody className="divide-y divide-slate-100 bg-white">
                 {projects.map((project, index) => {
                   const busy = isMutatingId === project.id;
+                  const canDrag = !hasActiveFilter && !isReordering;
+                  const isDragged = draggedId === project.id;
+                  const isDragOver = dragOverId === project.id && draggedId !== project.id;
                   const thumb = project.coverImageUrl || project.images[0]?.imageUrl || null;
                   return (
-                    <tr key={project.id} className="hover:bg-slate-50/70">
+                    <tr
+                      key={project.id}
+                      draggable={canDrag}
+                      onDragStart={(event) => {
+                        if (!canDrag) return;
+                        event.dataTransfer.effectAllowed = 'move';
+                        event.dataTransfer.setData('text/plain', project.id);
+                        setDraggedId(project.id);
+                      }}
+                      onDragOver={(event) => {
+                        if (!canDrag || !draggedId) return;
+                        event.preventDefault();
+                        event.dataTransfer.dropEffect = 'move';
+                        if (dragOverId !== project.id) {
+                          setDragOverId(project.id);
+                        }
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverId === project.id) {
+                          setDragOverId(null);
+                        }
+                      }}
+                      onDrop={(event) => {
+                        if (!canDrag || !draggedId) return;
+                        event.preventDefault();
+                        void handleDropRow(project.id);
+                      }}
+                      onDragEnd={() => {
+                        setDraggedId(null);
+                        setDragOverId(null);
+                      }}
+                      className={`transition-colors ${
+                        isDragged
+                          ? 'bg-blue-50/40 opacity-50'
+                          : isDragOver
+                            ? 'bg-blue-50/60 ring-2 ring-inset ring-[#1557D6]'
+                            : 'hover:bg-slate-50/70'
+                      }`}
+                    >
                       <td className="px-4 py-3 align-middle">
                         <div className="flex items-center gap-1">
+                          <span
+                            title={canDrag ? 'ลากเพื่อจัดลำดับ' : 'ล้างตัวกรองเพื่อลากจัดลำดับ'}
+                            aria-hidden="true"
+                            className={`mr-0.5 flex items-center ${
+                              canDrag
+                                ? 'cursor-grab text-slate-400 hover:text-slate-700 active:cursor-grabbing'
+                                : 'text-slate-200'
+                            }`}
+                          >
+                            <GripVertical className="h-4 w-4" />
+                          </span>
                           <span className="w-6 text-xs font-mono text-slate-400">
                             {String(index + 1).padStart(2, '0')}
                           </span>
@@ -448,6 +522,13 @@ export function ProjectsManager({ initialProjects, categories }: ProjectsManager
                             aria-hidden="true"
                           />
                         </button>
+                      </td>
+
+                      <td className="px-4 py-3 text-right align-middle font-mono text-xs text-slate-600">
+                        <span className="inline-flex items-center gap-1">
+                          <Eye className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                          {project.viewCount.toLocaleString('en-US')}
+                        </span>
                       </td>
 
                       <td className="px-4 py-3 align-middle text-xs text-slate-500">

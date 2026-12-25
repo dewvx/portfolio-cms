@@ -3,9 +3,10 @@
 import React, { type CSSProperties, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { Category } from '@prisma/client';
-import { ArrowUpRight, FolderOpen, Star } from 'lucide-react';
+import { ArrowUpRight, FolderOpen, Search, Star, Tag, X } from 'lucide-react';
 import type { FolderPreviewItem, ProjectDTO } from '@/server/services/project.service';
 import { BinderClip } from './CraftOrnaments';
+import { collectUniqueTags, filterWorksProjects } from './works-filter';
 
 export type WorksSectionProps = {
   categories: Category[];
@@ -115,6 +116,32 @@ function GlassFolderCard({ label, count, previews, isActive, onSelect }: GlassFo
 
 export function WorksSection({ categories, projects, folderPreviews }: WorksSectionProps) {
   const [selectedSlug, setSelectedSlug] = useState<string>('all');
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  const syncUrlParams = (nextSlug: string, nextTag: string | null, nextQuery: string) => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const url = new URL(window.location.href);
+    if (nextSlug === 'all') {
+      url.searchParams.delete('category');
+    } else {
+      url.searchParams.set('category', nextSlug);
+    }
+    if (nextTag) {
+      url.searchParams.set('tag', nextTag);
+    } else {
+      url.searchParams.delete('tag');
+    }
+    const trimmedQuery = nextQuery.trim();
+    if (trimmedQuery) {
+      url.searchParams.set('q', trimmedQuery);
+    } else {
+      url.searchParams.delete('q');
+    }
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  };
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -122,20 +149,38 @@ export function WorksSection({ categories, projects, folderPreviews }: WorksSect
     if (paramSlug && categories.some((category) => category.slug === paramSlug)) {
       setSelectedSlug(paramSlug);
     }
+    const paramTag = params.get('tag')?.trim();
+    if (paramTag) {
+      setSelectedTag(paramTag);
+    }
+    const paramQ = params.get('q');
+    if (paramQ) {
+      setSearchQuery(paramQ);
+    }
   }, [categories]);
 
   const handleSelectCategory = (slug: string) => {
     setSelectedSlug(slug);
-    if (typeof window === 'undefined') {
-      return;
-    }
-    const url = new URL(window.location.href);
-    if (slug === 'all') {
-      url.searchParams.delete('category');
-    } else {
-      url.searchParams.set('category', slug);
-    }
-    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    syncUrlParams(slug, selectedTag, searchQuery);
+  };
+
+  const handleSelectTag = (tag: string) => {
+    const nextTag =
+      selectedTag && selectedTag.toLowerCase() === tag.toLowerCase() ? null : tag;
+    setSelectedTag(nextTag);
+    syncUrlParams(selectedSlug, nextTag, searchQuery);
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    syncUrlParams(selectedSlug, selectedTag, value);
+  };
+
+  const handleClearAllFilters = () => {
+    setSelectedSlug('all');
+    setSelectedTag(null);
+    setSearchQuery('');
+    syncUrlParams('all', null, '');
   };
 
   const sortedCategories = [...categories].sort((a, b) => a.sortOrder - b.sortOrder);
@@ -146,9 +191,13 @@ export function WorksSection({ categories, projects, folderPreviews }: WorksSect
 
   // Strictly obey sortOrder ascending regardless of input ordering.
   const orderedProjects = [...projects].sort((a, b) => a.sortOrder - b.sortOrder);
-  const visibleProjects = selectedCategory
-    ? orderedProjects.filter((project) => project.categoryId === selectedCategory.id)
-    : orderedProjects;
+  const availableTags = collectUniqueTags(orderedProjects);
+  const visibleProjects = filterWorksProjects(orderedProjects, {
+    categoryId: selectedCategory?.id ?? null,
+    tag: selectedTag,
+    query: searchQuery,
+  });
+  const hasAnyFilter = Boolean(selectedCategory || selectedTag || searchQuery.trim());
 
   return (
     <section
@@ -209,6 +258,82 @@ export function WorksSection({ categories, projects, folderPreviews }: WorksSect
           })}
         </div>
 
+        {/* Search & Tech Stack / Tag Filter Bar */}
+        <div className="mb-10 space-y-4 rounded-2xl border border-sky-300/30 bg-[#0D348C]/45 p-4 backdrop-blur-sm sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sky-200"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                aria-label="ค้นหาผลงานและเทคโนโลยี"
+                value={searchQuery}
+                onChange={(event) => handleSearchChange(event.target.value)}
+                placeholder="ค้นหาผลงาน, Tech Stack หรือคำสำคัญ เช่น Next.js, Figma..."
+                className="w-full rounded-xl border border-sky-300/40 bg-[#071A42]/65 py-2.5 pl-10 pr-9 text-sm text-[#FFFDF9] placeholder:text-sky-200/65 focus:border-[#FFD23F] focus:outline-none focus:ring-2 focus:ring-[#FFD23F]/40"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  aria-label="ล้างคำค้นหา"
+                  onClick={() => handleSearchChange('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-sky-200 hover:bg-white/10 hover:text-white"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            {hasAnyFilter && (
+              <button
+                type="button"
+                onClick={handleClearAllFilters}
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#FFD23F]/60 bg-[#FFD23F]/15 px-4 py-2.5 text-xs font-bold text-[#FFD23F] transition-colors hover:bg-[#FFD23F] hover:text-[#071A42] sm:text-sm"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>ล้างตัวกรองทั้งหมด</span>
+              </button>
+            )}
+          </div>
+
+          {availableTags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 pr-1 text-xs font-semibold text-sky-200">
+                <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Tech / Tag:</span>
+              </span>
+              {availableTags.map((item) => {
+                const isActive =
+                  selectedTag !== null && selectedTag.toLowerCase() === item.tag.toLowerCase();
+                return (
+                  <button
+                    key={item.tag.toLowerCase()}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => handleSelectTag(item.tag)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD23F] ${
+                      isActive
+                        ? 'border-[#071A42] bg-[#FFD23F] text-[#071A42]'
+                        : 'border-sky-300/35 bg-[#071A42]/45 text-blue-100 hover:border-[#FFD23F]/70 hover:text-[#FFD23F]'
+                    }`}
+                  >
+                    <span>#{item.tag}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 font-display text-[10px] font-bold leading-none ${
+                        isActive ? 'bg-[#071A42]/15 text-[#071A42]' : 'bg-white/10 text-sky-200'
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         {/* Active Category Description Strip */}
         {selectedCategory?.description && (
           <div className="mb-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-300/30 bg-[#0D348C]/45 px-5 py-3 text-sm text-blue-100">
@@ -228,17 +353,17 @@ export function WorksSection({ categories, projects, folderPreviews }: WorksSect
           <div className="mx-auto max-w-lg rounded-2xl border-2 border-dashed border-sky-300/45 bg-[#0D348C]/35 px-6 py-14 text-center backdrop-blur-sm">
             <FolderOpen className="mx-auto mb-4 h-12 w-12 text-[#FFD23F]" aria-hidden="true" />
             <h3 className="text-lg font-bold text-[#FFFDF9] sm:text-xl">
-              {selectedCategory ? 'ยังไม่มีผลงานในหมวดหมู่นี้' : 'ยังไม่มีผลงานที่เผยแพร่ในขณะนี้'}
+              {hasAnyFilter ? 'ยังไม่มีผลงานที่ตรงกับตัวกรอง' : 'ยังไม่มีผลงานที่เผยแพร่ในขณะนี้'}
             </h3>
             <p className="mt-2 text-sm text-blue-100/85">
-              {selectedCategory
-                ? 'ลองเลือกหมวดหมู่อื่นหรือดูผลงานทั้งหมดที่เปิดเผยแพร่ไว้ได้เลยครับ'
+              {hasAnyFilter
+                ? 'ลองเปลี่ยนคำค้นหา ลบแท็กที่เลือก หรือดูผลงานทั้งหมดที่เปิดเผยแพร่ไว้ได้เลยครับ'
                 : 'กำลังเตรียมอัปเดตผลงานชุดใหม่เร็ว ๆ นี้ครับ'}
             </p>
-            {selectedCategory && (
+            {hasAnyFilter && (
               <button
                 type="button"
-                onClick={() => handleSelectCategory('all')}
+                onClick={handleClearAllFilters}
                 className="mt-6 inline-flex items-center gap-2 rounded-xl border-2 border-[#071A42] bg-[#FFD23F] px-5 py-2.5 text-sm font-bold text-[#071A42] sticker-shadow-sm transition-transform hover:-translate-y-0.5"
               >
                 ดูผลงานทั้งหมด

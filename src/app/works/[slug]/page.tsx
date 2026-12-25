@@ -15,6 +15,7 @@ import { BinderClip } from '@/components/public/CraftOrnaments';
 import { MarkdownContent, safeUrlTransform } from '@/components/public/MarkdownContent';
 import { ProjectGalleryLightbox } from '@/components/public/ProjectGalleryLightbox';
 import { ProjectVideoEmbed } from '@/components/public/ProjectVideoEmbed';
+import { ProjectViewTracker } from '@/components/public/ProjectViewTracker';
 import { TopNav } from '@/components/public/TopNav';
 import { getAdminSession } from '@/server/auth/session';
 import { prisma } from '@/server/db/prisma';
@@ -111,6 +112,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen bg-[#F6F8FC]">
+      {project.isPublished && !session && (
+        <ProjectViewTracker slug={project.slug} isPublished={project.isPublished} />
+      )}
       <TopNav
         siteName={siteName}
         showAbout={site?.showAbout ?? true}

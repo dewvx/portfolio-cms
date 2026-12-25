@@ -15,6 +15,23 @@ export function moveItem<T>(items: T[], index: number, direction: 'up' | 'down')
   return next;
 }
 
+export function reorderList<T>(items: T[], fromIndex: number, toIndex: number): T[] {
+  if (
+    fromIndex === toIndex ||
+    fromIndex < 0 ||
+    toIndex < 0 ||
+    fromIndex >= items.length ||
+    toIndex >= items.length
+  ) {
+    return items.slice();
+  }
+
+  const next = items.slice();
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, moved);
+  return next;
+}
+
 export function parseTagsInput(raw: string): string[] {
   const seen = new Set<string>();
   const result: string[] = [];

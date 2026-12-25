@@ -94,6 +94,7 @@ model Project {
   isFeatured      Boolean        @default(false)
   isPublished     Boolean        @default(false)
   sortOrder       Int            @default(0)
+  viewCount       Int            @default(0)
   images          ProjectImage[]
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt

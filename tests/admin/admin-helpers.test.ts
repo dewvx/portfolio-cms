@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   moveItem,
   parseTagsInput,
+  reorderList,
   sanitizeNextPath,
   slugifyPreview,
 } from '@/components/admin/helpers';
@@ -37,6 +38,31 @@ describe('moveItem', () => {
 
     expect(moveItem(original, -1, 'down')).toEqual(['a', 'b']);
     expect(moveItem(original, 5, 'up')).toEqual(['a', 'b']);
+  });
+});
+
+describe('reorderList', () => {
+  it('moves items forward and backward without mutating input', () => {
+    const original = ['a', 'b', 'c', 'd'];
+
+    const forward = reorderList(original, 0, 2);
+    expect(forward).toEqual(['b', 'c', 'a', 'd']);
+    expect(original).toEqual(['a', 'b', 'c', 'd']);
+
+    const backward = reorderList(original, 3, 1);
+    expect(backward).toEqual(['a', 'd', 'b', 'c']);
+    expect(original).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('returns a shallow copy for same index or out-of-bounds indices', () => {
+    const original = ['a', 'b', 'c'];
+
+    const same = reorderList(original, 1, 1);
+    expect(same).toEqual(original);
+    expect(same).not.toBe(original);
+
+    expect(reorderList(original, -1, 1)).toEqual(original);
+    expect(reorderList(original, 1, 5)).toEqual(original);
   });
 });
 

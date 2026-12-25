@@ -89,20 +89,21 @@ If seeded with the default values from `.env.example`:
 ## Feature & Route Overview
 
 ### Public Routes
-- **`/`** — Portfolio landing page featuring Hero banner, About (bio, profile metadata, Experience timeline, Skills), Focus Areas, Works showcase (with category folder filtering), and Contact section (email, links, QR image, and contact form forwarding to LINE OA via `POST /api/contact`). Section visibility is configurable from the admin panel.
-- **`/works/[slug]`** — Case study detail page with Markdown rendering (`react-markdown` + `remark-gfm`), project metadata (year, role, client, category, tags, external links), optional embedded video (`YouTube`, `YouTube Shorts`, `TikTok`, `Instagram Reels`), an interactive image gallery lightbox, and dynamic Open Graph metadata (`og:image`, title, summary).
+- **`/`** — Portfolio landing page featuring Hero banner, About (bio, profile metadata, Experience timeline, Skills), Focus Areas, Works showcase (with category folder filtering, live search, and Tech Stack/Tag chips synced to URL query params), and Contact section (email, links, QR image, and contact form forwarding to LINE OA via `POST /api/contact`). Section visibility is configurable from the admin panel.
+- **`/works/[slug]`** — Case study detail page with Markdown rendering (`react-markdown` + `remark-gfm`), project metadata (year, role, client, category, tags, external links), optional embedded video (`YouTube`, `YouTube Shorts`, `TikTok`, `Instagram Reels`), an interactive image gallery lightbox, privacy-friendly view counter (`POST /api/projects/[slug]/view`), and dynamic Open Graph metadata (`og:image`, title, summary).
 - **`POST /api/contact`** — Public contact form endpoint with Zod validation, honeypot field, per-IP in-memory rate limiting (5 requests / 10 min), and LINE Messaging API push notification (`LINE_CHANNEL_ACCESS_TOKEN` + `LINE_USER_ID`).
+- **`POST /api/projects/[slug]/view`** — Privacy-friendly view counter that increments `Project.viewCount` without storing personal data, skips admin sessions, and deduplicates per IP/slug in memory (30 min window) plus `sessionStorage` client-side.
 - **`/api/media/[filename]`** — Serves uploaded and seeded image assets (`jpg`, `jpeg`, `png`, `webp`, `gif`) and Resume PDFs (`pdf`) from `StorageAdapter` with strict filename regex validation (`SAFE_MEDIA_FILENAME_REGEX`), `X-Content-Type-Options: nosniff`, and immutable caching headers. PDFs are served `inline; filename="resume.pdf"` by default (or `attachment; filename="resume.pdf"` with `?download=1`).
 
 ### Admin & Auth Routes
 All `/admin/*` pages (except `/admin/login`) are guarded by `src/middleware.ts`, and all `/api/admin/*` endpoints verify the signed `portfolio_admin_session` HTTP-only cookie via `requireAdmin()`.
 
 - **`/admin/login`** — Admin sign-in page (`POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`).
-- **`/admin`** — Dashboard overview with project/category/focus-area counts, quick actions, and default-password reminder.
+- **`/admin`** — Dashboard overview with project/category/focus-area counts, total views KPI, top-viewed project analytics bars, quick actions, and default-password reminder.
 - **`/admin/profile`** — Edit site profile, Hero copy & CTAs, About bio & profile image/meta, Resume PDF upload & visibility toggle (`showResume`), Experience items, Skills, Focus Areas, Contact details & QR image, and section visibility toggles (`/api/admin/profile`, `/api/admin/experiences*`, `/api/admin/skills*`, `/api/admin/focus-areas*`).
-- **`/admin/projects`** — Manage portfolio projects: list, reorder, toggle published/featured state, or delete (`/api/admin/projects*`).
+- **`/admin/projects`** — Manage portfolio projects: list, drag-and-drop or button reorder, view counts, toggle published/featured state, or delete (`/api/admin/projects*`).
 - **`/admin/projects/new`** — Create a new project.
-- **`/admin/projects/[id]`** — Edit project details, Markdown case study content, cover image, and gallery images (`/api/admin/projects/[id]/images*`).
+- **`/admin/projects/[id]`** — Edit project details, Markdown case study content, cover image, video embed URL, and gallery images with drag-and-drop reordering (`/api/admin/projects/[id]/images*`).
 - **`/admin/categories`** — Create, update, reorder, and delete project categories (`/api/admin/categories*`).
 - **`/admin/settings`** — Manage site-wide SEO metadata (`siteName`, `metaDescription`, `ogImageUrl`) and update the admin password (`/api/admin/settings`, `/api/admin/settings/password`).
 - **`/api/admin/upload`** — Authenticated image upload endpoint (`MAX_UPLOAD_BYTES = 10 MB`, magic-byte validation).
