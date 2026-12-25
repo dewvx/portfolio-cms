@@ -5,6 +5,7 @@ import {
   externalLinkSchema,
   handleApiError,
   optionalSafeUrlSchema,
+  optionalVideoUrlSchema,
   readJsonBody,
 } from '@/server/lib/http';
 import {
@@ -19,6 +20,7 @@ const updateProjectSchema = z.object({
   summary: z.string().optional(),
   contentMarkdown: z.string().optional(),
   coverImageUrl: optionalSafeUrlSchema,
+  videoUrl: optionalVideoUrlSchema,
   categoryId: z.string().nullable().optional(),
   year: z.string().optional(),
   role: z.string().optional(),

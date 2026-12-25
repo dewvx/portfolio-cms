@@ -3,6 +3,7 @@ import { NotFoundError, ValidationError } from '../lib/errors';
 import { type ExternalLink, parseExternalLinks, parseStringArray } from '../lib/json-fields';
 import { revalidatePortfolio } from '../lib/revalidate';
 import { generateSlug, isValidSlug } from '../lib/slug';
+import { isSupportedVideoUrl } from '../lib/video-embed';
 import { deleteIfUnreferenced, extractStorageKeyFromUrl } from '../storage/cleanup';
 import { validateImageBuffer } from '../storage/validate-image';
 import {
@@ -32,6 +33,7 @@ export type ProjectDTO = {
   summary: string;
   contentMarkdown: string;
   coverImageUrl: string | null;
+  videoUrl: string | null;
   categoryId: string | null;
   category: Category | null;
   year: string;
@@ -83,6 +85,7 @@ export type CreateProjectInput = {
   summary: string;
   contentMarkdown?: string;
   coverImageUrl?: string | null;
+  videoUrl?: string | null;
   categoryId?: string | null;
   year?: string;
   role?: string;
@@ -277,6 +280,11 @@ export async function createProject(
     }
   }
 
+  const videoUrl = normalizeOptionalText(input.videoUrl);
+  if (videoUrl && !isSupportedVideoUrl(videoUrl)) {
+    throw new ValidationError('Video URL must be a valid YouTube, TikTok, or Instagram Reels link');
+  }
+
   const maxSort = await db.project.aggregate({ _max: { sortOrder: true } });
   const sortOrder = (maxSort._max.sortOrder ?? 0) + 1;
 
@@ -288,6 +296,7 @@ export async function createProject(
         summary: input.summary,
         contentMarkdown: input.contentMarkdown ?? '',
         coverImageUrl: normalizeOptionalText(input.coverImageUrl),
+        videoUrl,
         categoryId,
         year: input.year ?? '',
         role: input.role ?? '',
@@ -358,6 +367,13 @@ export async function updateProject(
   }
   if (input.coverImageUrl !== undefined) {
     data.coverImageUrl = normalizeOptionalText(input.coverImageUrl);
+  }
+  if (input.videoUrl !== undefined) {
+    const videoUrl = normalizeOptionalText(input.videoUrl);
+    if (videoUrl && !isSupportedVideoUrl(videoUrl)) {
+      throw new ValidationError('Video URL must be a valid YouTube, TikTok, or Instagram Reels link');
+    }
+    data.videoUrl = videoUrl;
   }
   if (input.categoryId !== undefined) {
     const categoryId = normalizeOptionalText(input.categoryId);

@@ -16,9 +16,11 @@ import {
   Save,
   Star,
   Trash2,
+  Video,
   X,
 } from 'lucide-react';
 import { MarkdownContent } from '@/components/public/MarkdownContent';
+import { parseVideoEmbedUrl } from '@/server/lib/video-embed';
 import type { ProjectDTO } from '@/server/services/project.service';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ImageUploadField } from './ImageUploadField';
@@ -72,6 +74,7 @@ export function ProjectEditorForm({
   const [coverImageUrl, setCoverImageUrl] = useState<string | null>(
     initialProject?.coverImageUrl ?? null,
   );
+  const [videoUrl, setVideoUrl] = useState(initialProject?.videoUrl ?? '');
   const [isPublished, setIsPublished] = useState(initialProject?.isPublished ?? false);
   const [isFeatured, setIsFeatured] = useState(initialProject?.isFeatured ?? false);
 
@@ -406,6 +409,7 @@ export function ProjectEditorForm({
       summary: summary.trim(),
       contentMarkdown,
       coverImageUrl: coverImageUrl || null,
+      videoUrl: videoUrl.trim() || null,
       categoryId: categoryId || null,
       year: year.trim(),
       role: role.trim(),
@@ -493,6 +497,8 @@ export function ProjectEditorForm({
   };
 
   const titleIsNonAsciiOnly = title.trim().length > 0 && slugifyPreview(title) === '';
+  const trimmedVideoUrl = videoUrl.trim();
+  const parsedVideoEmbed = trimmedVideoUrl ? parseVideoEmbedUrl(trimmedVideoUrl) : null;
 
   return (
     <form onSubmit={(event) => void handleSubmit(event)} className="space-y-6 pb-10">
@@ -1027,6 +1033,67 @@ export function ProjectEditorForm({
               onChange={setCoverImageUrl}
               disabled={isSaving}
             />
+          </section>
+
+          {/* Video Embed */}
+          <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Video className="h-4 w-4 text-[#1557D6]" aria-hidden="true" />
+                <h2 className="text-base font-semibold text-slate-900">วิดีโอประกอบผลงาน</h2>
+              </div>
+              {trimmedVideoUrl ? (
+                <button
+                  type="button"
+                  onClick={() => setVideoUrl('')}
+                  className="text-xs font-medium text-slate-500 hover:text-red-600"
+                >
+                  ล้างลิงก์
+                </button>
+              ) : null}
+            </div>
+
+            <div>
+              <label htmlFor="project-video-url" className="sr-only">
+                ลิงก์วิดีโอ (YouTube / TikTok / Instagram Reels)
+              </label>
+              <input
+                id="project-video-url"
+                type="url"
+                value={videoUrl}
+                onChange={(event) => setVideoUrl(event.target.value)}
+                placeholder="https://www.youtube.com/watch?v=... / TikTok / Reels"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900 focus:border-[#1557D6] focus:outline-none focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            {parsedVideoEmbed ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                <div className="flex items-center gap-2 font-medium">
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    รองรับแล้ว: {parsedVideoEmbed.platformLabel} ({parsedVideoEmbed.aspect})
+                  </span>
+                </div>
+                <a
+                  href={parsedVideoEmbed.originalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-emerald-900 underline-offset-2 hover:underline"
+                >
+                  <span>เปิดดู</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
+            ) : trimmedVideoUrl ? (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+                รูปแบบลิงก์ยังไม่รองรับ — รองรับเฉพาะ YouTube, YouTube Shorts, TikTok และ Instagram Reels
+              </p>
+            ) : (
+              <p className="text-xs text-slate-400">
+                วางลิงก์ YouTube, YouTube Shorts, TikTok หรือ Instagram Reels เพื่อฝังวิดีโอในหน้าผลงาน
+              </p>
+            )}
           </section>
 
           {/* Tags */}

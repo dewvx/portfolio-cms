@@ -4,10 +4,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { AboutSection } from '@/components/public/AboutSection';
+import { ContactSection } from '@/components/public/ContactSection';
 import { FocusAreasSection } from '@/components/public/FocusAreasSection';
 import { HeroSection, resolveSafeResumeUrl } from '@/components/public/HeroSection';
 import { MarkdownContent, safeUrlTransform } from '@/components/public/MarkdownContent';
 import { trapFocusOnTab } from '@/components/public/ProjectGalleryLightbox';
+import { ProjectVideoEmbed } from '@/components/public/ProjectVideoEmbed';
 import { TopNav } from '@/components/public/TopNav';
 import { WorksSection } from '@/components/public/WorksSection';
 import type { SiteProfileDTO } from '@/server/services/profile.service';
@@ -18,6 +20,7 @@ function makeProject(overrides: Partial<ProjectDTO> & { id: string; title: strin
     summary: 'สรุปผลงานตัวอย่าง',
     contentMarkdown: '',
     coverImageUrl: '/api/media/demo.png',
+    videoUrl: null,
     categoryId: 'cat-1',
     category: {
       id: 'cat-1',
@@ -380,5 +383,70 @@ describe('Resume button visibility and URL safety (HeroSection & AboutSection)',
     expect(aboutHtml).toContain('target="_blank"');
     expect(aboutHtml).toContain('rel="noopener noreferrer"');
     expect(aboutHtml).toContain('เปิดอ่าน Resume (PDF)');
+  });
+});
+
+describe('ProjectVideoEmbed', () => {
+  it('renders 16:9 youtube-nocookie iframe for YouTube URLs', () => {
+    const html = renderToStaticMarkup(
+      createElement(ProjectVideoEmbed, {
+        videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        projectTitle: 'Demo App',
+      }),
+    );
+    expect(html).toContain('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+    expect(html).toContain('aspect-video');
+    expect(html).toContain('YouTube');
+  });
+
+  it('renders 9:16 vertical iframe for TikTok and Instagram Reels URLs', () => {
+    const ttHtml = renderToStaticMarkup(
+      createElement(ProjectVideoEmbed, {
+        videoUrl: 'https://www.tiktok.com/@dewvx/video/7401234567890123456',
+        projectTitle: 'TikTok Clip',
+      }),
+    );
+    expect(ttHtml).toContain('https://www.tiktok.com/embed/v2/7401234567890123456');
+    expect(ttHtml).toContain('aspect-[9/16]');
+
+    const igHtml = renderToStaticMarkup(
+      createElement(ProjectVideoEmbed, {
+        videoUrl: 'https://www.instagram.com/reel/C9AbCdEf123/',
+        projectTitle: 'IG Reel',
+      }),
+    );
+    expect(igHtml).toContain('https://www.instagram.com/reel/C9AbCdEf123/embed/');
+    expect(igHtml).toContain('aspect-[9/16]');
+  });
+
+  it('renders nothing for null or unsafe/unsupported URLs', () => {
+    expect(
+      renderToStaticMarkup(createElement(ProjectVideoEmbed, { videoUrl: null, projectTitle: 'None' })),
+    ).toBe('');
+    expect(
+      renderToStaticMarkup(
+        createElement(ProjectVideoEmbed, { videoUrl: 'javascript:alert(1)', projectTitle: 'Bad' }),
+      ),
+    ).toBe('');
+  });
+});
+
+describe('ContactSection with ContactForm', () => {
+  it('renders contact details alongside the LINE notification form', () => {
+    const html = renderToStaticMarkup(
+      createElement(ContactSection, {
+        profile: makeProfile({
+          contactEmail: 'hello@dewvx.dev',
+          contactLinks: [{ label: 'GitHub', url: 'https://github.com/dewvx', icon: '' }],
+        }),
+      }),
+    );
+
+    expect(html).toContain('hello@dewvx.dev');
+    expect(html).toContain('name="name"');
+    expect(html).toContain('name="contact"');
+    expect(html).toContain('name="message"');
+    expect(html).toContain('name="website"');
+    expect(html).toContain('ส่งข้อความเลย');
   });
 });

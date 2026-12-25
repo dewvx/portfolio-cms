@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ZodError, z } from 'zod';
 import { AppError, ValidationError } from './errors';
+import { isSupportedVideoUrl } from './video-embed';
 
 const ALLOWED_URL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
 
@@ -24,6 +25,15 @@ export const safeUrlSchema = z
   );
 
 export const optionalSafeUrlSchema = z.union([safeUrlSchema, z.literal('')]).nullable().optional();
+
+export const optionalVideoUrlSchema = z
+  .union([
+    z.string().trim().refine((val) => val === '' || isSupportedVideoUrl(val), {
+      message: 'Video URL must be a valid YouTube, TikTok, or Instagram Reels link',
+    }),
+    z.null(),
+  ])
+  .optional();
 
 export const externalLinkSchema = z.object({
   label: z.string().trim().min(1, 'Link label is required'),

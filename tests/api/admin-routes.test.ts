@@ -774,5 +774,55 @@ describe('middleware, auth, and protected admin API routes', () => {
       expect((await putClear.json()).resumeUrl).toBeNull();
       expect(fs.existsSync(file2Path)).toBe(false);
     });
+
+    it('validates, persists, updates, and clears Project.videoUrl', async () => {
+      await loginAsAdmin();
+
+      // Rejects unsupported video URL -> 400
+      const badRes = await projectsPOST(
+        jsonRequest('http://localhost/api/admin/projects', 'POST', {
+          title: 'Bad Video',
+          slug: 'bad-video',
+          summary: 'Summary',
+          videoUrl: 'https://vimeo.com/123456',
+        }),
+      );
+      expect(badRes.status).toBe(400);
+
+      // Creates project with valid YouTube URL -> 201
+      const ytUrl = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+      const createRes = await projectsPOST(
+        jsonRequest('http://localhost/api/admin/projects', 'POST', {
+          title: 'Video Project',
+          slug: 'video-project',
+          summary: 'Has a YouTube demo',
+          videoUrl: ytUrl,
+        }),
+      );
+      expect(createRes.status).toBe(201);
+      const created = await createRes.json();
+      expect(created.videoUrl).toBe(ytUrl);
+
+      // Updates to TikTok URL -> 200
+      const ttUrl = 'https://www.tiktok.com/@dewvx/video/7401234567890123456';
+      const updateRes = await projectPUT(
+        jsonRequest(`http://localhost/api/admin/projects/${created.id}`, 'PUT', {
+          videoUrl: ttUrl,
+        }),
+        makeParams({ id: created.id }),
+      );
+      expect(updateRes.status).toBe(200);
+      expect((await updateRes.json()).videoUrl).toBe(ttUrl);
+
+      // Clears videoUrl to null -> 200
+      const clearRes = await projectPUT(
+        jsonRequest(`http://localhost/api/admin/projects/${created.id}`, 'PUT', {
+          videoUrl: null,
+        }),
+        makeParams({ id: created.id }),
+      );
+      expect(clearRes.status).toBe(200);
+      expect((await clearRes.json()).videoUrl).toBeNull();
+    });
   });
 });

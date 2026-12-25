@@ -41,6 +41,8 @@ A full-stack portfolio website and content management system built with **Next.j
    - `SESSION_SECRET="replace-with-64-char-random-hex"`
    - `UPLOAD_DIR="./data/uploads"`
    - `NEXT_PUBLIC_SITE_URL="http://localhost:3000"` (used for `metadataBase` so Open Graph URLs resolve to absolute URLs)
+   - `LINE_CHANNEL_ACCESS_TOKEN=""` (optional: LINE Messaging API channel access token for contact form alerts)
+   - `LINE_USER_ID=""` (optional: destination LINE user ID receiving contact form push notifications)
 
 3. **Push the Prisma schema to SQLite**
 
@@ -87,8 +89,9 @@ If seeded with the default values from `.env.example`:
 ## Feature & Route Overview
 
 ### Public Routes
-- **`/`** — Portfolio landing page featuring Hero banner, About (bio, profile metadata, Experience timeline, Skills), Focus Areas, Works showcase (with category folder filtering), and Contact section (email, links, QR image). Section visibility is configurable from the admin panel.
-- **`/works/[slug]`** — Case study detail page with Markdown rendering (`react-markdown` + `remark-gfm`), project metadata (year, role, client, category, tags, external links), an interactive image gallery lightbox, and dynamic Open Graph metadata (`og:image`, title, summary).
+- **`/`** — Portfolio landing page featuring Hero banner, About (bio, profile metadata, Experience timeline, Skills), Focus Areas, Works showcase (with category folder filtering), and Contact section (email, links, QR image, and contact form forwarding to LINE OA via `POST /api/contact`). Section visibility is configurable from the admin panel.
+- **`/works/[slug]`** — Case study detail page with Markdown rendering (`react-markdown` + `remark-gfm`), project metadata (year, role, client, category, tags, external links), optional embedded video (`YouTube`, `YouTube Shorts`, `TikTok`, `Instagram Reels`), an interactive image gallery lightbox, and dynamic Open Graph metadata (`og:image`, title, summary).
+- **`POST /api/contact`** — Public contact form endpoint with Zod validation, honeypot field, per-IP in-memory rate limiting (5 requests / 10 min), and LINE Messaging API push notification (`LINE_CHANNEL_ACCESS_TOKEN` + `LINE_USER_ID`).
 - **`/api/media/[filename]`** — Serves uploaded and seeded image assets (`jpg`, `jpeg`, `png`, `webp`, `gif`) and Resume PDFs (`pdf`) from `StorageAdapter` with strict filename regex validation (`SAFE_MEDIA_FILENAME_REGEX`), `X-Content-Type-Options: nosniff`, and immutable caching headers. PDFs are served `inline; filename="resume.pdf"` by default (or `attachment; filename="resume.pdf"` with `?download=1`).
 
 ### Admin & Auth Routes

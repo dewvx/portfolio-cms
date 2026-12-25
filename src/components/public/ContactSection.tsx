@@ -1,5 +1,7 @@
+import React from 'react';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import type { SiteProfileDTO } from '@/server/services/profile.service';
+import { ContactForm } from './ContactForm';
 import { SparkleStar } from './CraftOrnaments';
 import { safeUrlTransform } from './MarkdownContent';
 
@@ -36,65 +38,71 @@ export function ContactSection({ profile }: ContactSectionProps) {
       </div>
 
       <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col items-start justify-between gap-10 md:flex-row md:items-center">
-          <div className="max-w-2xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border-2 border-[#071A42] bg-[#FFD23F] px-3.5 py-1 font-display text-xs font-bold uppercase tracking-[0.14em] text-[#071A42] sticker-shadow-sm">
-              <SparkleStar className="h-3.5 w-3.5 text-[#FF4FA3]" />
-              <span>04 / Contact</span>
-            </div>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+          <div className="space-y-8 lg:col-span-6">
+            <div>
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border-2 border-[#071A42] bg-[#FFD23F] px-3.5 py-1 font-display text-xs font-bold uppercase tracking-[0.14em] text-[#071A42] sticker-shadow-sm">
+                <SparkleStar className="h-3.5 w-3.5 text-[#FF4FA3]" />
+                <span>04 / Contact</span>
+              </div>
 
-            <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-[#FFFDF9] sm:text-4xl lg:text-5xl">
-              พร้อมร่วมงานหรือพูดคุยไอเดียใหม่
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-blue-100 sm:text-base">
-              หากสนใจร่วมงานด้าน Full-Stack Web Development, UI/UX หรือโปรเจกต์ออกแบบ สามารถส่งอีเมลหรือติดตามช่องทางด้านล่างได้เลยครับ
-            </p>
+              <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-[#FFFDF9] sm:text-4xl lg:text-5xl">
+                พร้อมร่วมงานหรือพูดคุยไอเดียใหม่
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-blue-100 sm:text-base">
+                หากสนใจร่วมงานด้าน Full-Stack Web Development, UI/UX หรือโปรเจกต์ออกแบบ สามารถส่งข้อความผ่านฟอร์ม ส่งอีเมล หรือติดตามช่องทางด้านล่างได้เลยครับ
+              </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              {safeEmail && (
-                <a
-                  href={`mailto:${safeEmail}`}
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-[#071A42] bg-[#FFFDF9] px-5 py-3 text-sm font-bold text-[#071A42] sticker-shadow transition-transform hover:-translate-y-0.5 hover:bg-[#FFD23F] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFD23F] sm:text-base"
-                >
-                  <Mail className="h-4 w-4 text-[#1557D6]" aria-hidden="true" />
-                  <span className="break-all">{safeEmail}</span>
-                </a>
-              )}
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                {safeEmail && (
+                  <a
+                    href={`mailto:${safeEmail}`}
+                    className="inline-flex items-center gap-2 rounded-xl border-2 border-[#071A42] bg-[#FFFDF9] px-5 py-3 text-sm font-bold text-[#071A42] sticker-shadow transition-transform hover:-translate-y-0.5 hover:bg-[#FFD23F] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFD23F] sm:text-base"
+                  >
+                    <Mail className="h-4 w-4 text-[#1557D6]" aria-hidden="true" />
+                    <span className="break-all">{safeEmail}</span>
+                  </a>
+                )}
 
-              {safeLinks.map((link, idx) => (
-                <a
-                  key={`${link.label}-${idx}`}
-                  href={link.safeUrl}
-                  target={link.safeUrl.startsWith('http') ? '_blank' : undefined}
-                  rel={link.safeUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-white/60 bg-[#071A42]/35 px-4 py-2.5 text-sm font-semibold text-[#FFFDF9] backdrop-blur-sm transition-colors hover:border-[#FFD23F] hover:bg-[#FFD23F] hover:text-[#071A42] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFD23F]"
-                >
-                  <span>{link.label}</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Optional QR Code Sticky-Note Card */}
-          {profile.contactQrImageUrl && (
-            <div className="relative shrink-0 self-center md:self-auto">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-3 left-1/2 z-10 h-5 w-16 -translate-x-1/2 -rotate-3 border border-[#071A42]/25 bg-[#FF4FA3]/85 shadow-sm"
-              />
-              <div className="rotate-2 rounded-xl border-2 border-[#071A42] bg-[#FFD23F] p-3 text-center text-[#071A42] sticker-shadow transition-transform duration-300 hover:rotate-0">
-                <div className="h-36 w-36 overflow-hidden rounded-lg border-2 border-[#071A42] bg-[#FFFDF9] p-1">
-                  <img
-                    src={profile.contactQrImageUrl}
-                    alt={`QR Code สำหรับติดต่อ ${profile.siteName}`}
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-                <p className="mt-2 text-xs font-bold">สแกนเพื่อติดต่อ</p>
+                {safeLinks.map((link, idx) => (
+                  <a
+                    key={`${link.label}-${idx}`}
+                    href={link.safeUrl}
+                    target={link.safeUrl.startsWith('http') ? '_blank' : undefined}
+                    rel={link.safeUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-white/60 bg-[#071A42]/35 px-4 py-2.5 text-sm font-semibold text-[#FFFDF9] backdrop-blur-sm transition-colors hover:border-[#FFD23F] hover:bg-[#FFD23F] hover:text-[#071A42] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFD23F]"
+                  >
+                    <span>{link.label}</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                ))}
               </div>
             </div>
-          )}
+
+            {/* Optional QR Code Sticky-Note Card */}
+            {profile.contactQrImageUrl && (
+              <div className="relative inline-block">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-3 left-1/2 z-10 h-5 w-16 -translate-x-1/2 -rotate-3 border border-[#071A42]/25 bg-[#FF4FA3]/85 shadow-sm"
+                />
+                <div className="rotate-2 rounded-xl border-2 border-[#071A42] bg-[#FFD23F] p-3 text-center text-[#071A42] sticker-shadow transition-transform duration-300 hover:rotate-0">
+                  <div className="h-36 w-36 overflow-hidden rounded-lg border-2 border-[#071A42] bg-[#FFFDF9] p-1">
+                    <img
+                      src={profile.contactQrImageUrl}
+                      alt={`QR Code สำหรับติดต่อ ${profile.siteName}`}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <p className="mt-2 text-xs font-bold">สแกนเพื่อติดต่อ</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="lg:col-span-6">
+            <ContactForm />
+          </div>
         </div>
 
         {/* Bottom Copyright Ribbon */}

@@ -14,6 +14,7 @@ import {
 import { BinderClip } from '@/components/public/CraftOrnaments';
 import { MarkdownContent, safeUrlTransform } from '@/components/public/MarkdownContent';
 import { ProjectGalleryLightbox } from '@/components/public/ProjectGalleryLightbox';
+import { ProjectVideoEmbed } from '@/components/public/ProjectVideoEmbed';
 import { TopNav } from '@/components/public/TopNav';
 import { getAdminSession } from '@/server/auth/session';
 import { prisma } from '@/server/db/prisma';
@@ -268,6 +269,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 <MarkdownContent content={project.contentMarkdown} />
               </article>
             )}
+
+            {/* Embedded Project Video */}
+            <ProjectVideoEmbed videoUrl={project.videoUrl} projectTitle={project.title} />
 
             {/* Gallery Lightbox */}
             <ProjectGalleryLightbox images={project.images} projectTitle={project.title} />

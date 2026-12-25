@@ -83,6 +83,7 @@ model Project {
   summary         String
   contentMarkdown String         @default("")
   coverImageUrl   String?
+  videoUrl        String?
   categoryId      String?
   category        Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   year            String         @default("")
