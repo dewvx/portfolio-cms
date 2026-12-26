@@ -1,13 +1,20 @@
 import React from 'react';
 import { ArrowUpRight, Video } from 'lucide-react';
 import { parseVideoEmbedUrl } from '@/server/lib/video-embed';
+import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 
 export type ProjectVideoEmbedProps = {
   videoUrl: string | null | undefined;
   projectTitle: string;
+  locale?: Locale;
 };
 
-export function ProjectVideoEmbed({ videoUrl, projectTitle }: ProjectVideoEmbedProps) {
+export function ProjectVideoEmbed({
+  videoUrl,
+  projectTitle,
+  locale = DEFAULT_LOCALE,
+}: ProjectVideoEmbedProps) {
+  const t = getPublicUiCopy(locale);
   const embed = parseVideoEmbedUrl(videoUrl);
   if (!embed) {
     return null;
@@ -17,7 +24,7 @@ export function ProjectVideoEmbed({ videoUrl, projectTitle }: ProjectVideoEmbedP
 
   return (
     <section
-      aria-label="วิดีโอแนะนำผลงาน"
+      aria-label={t.projectDetail.videoHeading}
       className="mt-10 rounded-2xl border-2 border-[#071A42] bg-[#FFFDF9] p-5 sticker-shadow sm:p-6"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -26,7 +33,7 @@ export function ProjectVideoEmbed({ videoUrl, projectTitle }: ProjectVideoEmbedP
             <Video className="h-4 w-4" aria-hidden="true" />
           </span>
           <h2 className="font-display text-lg font-bold text-[#071A42] sm:text-xl">
-            วิดีโอแนะนำผลงาน
+            {t.projectDetail.videoHeading}
           </h2>
           <span className="rounded-full border border-[#071A42]/25 bg-[#DBEAFE] px-2.5 py-0.5 text-xs font-bold text-[#0D348C]">
             {embed.platformLabel}
@@ -39,7 +46,7 @@ export function ProjectVideoEmbed({ videoUrl, projectTitle }: ProjectVideoEmbedP
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 rounded-lg border border-[#071A42]/25 bg-[#F6F8FC] px-3 py-1.5 text-xs font-semibold text-[#0D348C] transition-colors hover:bg-[#DBEAFE]"
         >
-          <span>เปิดดูต้นฉบับ</span>
+          <span>{t.projectDetail.videoOpenOriginal}</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </div>

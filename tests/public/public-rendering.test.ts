@@ -454,3 +454,75 @@ describe('ContactSection with ContactForm', () => {
     expect(html).toContain('ส่งข้อความเลย');
   });
 });
+
+describe('TH / EN UI language switching', () => {
+  it('renders TH/EN switcher and English labels across public components when locale="en"', () => {
+    const navHtml = renderToStaticMarkup(
+      createElement(TopNav, {
+        siteName: 'Nattawut Studio',
+        showAbout: true,
+        showFocusAreas: true,
+        showWorks: true,
+        showContact: true,
+        locale: 'en',
+      }),
+    );
+    expect(navHtml).toContain('aria-label="Switch language"');
+    expect(navHtml).toContain('>About<');
+    expect(navHtml).toContain('>Focus Areas<');
+    expect(navHtml).toContain('>Works<');
+    expect(navHtml).toContain('>Contact<');
+
+    const aboutHtml = renderToStaticMarkup(
+      createElement(AboutSection, {
+        profile: makeProfile({ showResume: true, resumeUrl: '/api/media/resume.pdf' }),
+        experiences: [
+          {
+            id: 'exp-1',
+            period: '2025',
+            title: 'Intern',
+            organization: 'Global House',
+            description: 'Built internal tools',
+            sortOrder: 1,
+          },
+        ],
+        skills: [{ id: 'sk-1', name: 'Next.js', group: 'Web', sortOrder: 1 }],
+        locale: 'en',
+      }),
+    );
+    expect(aboutHtml).toContain('Experience &amp; Education');
+    expect(aboutHtml).toContain('Skills &amp; Tools');
+    expect(aboutHtml).toContain('View Resume (PDF)');
+
+    const worksHtml = renderToStaticMarkup(
+      createElement(WorksSection, {
+        categories: [],
+        projects: [],
+        folderPreviews: { all: [] },
+        locale: 'en',
+      }),
+    );
+    expect(worksHtml).toContain('All Projects');
+    expect(worksHtml).toContain('No published works yet');
+    expect(worksHtml).toContain('aria-label="Search projects and technologies"');
+
+    const contactHtml = renderToStaticMarkup(
+      createElement(ContactSection, {
+        profile: makeProfile({ contactEmail: 'hello@dewvx.dev' }),
+        locale: 'en',
+      }),
+    );
+    expect(contactHtml).toContain('Send me a message');
+    expect(contactHtml).toContain('Send message');
+
+    const videoHtml = renderToStaticMarkup(
+      createElement(ProjectVideoEmbed, {
+        videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        projectTitle: 'Demo',
+        locale: 'en',
+      }),
+    );
+    expect(videoHtml).toContain('Project Video');
+    expect(videoHtml).toContain('Open original');
+  });
+});

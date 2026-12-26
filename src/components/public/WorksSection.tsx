@@ -6,12 +6,14 @@ import type { Category } from '@prisma/client';
 import { ArrowUpRight, FolderOpen, Search, Star, Tag, X } from 'lucide-react';
 import type { FolderPreviewItem, ProjectDTO } from '@/server/services/project.service';
 import { BinderClip } from './CraftOrnaments';
+import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 import { collectUniqueTags, filterWorksProjects } from './works-filter';
 
 export type WorksSectionProps = {
   categories: Category[];
   projects: ProjectDTO[];
   folderPreviews: Record<string, FolderPreviewItem[]>;
+  locale?: Locale;
 };
 
 const CARD_TILTS = ['-1.4deg', '1deg', '-0.9deg', '1.3deg'];
@@ -114,7 +116,13 @@ function GlassFolderCard({ label, count, previews, isActive, onSelect }: GlassFo
   );
 }
 
-export function WorksSection({ categories, projects, folderPreviews }: WorksSectionProps) {
+export function WorksSection({
+  categories,
+  projects,
+  folderPreviews,
+  locale = DEFAULT_LOCALE,
+}: WorksSectionProps) {
+  const t = getPublicUiCopy(locale);
   const [selectedSlug, setSelectedSlug] = useState<string>('all');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -218,13 +226,13 @@ export function WorksSection({ categories, projects, folderPreviews }: WorksSect
               </span>
             </h2>
             <p className="mt-2 max-w-xl text-sm text-blue-100/90 sm:text-base">
-              คลิกเลือกโฟลเดอร์หมวดหมู่ด้านล่างเพื่อสำรวจผลงานตามสายงานที่สนใจ
+              {t.works.subtitle}
             </p>
           </div>
 
           <div className="flex items-center gap-2 text-xs text-sky-200 sm:text-sm">
             <span className="font-display rounded-lg border border-sky-300/35 bg-[#0D348C]/60 px-3 py-1.5 font-semibold">
-              {selectedCategory ? selectedCategory.name : 'ทั้งหมด'} · {visibleProjects.length} ผลงาน
+              {selectedCategory ? selectedCategory.name : t.works.allShort} · {visibleProjects.length} {t.works.countUnit}
             </span>
           </div>
         </div>
@@ -232,11 +240,11 @@ export function WorksSection({ categories, projects, folderPreviews }: WorksSect
         {/* Interactive 3D Translucent Glass Category Folders */}
         <div
           role="group"
-          aria-label="หมวดหมู่ผลงาน"
+          aria-label={t.works.categoriesAria}
           className="mb-16 grid grid-cols-2 justify-items-center gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4"
         >
           <GlassFolderCard
-            label="ทั้งหมด (All)"
+            label={t.works.allFolderLabel}
             count={projects.length}
             previews={folderPreviews.all ?? []}
             isActive={selectedSlug === 'all'}
@@ -268,16 +276,16 @@ export function WorksSection({ categories, projects, folderPreviews }: WorksSect
               />
               <input
                 type="search"
-                aria-label="ค้นหาผลงานและเทคโนโลยี"
+                aria-label={t.works.searchAria}
                 value={searchQuery}
                 onChange={(event) => handleSearchChange(event.target.value)}
-                placeholder="ค้นหาผลงาน, Tech Stack หรือคำสำคัญ เช่น Next.js, Figma..."
+                placeholder={t.works.searchPlaceholder}
                 className="w-full rounded-xl border border-sky-300/40 bg-[#071A42]/65 py-2.5 pl-10 pr-9 text-sm text-[#FFFDF9] placeholder:text-sky-200/65 focus:border-[#FFD23F] focus:outline-none focus:ring-2 focus:ring-[#FFD23F]/40"
               />
               {searchQuery && (
                 <button
                   type="button"
-                  aria-label="ล้างคำค้นหา"
+                  aria-label={t.works.clearSearchAria}
                   onClick={() => handleSearchChange('')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-sky-200 hover:bg-white/10 hover:text-white"
                 >
@@ -293,7 +301,7 @@ export function WorksSection({ categories, projects, folderPreviews }: WorksSect
                 className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#FFD23F]/60 bg-[#FFD23F]/15 px-4 py-2.5 text-xs font-bold text-[#FFD23F] transition-colors hover:bg-[#FFD23F] hover:text-[#071A42] sm:text-sm"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>ล้างตัวกรองทั้งหมด</span>
+                <span>{t.works.clearAllFilters}</span>
               </button>
             )}
           </div>
@@ -343,7 +351,7 @@ export function WorksSection({ categories, projects, folderPreviews }: WorksSect
               onClick={() => handleSelectCategory('all')}
               className="font-semibold text-[#FFD23F] underline underline-offset-4 hover:text-white"
             >
-              ดูผลงานทั้งหมด
+              {t.works.showAllWorks}
             </button>
           </div>
         )}
@@ -353,12 +361,10 @@ export function WorksSection({ categories, projects, folderPreviews }: WorksSect
           <div className="mx-auto max-w-lg rounded-2xl border-2 border-dashed border-sky-300/45 bg-[#0D348C]/35 px-6 py-14 text-center backdrop-blur-sm">
             <FolderOpen className="mx-auto mb-4 h-12 w-12 text-[#FFD23F]" aria-hidden="true" />
             <h3 className="text-lg font-bold text-[#FFFDF9] sm:text-xl">
-              {hasAnyFilter ? 'ยังไม่มีผลงานที่ตรงกับตัวกรอง' : 'ยังไม่มีผลงานที่เผยแพร่ในขณะนี้'}
+              {hasAnyFilter ? t.works.emptyFilteredTitle : t.works.emptyAllTitle}
             </h3>
             <p className="mt-2 text-sm text-blue-100/85">
-              {hasAnyFilter
-                ? 'ลองเปลี่ยนคำค้นหา ลบแท็กที่เลือก หรือดูผลงานทั้งหมดที่เปิดเผยแพร่ไว้ได้เลยครับ'
-                : 'กำลังเตรียมอัปเดตผลงานชุดใหม่เร็ว ๆ นี้ครับ'}
+              {hasAnyFilter ? t.works.emptyFilteredBody : t.works.emptyAllBody}
             </p>
             {hasAnyFilter && (
               <button
@@ -366,7 +372,7 @@ export function WorksSection({ categories, projects, folderPreviews }: WorksSect
                 onClick={handleClearAllFilters}
                 className="mt-6 inline-flex items-center gap-2 rounded-xl border-2 border-[#071A42] bg-[#FFD23F] px-5 py-2.5 text-sm font-bold text-[#071A42] sticker-shadow-sm transition-transform hover:-translate-y-0.5"
               >
-                ดูผลงานทั้งหมด
+                {t.works.showAllWorks}
               </button>
             )}
           </div>
@@ -415,7 +421,7 @@ export function WorksSection({ categories, projects, folderPreviews }: WorksSect
                         <div className="paper-grid flex h-full w-full flex-col items-center justify-center gap-2 text-[#1557D6]">
                           <FolderOpen className="h-10 w-10 opacity-45" aria-hidden="true" />
                           <span className="font-display text-xs font-bold uppercase tracking-wider opacity-60">
-                            No Preview
+                            {t.works.noPreview}
                           </span>
                         </div>
                       )}

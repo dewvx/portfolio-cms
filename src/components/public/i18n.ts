@@ -1,0 +1,281 @@
+export type Locale = 'th' | 'en';
+
+export const DEFAULT_LOCALE: Locale = 'th';
+export const LOCALE_COOKIE_NAME = 'portfolio_locale';
+
+export function normalizeLocale(raw: string | null | undefined): Locale {
+  return raw?.trim().toLowerCase() === 'en' ? 'en' : 'th';
+}
+
+export type PublicUiCopy = {
+  nav: {
+    about: string;
+    focusAreas: string;
+    works: string;
+    contact: string;
+    openMenu: string;
+    closeMenu: string;
+    switchLanguage: string;
+  };
+  hero: {
+    specialtiesAria: string;
+    resumeButton: string;
+  };
+  about: {
+    badge: string;
+    experienceTitle: string;
+    skillsTitle: string;
+    resumeButton: string;
+  };
+  focusAreas: {
+    subtitle: string;
+    empty: string;
+  };
+  works: {
+    subtitle: string;
+    allFolderLabel: string;
+    allShort: string;
+    countUnit: string;
+    categoriesAria: string;
+    searchAria: string;
+    searchPlaceholder: string;
+    clearSearchAria: string;
+    clearAllFilters: string;
+    showAllWorks: string;
+    emptyFilteredTitle: string;
+    emptyFilteredBody: string;
+    emptyAllTitle: string;
+    emptyAllBody: string;
+    noPreview: string;
+  };
+  contact: {
+    heading: string;
+    subtitle: string;
+    scanToContact: string;
+    qrAltPrefix: string;
+  };
+  contactForm: {
+    title: string;
+    subtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    contactLabel: string;
+    contactPlaceholder: string;
+    subjectLabel: string;
+    subjectOptional: string;
+    subjectPlaceholder: string;
+    messageLabel: string;
+    messagePlaceholder: string;
+    submitButton: string;
+    submittingButton: string;
+    successMessage: string;
+    defaultError: string;
+    networkError: string;
+  };
+  projectDetail: {
+    draftBanner: string;
+    editInAdmin: string;
+    backToWorks: string;
+    backToHome: string;
+    yearLabel: string;
+    roleLabel: string;
+    clientLabel: string;
+    videoHeading: string;
+    videoOpenOriginal: string;
+    galleryAria: string;
+    galleryCountUnit: string;
+    openLightboxPrefix: string;
+    closeLightboxAria: string;
+    prevImageAria: string;
+    nextImageAria: string;
+    prevNextAria: string;
+    prevProject: string;
+    nextProject: string;
+    homeButton: string;
+  };
+};
+
+export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
+  th: {
+    nav: {
+      about: 'เกี่ยวกับ',
+      focusAreas: 'ความเชี่ยวชาญ',
+      works: 'ผลงาน',
+      contact: 'ติดต่อ',
+      openMenu: 'เปิดเมนูนำทาง',
+      closeMenu: 'ปิดเมนูนำทาง',
+      switchLanguage: 'สลับภาษา',
+    },
+    hero: {
+      specialtiesAria: 'สาขาความเชี่ยวชาญ',
+      resumeButton: 'Resume (PDF)',
+    },
+    about: {
+      badge: 'เกี่ยวกับฉัน',
+      experienceTitle: 'ประสบการณ์ & การศึกษา',
+      skillsTitle: 'ทักษะ & เครื่องมือ',
+      resumeButton: 'เปิดอ่าน Resume (PDF)',
+    },
+    focusAreas: {
+      subtitle:
+        'ขอบเขตงานและความเชี่ยวชาญหลักที่พร้อมช่วยเปลี่ยนไอเดียของคุณให้เป็นงานออกแบบที่ชัดเจนและใช้งานได้จริง',
+      empty: 'ยังไม่มีรายการความเชี่ยวชาญที่แสดงผลในขณะนี้',
+    },
+    works: {
+      subtitle: 'คลิกเลือกโฟลเดอร์หมวดหมู่ด้านล่างเพื่อสำรวจผลงานตามสายงานที่สนใจ',
+      allFolderLabel: 'ทั้งหมด (All)',
+      allShort: 'ทั้งหมด',
+      countUnit: 'ผลงาน',
+      categoriesAria: 'หมวดหมู่ผลงาน',
+      searchAria: 'ค้นหาผลงานและเทคโนโลยี',
+      searchPlaceholder: 'ค้นหาผลงาน, Tech Stack หรือคำสำคัญ เช่น Next.js, Figma...',
+      clearSearchAria: 'ล้างคำค้นหา',
+      clearAllFilters: 'ล้างตัวกรองทั้งหมด',
+      showAllWorks: 'ดูผลงานทั้งหมด',
+      emptyFilteredTitle: 'ยังไม่มีผลงานที่ตรงกับตัวกรอง',
+      emptyFilteredBody: 'ลองเปลี่ยนคำค้นหา ลบแท็กที่เลือก หรือดูผลงานทั้งหมดที่เปิดเผยแพร่ไว้ได้เลยครับ',
+      emptyAllTitle: 'ยังไม่มีผลงานที่เผยแพร่ในขณะนี้',
+      emptyAllBody: 'กำลังเตรียมอัปเดตผลงานชุดใหม่เร็ว ๆ นี้ครับ',
+      noPreview: 'No Preview',
+    },
+    contact: {
+      heading: 'พร้อมร่วมงานหรือพูดคุยไอเดียใหม่',
+      subtitle:
+        'หากสนใจร่วมงานด้าน Full-Stack Web Development, UI/UX หรือโปรเจกต์ออกแบบ สามารถส่งข้อความผ่านฟอร์ม ส่งอีเมล หรือติดตามช่องทางด้านล่างได้เลยครับ',
+      scanToContact: 'สแกนเพื่อติดต่อ',
+      qrAltPrefix: 'QR Code สำหรับติดต่อ',
+    },
+    contactForm: {
+      title: 'ส่งข้อความถึงฉันโดยตรง',
+      subtitle: 'ข้อความจะถูกแจ้งเตือนเข้า LINE ของเจ้าของเว็บไซต์โดยตรง',
+      nameLabel: 'ชื่อผู้ติดต่อ',
+      namePlaceholder: 'เช่น คุณสมชาย',
+      contactLabel: 'ช่องทางติดต่อกลับ',
+      contactPlaceholder: 'อีเมล / LINE ID / เบอร์โทร',
+      subjectLabel: 'หัวข้อ',
+      subjectOptional: '(ไม่บังคับ)',
+      subjectPlaceholder: 'เช่น สอบถามเรื่องตำแหน่งงาน / โปรเจกต์',
+      messageLabel: 'รายละเอียดข้อความ',
+      messagePlaceholder: 'เล่าเกี่ยวกับงาน โปรเจกต์ หรือช่วงเวลาที่สะดวกให้ติดต่อกลับ...',
+      submitButton: 'ส่งข้อความเลย',
+      submittingButton: 'กำลังส่งข้อความ...',
+      successMessage: 'ส่งข้อความเรียบร้อยแล้ว ขอบคุณที่ติดต่อเข้ามาครับ',
+      defaultError: 'ส่งข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้งหรือติดต่อผ่านอีเมล',
+      networkError: 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง',
+    },
+    projectDetail: {
+      draftBanner: 'โหมดดูตัวอย่างแบบร่าง (Draft Preview) — ผลงานนี้ยังไม่เผยแพร่ต่อสาธารณะ',
+      editInAdmin: 'กลับไปแก้ไขใน Admin',
+      backToWorks: 'กลับไปยังผลงานทั้งหมด',
+      backToHome: 'กลับสู่หน้าแรก',
+      yearLabel: 'ปี',
+      roleLabel: 'บทบาท',
+      clientLabel: 'ลูกค้า / องค์กร',
+      videoHeading: 'วิดีโอแนะนำผลงาน',
+      videoOpenOriginal: 'เปิดดูต้นฉบับ',
+      galleryAria: 'แกลเลอรีรูปภาพผลงาน',
+      galleryCountUnit: 'ภาพ',
+      openLightboxPrefix: 'เปิดดูภาพขยาย',
+      closeLightboxAria: 'ปิดภาพขยาย',
+      prevImageAria: 'ภาพก่อนหน้า',
+      nextImageAria: 'ภาพถัดไป',
+      prevNextAria: 'ผลงานก่อนหน้าและถัดไป',
+      prevProject: 'ผลงานก่อนหน้า',
+      nextProject: 'ผลงานถัดไป',
+      homeButton: 'หน้าแรก',
+    },
+  },
+  en: {
+    nav: {
+      about: 'About',
+      focusAreas: 'Focus Areas',
+      works: 'Works',
+      contact: 'Contact',
+      openMenu: 'Open navigation menu',
+      closeMenu: 'Close navigation menu',
+      switchLanguage: 'Switch language',
+    },
+    hero: {
+      specialtiesAria: 'Areas of focus',
+      resumeButton: 'Resume (PDF)',
+    },
+    about: {
+      badge: 'About Me',
+      experienceTitle: 'Experience & Education',
+      skillsTitle: 'Skills & Tools',
+      resumeButton: 'View Resume (PDF)',
+    },
+    focusAreas: {
+      subtitle:
+        'Core disciplines and capabilities focused on turning ideas into clear, practical, and polished digital products.',
+      empty: 'No focus areas are currently visible.',
+    },
+    works: {
+      subtitle: 'Pick a category folder below or search by tech stack to explore selected projects.',
+      allFolderLabel: 'All Projects',
+      allShort: 'All',
+      countUnit: 'works',
+      categoriesAria: 'Project categories',
+      searchAria: 'Search projects and technologies',
+      searchPlaceholder: 'Search title, tech stack, or keyword (e.g. Next.js, Figma)...',
+      clearSearchAria: 'Clear search',
+      clearAllFilters: 'Clear all filters',
+      showAllWorks: 'View all works',
+      emptyFilteredTitle: 'No works match your current filters',
+      emptyFilteredBody: 'Try adjusting your search query, removing a tag filter, or viewing all published projects.',
+      emptyAllTitle: 'No published works yet',
+      emptyAllBody: 'New portfolio projects are on the way soon.',
+      noPreview: 'No Preview',
+    },
+    contact: {
+      heading: "Let's work together or talk ideas",
+      subtitle:
+        'Interested in Full-Stack Web Development, UI/UX, or design collaboration? Send a message via the form, email me directly, or connect through the links below.',
+      scanToContact: 'Scan to connect',
+      qrAltPrefix: 'QR code to contact',
+    },
+    contactForm: {
+      title: 'Send me a message',
+      subtitle: 'Messages are forwarded straight to my LINE OA for a fast reply.',
+      nameLabel: 'Your name',
+      namePlaceholder: 'e.g. Alex Johnson',
+      contactLabel: 'How to reach you',
+      contactPlaceholder: 'Email / LINE ID / Phone',
+      subjectLabel: 'Subject',
+      subjectOptional: '(optional)',
+      subjectPlaceholder: 'e.g. Job opportunity / Project inquiry',
+      messageLabel: 'Message',
+      messagePlaceholder: 'Tell me about the role, project scope, or preferred time to chat...',
+      submitButton: 'Send message',
+      submittingButton: 'Sending...',
+      successMessage: 'Message sent! Thanks for reaching out.',
+      defaultError: 'Could not send your message. Please try again or email directly.',
+      networkError: 'Network error occurred. Please try again.',
+    },
+    projectDetail: {
+      draftBanner: 'Draft Preview — this project is not yet published to the public.',
+      editInAdmin: 'Edit in Admin',
+      backToWorks: 'Back to all works',
+      backToHome: 'Back to home',
+      yearLabel: 'Year',
+      roleLabel: 'Role',
+      clientLabel: 'Client / Organization',
+      videoHeading: 'Project Video',
+      videoOpenOriginal: 'Open original',
+      galleryAria: 'Project image gallery',
+      galleryCountUnit: 'images',
+      openLightboxPrefix: 'View full-size image',
+      closeLightboxAria: 'Close lightbox',
+      prevImageAria: 'Previous image',
+      nextImageAria: 'Next image',
+      prevNextAria: 'Previous and next projects',
+      prevProject: 'Previous project',
+      nextProject: 'Next project',
+      homeButton: 'Home',
+    },
+  },
+};
+
+export function getPublicUiCopy(locale: Locale = DEFAULT_LOCALE): PublicUiCopy {
+  return PUBLIC_UI_COPY[locale] ?? PUBLIC_UI_COPY.th;
+}

@@ -4,11 +4,13 @@ import { ArrowUpRight, Briefcase, FileText, Sparkles, User } from 'lucide-react'
 import type { SiteProfileDTO } from '@/server/services/profile.service';
 import { MiniFolderOrnament, SparkleStar } from './CraftOrnaments';
 import { resolveSafeResumeUrl } from './HeroSection';
+import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 
 export type AboutSectionProps = {
   profile: SiteProfileDTO;
   experiences: ExperienceItem[];
   skills: SkillItem[];
+  locale?: Locale;
 };
 
 function groupSkills(skills: SkillItem[]): Array<{ group: string; items: SkillItem[] }> {
@@ -25,7 +27,13 @@ function groupSkills(skills: SkillItem[]): Array<{ group: string; items: SkillIt
   return Array.from(map.entries()).map(([group, items]) => ({ group, items }));
 }
 
-export function AboutSection({ profile, experiences, skills }: AboutSectionProps) {
+export function AboutSection({
+  profile,
+  experiences,
+  skills,
+  locale = DEFAULT_LOCALE,
+}: AboutSectionProps) {
+  const t = getPublicUiCopy(locale);
   const skillGroups = groupSkills(skills);
   const sortedExperiences = [...experiences].sort((a, b) => a.sortOrder - b.sortOrder);
   const safeResumeUrl = resolveSafeResumeUrl(profile.showResume, profile.resumeUrl);
@@ -107,7 +115,7 @@ export function AboutSection({ profile, experiences, skills }: AboutSectionProps
                   className="mt-5 inline-flex w-full max-w-[300px] items-center justify-center gap-2 rounded-xl border-2 border-[#071A42] bg-[#FFD23F] px-5 py-3 text-sm font-bold text-[#071A42] sticker-shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFE066] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1557D6]"
                 >
                   <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>เปิดอ่าน Resume (PDF)</span>
+                  <span>{t.about.resumeButton}</span>
                   <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </a>
               )}
@@ -127,7 +135,7 @@ export function AboutSection({ profile, experiences, skills }: AboutSectionProps
                   </h2>
                 </div>
                 <span className="rounded-full border-2 border-[#071A42] bg-[#DBEAFE] px-3 py-1 text-xs font-bold text-[#0D348C]">
-                  เกี่ยวกับฉัน
+                  {t.about.badge}
                 </span>
               </div>
 
@@ -145,7 +153,7 @@ export function AboutSection({ profile, experiences, skills }: AboutSectionProps
                       <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#071A42] bg-[#FFD23F] text-[#071A42]">
                         <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
-                      <span>ประสบการณ์ &amp; การศึกษา</span>
+                      <span>{t.about.experienceTitle}</span>
                     </h3>
 
                     <ol className="relative space-y-5 border-l-2 border-[#1557D6]/35 pl-5">
@@ -180,7 +188,7 @@ export function AboutSection({ profile, experiences, skills }: AboutSectionProps
                       <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#071A42] bg-[#FF4FA3] text-[#FFFDF9]">
                         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
-                      <span>ทักษะ &amp; เครื่องมือ</span>
+                      <span>{t.about.skillsTitle}</span>
                     </h3>
 
                     <div className="space-y-4">

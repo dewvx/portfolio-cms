@@ -2,6 +2,7 @@
 
 import React, { type FormEvent, useState } from 'react';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
+import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 
 type ContactErrorResponse = {
   error?: string;
@@ -10,7 +11,12 @@ type ContactErrorResponse = {
   };
 };
 
-export function ContactForm() {
+export type ContactFormProps = {
+  locale?: Locale;
+};
+
+export function ContactForm({ locale = DEFAULT_LOCALE }: ContactFormProps) {
+  const t = getPublicUiCopy(locale);
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [subject, setSubject] = useState('');
@@ -40,7 +46,7 @@ export function ContactForm() {
       });
 
       if (!response.ok) {
-        let messageText = 'ส่งข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้งหรือติดต่อผ่านอีเมล';
+        let messageText = t.contactForm.defaultError;
         try {
           const data = (await response.json()) as ContactErrorResponse;
           const firstFieldError = data.details?.fieldErrors
@@ -48,7 +54,7 @@ export function ContactForm() {
             : undefined;
           messageText = firstFieldError || data.error || messageText;
         } catch {
-          // Keep default Thai message
+          // Keep default localized message
         }
         setError(messageText);
         return;
@@ -61,7 +67,7 @@ export function ContactForm() {
       setMessage('');
       setWebsite('');
     } catch {
-      setError('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง');
+      setError(t.contactForm.networkError);
     } finally {
       setIsSubmitting(false);
     }
@@ -80,10 +86,10 @@ export function ContactForm() {
       >
         <div>
           <h3 className="font-display text-lg font-bold text-[#071A42] sm:text-xl">
-            ส่งข้อความถึงฉันโดยตรง
+            {t.contactForm.title}
           </h3>
           <p className="mt-1 text-xs text-[#475569] sm:text-sm">
-            ข้อความจะถูกแจ้งเตือนเข้า LINE ของเจ้าของเว็บไซต์โดยตรง
+            {t.contactForm.subtitle}
           </p>
         </div>
 
@@ -104,7 +110,7 @@ export function ContactForm() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="contact-name" className="block text-xs font-bold text-[#071A42] sm:text-sm">
-              ชื่อผู้ติดต่อ <span className="text-[#FF4FA3]">*</span>
+              {t.contactForm.nameLabel} <span className="text-[#FF4FA3]">*</span>
             </label>
             <input
               id="contact-name"
@@ -115,7 +121,7 @@ export function ContactForm() {
               maxLength={100}
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="เช่น คุณสมชาย"
+              placeholder={t.contactForm.namePlaceholder}
               disabled={isSubmitting}
               className="mt-1.5 w-full rounded-xl border-2 border-[#071A42]/25 bg-white px-3.5 py-2.5 text-sm text-[#071A42] placeholder:text-slate-400 focus:border-[#1557D6] focus:outline-none focus:ring-2 focus:ring-[#1557D6]/20 disabled:opacity-60"
             />
@@ -123,7 +129,7 @@ export function ContactForm() {
 
           <div>
             <label htmlFor="contact-reply" className="block text-xs font-bold text-[#071A42] sm:text-sm">
-              ช่องทางติดต่อกลับ <span className="text-[#FF4FA3]">*</span>
+              {t.contactForm.contactLabel} <span className="text-[#FF4FA3]">*</span>
             </label>
             <input
               id="contact-reply"
@@ -134,7 +140,7 @@ export function ContactForm() {
               maxLength={150}
               value={contact}
               onChange={(event) => setContact(event.target.value)}
-              placeholder="อีเมล / LINE ID / เบอร์โทร"
+              placeholder={t.contactForm.contactPlaceholder}
               disabled={isSubmitting}
               className="mt-1.5 w-full rounded-xl border-2 border-[#071A42]/25 bg-white px-3.5 py-2.5 text-sm text-[#071A42] placeholder:text-slate-400 focus:border-[#1557D6] focus:outline-none focus:ring-2 focus:ring-[#1557D6]/20 disabled:opacity-60"
             />
@@ -143,7 +149,7 @@ export function ContactForm() {
 
         <div>
           <label htmlFor="contact-subject" className="block text-xs font-bold text-[#071A42] sm:text-sm">
-            หัวข้อ <span className="text-xs font-normal text-slate-500">(ไม่บังคับ)</span>
+            {t.contactForm.subjectLabel} <span className="text-xs font-normal text-slate-500">{t.contactForm.subjectOptional}</span>
           </label>
           <input
             id="contact-subject"
@@ -152,7 +158,7 @@ export function ContactForm() {
             maxLength={120}
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
-            placeholder="เช่น สอบถามเรื่องตำแหน่งงาน / โปรเจกต์"
+            placeholder={t.contactForm.subjectPlaceholder}
             disabled={isSubmitting}
             className="mt-1.5 w-full rounded-xl border-2 border-[#071A42]/25 bg-white px-3.5 py-2.5 text-sm text-[#071A42] placeholder:text-slate-400 focus:border-[#1557D6] focus:outline-none focus:ring-2 focus:ring-[#1557D6]/20 disabled:opacity-60"
           />
@@ -160,7 +166,7 @@ export function ContactForm() {
 
         <div>
           <label htmlFor="contact-message" className="block text-xs font-bold text-[#071A42] sm:text-sm">
-            รายละเอียดข้อความ <span className="text-[#FF4FA3]">*</span>
+            {t.contactForm.messageLabel} <span className="text-[#FF4FA3]">*</span>
           </label>
           <textarea
             id="contact-message"
@@ -171,7 +177,7 @@ export function ContactForm() {
             maxLength={2000}
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder="เล่าเกี่ยวกับงาน โปรเจกต์ หรือช่วงเวลาที่สะดวกให้ติดต่อกลับ..."
+            placeholder={t.contactForm.messagePlaceholder}
             disabled={isSubmitting}
             className="mt-1.5 w-full resize-y rounded-xl border-2 border-[#071A42]/25 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#071A42] placeholder:text-slate-400 focus:border-[#1557D6] focus:outline-none focus:ring-2 focus:ring-[#1557D6]/20 disabled:opacity-60"
           />
@@ -192,7 +198,7 @@ export function ContactForm() {
             className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 sm:text-sm"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>ส่งข้อความเรียบร้อยแล้ว ขอบคุณที่ติดต่อเข้ามาครับ</span>
+            <span>{t.contactForm.successMessage}</span>
           </div>
         ) : null}
 
@@ -204,12 +210,12 @@ export function ContactForm() {
           {isSubmitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>กำลังส่งข้อความ...</span>
+              <span>{t.contactForm.submittingButton}</span>
             </>
           ) : (
             <>
               <Send className="h-4 w-4" aria-hidden="true" />
-              <span>ส่งข้อความเลย</span>
+              <span>{t.contactForm.submitButton}</span>
             </>
           )}
         </button>

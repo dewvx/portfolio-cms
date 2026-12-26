@@ -2,6 +2,7 @@ import React from 'react';
 import type { FocusArea } from '@prisma/client';
 import { ArrowDownRight, ArrowUpRight, FileText, Mail } from 'lucide-react';
 import type { SiteProfileDTO } from '@/server/services/profile.service';
+import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 import { safeUrlTransform } from './MarkdownContent';
 import {
   BinderClip,
@@ -18,6 +19,7 @@ import {
 export type HeroSectionProps = {
   profile: SiteProfileDTO;
   focusAreas: FocusArea[];
+  locale?: Locale;
 };
 
 export function resolveSafeResumeUrl(showResume: boolean, resumeUrl: string | null): string | null {
@@ -30,7 +32,12 @@ export function resolveSafeResumeUrl(showResume: boolean, resumeUrl: string | nu
   return null;
 }
 
-export function HeroSection({ profile, focusAreas }: HeroSectionProps) {
+export function HeroSection({
+  profile,
+  focusAreas,
+  locale = DEFAULT_LOCALE,
+}: HeroSectionProps) {
+  const t = getPublicUiCopy(locale);
   const chips = focusAreas.slice(0, 6);
   const safeResumeUrl = resolveSafeResumeUrl(profile.showResume, profile.resumeUrl);
   const primaryHref = profile.showWorks
@@ -123,7 +130,7 @@ export function HeroSection({ profile, focusAreas }: HeroSectionProps) {
             {/* Discipline chips from visible Focus Areas */}
             {chips.length > 0 && (
               <ul
-                aria-label="สาขาความเชี่ยวชาญ"
+                aria-label={t.hero.specialtiesAria}
                 className="mb-8 flex flex-wrap items-center justify-center gap-2"
               >
                 {chips.map((area, idx) => (
@@ -173,7 +180,7 @@ export function HeroSection({ profile, focusAreas }: HeroSectionProps) {
                   className="inline-flex items-center gap-2 rounded-xl border-2 border-[#071A42] bg-[#FFD23F] px-6 py-3 text-sm font-bold text-[#071A42] sticker-shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFE066] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1557D6] sm:text-base"
                 >
                   <FileText className="h-4 w-4" aria-hidden="true" />
-                  <span>Resume (PDF)</span>
+                  <span>{t.hero.resumeButton}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               )}

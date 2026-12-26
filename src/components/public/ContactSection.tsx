@@ -3,13 +3,16 @@ import { ArrowUpRight, Mail } from 'lucide-react';
 import type { SiteProfileDTO } from '@/server/services/profile.service';
 import { ContactForm } from './ContactForm';
 import { SparkleStar } from './CraftOrnaments';
+import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 import { safeUrlTransform } from './MarkdownContent';
 
 export type ContactSectionProps = {
   profile: SiteProfileDTO;
+  locale?: Locale;
 };
 
-export function ContactSection({ profile }: ContactSectionProps) {
+export function ContactSection({ profile, locale = DEFAULT_LOCALE }: ContactSectionProps) {
+  const t = getPublicUiCopy(locale);
   const safeEmail = profile.contactEmail.trim();
   const safeLinks = profile.contactLinks
     .map((link) => ({
@@ -47,10 +50,10 @@ export function ContactSection({ profile }: ContactSectionProps) {
               </div>
 
               <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-[#FFFDF9] sm:text-4xl lg:text-5xl">
-                พร้อมร่วมงานหรือพูดคุยไอเดียใหม่
+                {t.contact.heading}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-blue-100 sm:text-base">
-                หากสนใจร่วมงานด้าน Full-Stack Web Development, UI/UX หรือโปรเจกต์ออกแบบ สามารถส่งข้อความผ่านฟอร์ม ส่งอีเมล หรือติดตามช่องทางด้านล่างได้เลยครับ
+                {t.contact.subtitle}
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -90,18 +93,18 @@ export function ContactSection({ profile }: ContactSectionProps) {
                   <div className="h-36 w-36 overflow-hidden rounded-lg border-2 border-[#071A42] bg-[#FFFDF9] p-1">
                     <img
                       src={profile.contactQrImageUrl}
-                      alt={`QR Code สำหรับติดต่อ ${profile.siteName}`}
+                      alt={`${t.contact.qrAltPrefix} ${profile.siteName}`}
                       className="h-full w-full object-contain"
                     />
                   </div>
-                  <p className="mt-2 text-xs font-bold">สแกนเพื่อติดต่อ</p>
+                  <p className="mt-2 text-xs font-bold">{t.contact.scanToContact}</p>
                 </div>
               </div>
             )}
           </div>
 
           <div className="lg:col-span-6">
-            <ContactForm />
+            <ContactForm locale={locale} />
           </div>
         </div>
 

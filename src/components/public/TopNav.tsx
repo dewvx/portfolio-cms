@@ -1,8 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
+import {
+  DEFAULT_LOCALE,
+  LOCALE_COOKIE_NAME,
+  type Locale,
+  getPublicUiCopy,
+} from './i18n';
 
 export type TopNavProps = {
   siteName: string;
@@ -11,6 +17,7 @@ export type TopNavProps = {
   showWorks: boolean;
   showContact: boolean;
   hrefPrefix?: string;
+  locale?: Locale;
 };
 
 export function TopNav({
@@ -20,24 +27,37 @@ export function TopNav({
   showWorks,
   showContact,
   hrefPrefix = '',
+  locale = DEFAULT_LOCALE,
 }: TopNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const t = getPublicUiCopy(locale);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  const handleSelectLocale = (nextLocale: Locale) => {
+    if (nextLocale === locale) return;
+    document.cookie = `${LOCALE_COOKIE_NAME}=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
+    document.documentElement.lang = nextLocale;
+    window.location.reload();
+  };
 
   const navItems = [
-    showAbout ? { id: 'about', label: 'เกี่ยวกับ', en: 'About' } : null,
-    showFocusAreas ? { id: 'focus-areas', label: 'ความเชี่ยวชาญ', en: 'Focus' } : null,
-    showWorks ? { id: 'works', label: 'ผลงาน', en: 'Works' } : null,
-    showContact ? { id: 'contact', label: 'ติดต่อ', en: 'Contact' } : null,
+    showAbout ? { id: 'about', label: t.nav.about, en: 'About' } : null,
+    showFocusAreas ? { id: 'focus-areas', label: t.nav.focusAreas, en: 'Focus' } : null,
+    showWorks ? { id: 'works', label: t.nav.works, en: 'Works' } : null,
+    showContact ? { id: 'contact', label: t.nav.contact, en: 'Contact' } : null,
   ].filter((item): item is { id: string; label: string; en: string } => item !== null);
 
   const homeHref = hrefPrefix ? '/' : '#top';
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/20 bg-[#0D348C]/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           href={homeHref}
-          className="group flex min-w-0 items-center gap-2.5 text-[#FFFDF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD23F] rounded-lg"
+          className="group flex min-w-0 items-center gap-2.5 rounded-lg text-[#FFFDF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD23F]"
         >
           <span
             aria-hidden="true"
@@ -50,9 +70,9 @@ export function TopNav({
           </span>
         </Link>
 
-        {navItems.length > 0 && (
-          <>
-            <nav aria-label="Primary navigation" className="hidden items-center gap-1.5 md:flex">
+        <div className="flex items-center gap-2">
+          {navItems.length > 0 && (
+            <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
               {navItems.map((item) => (
                 <a
                   key={item.id}
@@ -63,18 +83,45 @@ export function TopNav({
                 </a>
               ))}
             </nav>
+          )}
 
+          <div
+            role="group"
+            aria-label={t.nav.switchLanguage}
+            className="inline-flex shrink-0 items-center rounded-lg border border-white/30 bg-[#071A42]/45 p-0.5 text-[11px] font-bold"
+          >
+            {(['th', 'en'] as const).map((code) => {
+              const active = locale === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => handleSelectLocale(code)}
+                  className={`font-display rounded-md px-2 py-1 uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD23F] ${
+                    active
+                      ? 'bg-[#FFD23F] text-[#071A42]'
+                      : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {code}
+                </button>
+              );
+            })}
+          </div>
+
+          {navItems.length > 0 && (
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
-              aria-label={menuOpen ? 'ปิดเมนูนำทาง' : 'เปิดเมนูนำทาง'}
+              aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
               className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-[#FFFDF9] transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD23F] md:hidden"
             >
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-          </>
-        )}
+          )}
+        </div>
       </div>
 
       {menuOpen && navItems.length > 0 && (

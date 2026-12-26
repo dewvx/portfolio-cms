@@ -17,8 +17,10 @@ import { ProjectGalleryLightbox } from '@/components/public/ProjectGalleryLightb
 import { ProjectVideoEmbed } from '@/components/public/ProjectVideoEmbed';
 import { ProjectViewTracker } from '@/components/public/ProjectViewTracker';
 import { TopNav } from '@/components/public/TopNav';
+import { getPublicUiCopy } from '@/components/public/i18n';
 import { getAdminSession } from '@/server/auth/session';
 import { prisma } from '@/server/db/prisma';
+import { getRequestLocale } from '@/server/lib/locale';
 import { getPublicProjectBySlug } from '@/server/services/project.service';
 
 export const dynamic = 'force-dynamic';
@@ -86,15 +88,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ProjectDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const session = await readAdminSessionSafely();
-  const [result, site] = await Promise.all([
+  const [result, site, locale] = await Promise.all([
     getPublicProjectBySlug(slug, { includeDrafts: Boolean(session) }),
     readSiteShellSafely(),
+    getRequestLocale(),
   ]);
 
   if (!result) {
     notFound();
   }
 
+  const t = getPublicUiCopy(locale);
   const { project, prevProject, nextProject } = result;
   const siteName = site?.siteName?.trim() || 'Portfolio Studio';
   const showWorks = site?.showWorks ?? true;
@@ -105,9 +109,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
     .filter((link) => Boolean(link.safeUrl));
 
   const metadataItems = [
-    project.year ? { label: 'ปี', value: project.year, icon: Calendar } : null,
-    project.role ? { label: 'บทบาท', value: project.role, icon: Briefcase } : null,
-    project.client ? { label: 'ลูกค้า / องค์กร', value: project.client, icon: Building2 } : null,
+    project.year ? { label: t.projectDetail.yearLabel, value: project.year, icon: Calendar } : null,
+    project.role ? { label: t.projectDetail.roleLabel, value: project.role, icon: Briefcase } : null,
+    project.client ? { label: t.projectDetail.clientLabel, value: project.client, icon: Building2 } : null,
   ].filter((item): item is { label: string; value: string; icon: typeof Calendar } => item !== null);
 
   return (
@@ -122,6 +126,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         showWorks={showWorks}
         showContact={site?.showContact ?? true}
         hrefPrefix="/"
+        locale={locale}
       />
 
       {/* Amber Draft Preview Banner for authenticated admins viewing unpublished drafts */}
@@ -133,15 +138,13 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 text-sm">
             <p className="flex items-center gap-2 font-semibold">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-              <span>
-                โหมดดูตัวอย่างแบบร่าง (Draft Preview) — ผลงานนี้ยังไม่เผยแพร่ต่อสาธารณะ
-              </span>
+              <span>{t.projectDetail.draftBanner}</span>
             </p>
             <Link
               href={`/admin/projects/${project.id}`}
               className="rounded-lg border border-amber-500 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 transition-colors hover:bg-amber-200"
             >
-              กลับไปแก้ไขใน Admin
+              {t.projectDetail.editInAdmin}
             </Link>
           </div>
         </div>
@@ -156,7 +159,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/35 bg-[#071A42]/35 px-4 py-1.5 text-sm font-semibold text-[#FFFDF9] backdrop-blur-sm transition-colors hover:border-[#FFD23F] hover:bg-[#FFD23F] hover:text-[#071A42] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFD23F]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>{showWorks ? 'กลับไปยังผลงานทั้งหมด' : 'กลับสู่หน้าแรก'}</span>
+              <span>{showWorks ? t.projectDetail.backToWorks : t.projectDetail.backToHome}</span>
             </Link>
 
             <div className="mb-4 flex flex-wrap items-center gap-2.5">
@@ -275,15 +278,15 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             )}
 
             {/* Embedded Project Video */}
-            <ProjectVideoEmbed videoUrl={project.videoUrl} projectTitle={project.title} />
+            <ProjectVideoEmbed videoUrl={project.videoUrl} projectTitle={project.title} locale={locale} />
 
             {/* Gallery Lightbox */}
-            <ProjectGalleryLightbox images={project.images} projectTitle={project.title} />
+            <ProjectGalleryLightbox images={project.images} projectTitle={project.title} locale={locale} />
 
             {/* Previous / Next Published Project Navigation */}
             {(prevProject || nextProject) && (
               <nav
-                aria-label="ผลงานก่อนหน้าและถัดไป"
+                aria-label={t.projectDetail.prevNextAria}
                 className="mt-16 grid grid-cols-1 gap-4 border-t-2 border-dashed border-[#CBD5E1] pt-10 sm:grid-cols-2"
               >
                 <div>
@@ -297,7 +300,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                       </span>
                       <div className="min-w-0">
                         <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-                          ผลงานก่อนหน้า
+                          {t.projectDetail.prevProject}
                         </p>
                         <p className="font-display truncate text-sm font-bold text-[#071A42] sm:text-base">
                           {prevProject.title}
@@ -315,7 +318,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                     >
                       <div className="min-w-0">
                         <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-                          ผลงานถัดไป
+                          {t.projectDetail.nextProject}
                         </p>
                         <p className="font-display truncate text-sm font-bold text-[#071A42] sm:text-base">
                           {nextProject.title}
@@ -353,7 +356,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               href={backHref}
               className="rounded-lg border border-white/25 bg-white/10 px-3 py-1 font-semibold text-[#FFFDF9] hover:bg-white/20"
             >
-              หน้าแรก
+              {t.projectDetail.homeButton}
             </Link>
           </div>
         </div>

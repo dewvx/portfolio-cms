@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { ProjectImage } from '@prisma/client';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
+import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -62,9 +63,15 @@ export function trapFocusOnTab<T extends FocusableLike>(
 export type ProjectGalleryLightboxProps = {
   images: ProjectImage[];
   projectTitle: string;
+  locale?: Locale;
 };
 
-export function ProjectGalleryLightbox({ images, projectTitle }: ProjectGalleryLightboxProps) {
+export function ProjectGalleryLightbox({
+  images,
+  projectTitle,
+  locale = DEFAULT_LOCALE,
+}: ProjectGalleryLightboxProps) {
+  const t = getPublicUiCopy(locale);
   const sortedImages = [...images].sort((a, b) => a.sortOrder - b.sortOrder);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -145,14 +152,14 @@ export function ProjectGalleryLightbox({ images, projectTitle }: ProjectGalleryL
   }
 
   return (
-    <section aria-label="แกลเลอรีรูปภาพผลงาน" className="mt-12">
+    <section aria-label={t.projectDetail.galleryAria} className="mt-12">
       <div className="mb-6 flex items-center justify-between gap-3">
         <h2 className="font-display flex items-center gap-2.5 text-2xl font-bold text-[#071A42]">
           <span className="inline-block h-3 w-3 rounded-sm bg-[#FFD23F] border border-[#071A42]" aria-hidden="true" />
           <span>Gallery</span>
         </h2>
         <span className="font-display rounded-full border border-[#071A42]/20 bg-[#DBEAFE] px-3 py-1 text-xs font-bold text-[#0D348C]">
-          {sortedImages.length} ภาพ
+          {sortedImages.length} {t.projectDetail.galleryCountUnit}
         </span>
       </div>
 
@@ -171,7 +178,7 @@ export function ProjectGalleryLightbox({ images, projectTitle }: ProjectGalleryL
                 lastIndexRef.current = idx;
                 setActiveIndex(idx);
               }}
-              aria-label={`เปิดดูภาพขยาย: ${image.caption || `${projectTitle} #${idx + 1}`}`}
+              aria-label={`${t.projectDetail.openLightboxPrefix}: ${image.caption || `${projectTitle} #${idx + 1}`}`}
               className="relative block aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#071A42]/20 bg-[#F6F8FC] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1557D6]"
             >
               <img
@@ -218,7 +225,7 @@ export function ProjectGalleryLightbox({ images, projectTitle }: ProjectGalleryL
               ref={closeButtonRef}
               type="button"
               onClick={closeLightbox}
-              aria-label="ปิดภาพขยาย"
+              aria-label={t.projectDetail.closeLightboxAria}
               className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#071A42] bg-[#FFD23F] text-[#071A42] sticker-shadow-sm transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -231,7 +238,7 @@ export function ProjectGalleryLightbox({ images, projectTitle }: ProjectGalleryL
               <button
                 type="button"
                 onClick={showPrev}
-                aria-label="ภาพก่อนหน้า"
+                aria-label={t.projectDetail.prevImageAria}
                 className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-[#FFFDF9] transition-colors hover:bg-[#FFD23F] hover:text-[#071A42] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFD23F] sm:inline-flex"
               >
                 <ChevronLeft className="h-6 w-6" aria-hidden="true" />
@@ -255,7 +262,7 @@ export function ProjectGalleryLightbox({ images, projectTitle }: ProjectGalleryL
               <button
                 type="button"
                 onClick={showNext}
-                aria-label="ภาพถัดไป"
+                aria-label={t.projectDetail.nextImageAria}
                 className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-[#FFFDF9] transition-colors hover:bg-[#FFD23F] hover:text-[#071A42] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFD23F] sm:inline-flex"
               >
                 <ChevronRight className="h-6 w-6" aria-hidden="true" />
@@ -269,7 +276,7 @@ export function ProjectGalleryLightbox({ images, projectTitle }: ProjectGalleryL
               <button
                 type="button"
                 onClick={showPrev}
-                aria-label="ภาพก่อนหน้า"
+                aria-label={t.projectDetail.prevImageAria}
                 className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-[#FFFDF9] active:bg-[#FFD23F] active:text-[#071A42]"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -277,7 +284,7 @@ export function ProjectGalleryLightbox({ images, projectTitle }: ProjectGalleryL
               <button
                 type="button"
                 onClick={showNext}
-                aria-label="ภาพถัดไป"
+                aria-label={t.projectDetail.nextImageAria}
                 className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-[#FFFDF9] active:bg-[#FFD23F] active:text-[#071A42]"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />

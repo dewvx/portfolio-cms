@@ -2,9 +2,11 @@ import React, { type CSSProperties } from 'react';
 import type { FocusArea } from '@prisma/client';
 import { Layers } from 'lucide-react';
 import { PushPin, SparkleStar } from './CraftOrnaments';
+import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 
 export type FocusAreasSectionProps = {
   focusAreas: FocusArea[];
+  locale?: Locale;
 };
 
 const STAGGER_CLASSES = ['lg:mt-0', 'lg:mt-10', 'lg:mt-2', 'lg:mt-8'];
@@ -17,7 +19,11 @@ function chunkRows<T>(items: T[], size: number): T[][] {
   return rows;
 }
 
-export function FocusAreasSection({ focusAreas }: FocusAreasSectionProps) {
+export function FocusAreasSection({
+  focusAreas,
+  locale = DEFAULT_LOCALE,
+}: FocusAreasSectionProps) {
+  const t = getPublicUiCopy(locale);
   const sorted = [...focusAreas].sort((a, b) => a.sortOrder - b.sortOrder);
 
   // Choose balanced row size so pushpin threads always connect cleanly with zero dangling endpoints.
@@ -56,14 +62,14 @@ export function FocusAreasSection({ focusAreas }: FocusAreasSectionProps) {
             <span className="font-display block sm:inline"> Help With</span>
           </h2>
           <p className="mt-4 text-sm text-[#475569] sm:text-base">
-            ขอบเขตงานและความเชี่ยวชาญหลักที่พร้อมช่วยเปลี่ยนไอเดียของคุณให้เป็นงานออกแบบที่ชัดเจนและใช้งานได้จริง
+            {t.focusAreas.subtitle}
           </p>
         </div>
 
         {sorted.length === 0 ? (
           <div className="mx-auto max-w-md rounded-2xl border-2 border-dashed border-[#1557D6]/35 bg-[#F6F8FC] px-6 py-10 text-center">
             <Layers className="mx-auto mb-3 h-8 w-8 text-[#1557D6]/60" aria-hidden="true" />
-            <p className="text-sm font-medium text-[#475569]">ยังไม่มีรายการความเชี่ยวชาญที่แสดงผลในขณะนี้</p>
+            <p className="text-sm font-medium text-[#475569]">{t.focusAreas.empty}</p>
           </div>
         ) : (
           <div className="space-y-14 lg:space-y-20">
