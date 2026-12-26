@@ -27,11 +27,11 @@ export function ScrollProgressBar() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 right-0 top-0 z-50 h-[2px] bg-white/5"
+      className="pointer-events-none fixed left-0 right-0 top-0 z-50 h-[3px] bg-white/[0.06]"
     >
       <div
         ref={barRef}
-        className="h-full origin-left bg-gradient-to-r from-[#F5C451] via-[#E89B4C] to-[#A855F7] shadow-[0_0_12px_rgba(245,196,81,0.65)]"
+        className="h-full origin-left bg-gradient-to-r from-[#38BDF8] via-[#F5C451] to-[#A855F7] shadow-[0_0_14px_rgba(56,189,248,0.75)]"
         style={{ transform: 'scaleX(0)' }}
       />
     </div>

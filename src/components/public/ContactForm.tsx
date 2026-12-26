@@ -2,6 +2,7 @@
 
 import React, { type FormEvent, useState } from 'react';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
+import { CrosshairMark, HudBarcode } from './CraftOrnaments';
 import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 
 type ContactErrorResponse = {
@@ -78,11 +79,23 @@ export function ContactForm({ locale = DEFAULT_LOCALE }: ContactFormProps) {
       onSubmit={(event) => void handleSubmit(event)}
       className="aura-card space-y-4 rounded-2xl p-5 text-[#F5F3EE] sm:p-7"
     >
+      {/* Cyber-HUD Terminal Micro-Header */}
+      <div
+        aria-hidden="true"
+        className="flex items-center justify-between border-b border-sky-300/15 pb-2.5 font-display text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300/75"
+      >
+        <span className="inline-flex items-center gap-2">
+          <CrosshairMark double />
+          <span>LINE OA DISPATCH</span>
+        </span>
+        <HudBarcode className="h-3 w-14 text-sky-200/45" />
+      </div>
+
       <div>
-        <h3 className="font-display text-lg font-bold text-[#F5F3EE] sm:text-xl">
+        <h3 className="font-display text-lg font-bold text-white sm:text-xl">
           {t.contactForm.title}
         </h3>
-        <p className="mt-1 text-xs text-zinc-400 sm:text-sm">{t.contactForm.subtitle}</p>
+        <p className="mt-1 text-xs text-sky-100/75 sm:text-sm">{t.contactForm.subtitle}</p>
       </div>
 
       {/* Honeypot anti-spam field */}
@@ -103,7 +116,7 @@ export function ContactForm({ locale = DEFAULT_LOCALE }: ContactFormProps) {
         <div>
           <label
             htmlFor="contact-name"
-            className="block text-xs font-semibold text-zinc-300 sm:text-sm"
+            className="block text-xs font-semibold text-sky-100 sm:text-sm"
           >
             {t.contactForm.nameLabel} <span className="text-[#F5C451]">*</span>
           </label>
@@ -118,14 +131,14 @@ export function ContactForm({ locale = DEFAULT_LOCALE }: ContactFormProps) {
             onChange={(event) => setName(event.target.value)}
             placeholder={t.contactForm.namePlaceholder}
             disabled={isSubmitting}
-            className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#09090B]/85 px-3.5 py-2.5 text-sm text-[#F5F3EE] placeholder:text-zinc-500 focus:border-[#F5C451] focus:outline-none focus:ring-2 focus:ring-[#F5C451]/25 disabled:opacity-60"
+            className="mt-1.5 w-full rounded-xl border border-sky-300/25 bg-[#040817]/90 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#F5C451] focus:outline-none focus:ring-2 focus:ring-[#F5C451]/25 disabled:opacity-60"
           />
         </div>
 
         <div>
           <label
             htmlFor="contact-reply"
-            className="block text-xs font-semibold text-zinc-300 sm:text-sm"
+            className="block text-xs font-semibold text-sky-100 sm:text-sm"
           >
             {t.contactForm.contactLabel} <span className="text-[#F5C451]">*</span>
           </label>
@@ -140,7 +153,7 @@ export function ContactForm({ locale = DEFAULT_LOCALE }: ContactFormProps) {
             onChange={(event) => setContact(event.target.value)}
             placeholder={t.contactForm.contactPlaceholder}
             disabled={isSubmitting}
-            className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#09090B]/85 px-3.5 py-2.5 text-sm text-[#F5F3EE] placeholder:text-zinc-500 focus:border-[#F5C451] focus:outline-none focus:ring-2 focus:ring-[#F5C451]/25 disabled:opacity-60"
+            className="mt-1.5 w-full rounded-xl border border-sky-300/25 bg-[#040817]/90 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#F5C451] focus:outline-none focus:ring-2 focus:ring-[#F5C451]/25 disabled:opacity-60"
           />
         </div>
       </div>
@@ -148,10 +161,10 @@ export function ContactForm({ locale = DEFAULT_LOCALE }: ContactFormProps) {
       <div>
         <label
           htmlFor="contact-subject"
-          className="block text-xs font-semibold text-zinc-300 sm:text-sm"
+          className="block text-xs font-semibold text-sky-100 sm:text-sm"
         >
           {t.contactForm.subjectLabel}{' '}
-          <span className="text-xs font-normal text-zinc-500">{t.contactForm.subjectOptional}</span>
+          <span className="text-xs font-normal text-sky-200/60">{t.contactForm.subjectOptional}</span>
         </label>
         <input
           id="contact-subject"
@@ -162,14 +175,14 @@ export function ContactForm({ locale = DEFAULT_LOCALE }: ContactFormProps) {
           onChange={(event) => setSubject(event.target.value)}
           placeholder={t.contactForm.subjectPlaceholder}
           disabled={isSubmitting}
-          className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#09090B]/85 px-3.5 py-2.5 text-sm text-[#F5F3EE] placeholder:text-zinc-500 focus:border-[#F5C451] focus:outline-none focus:ring-2 focus:ring-[#F5C451]/25 disabled:opacity-60"
+          className="mt-1.5 w-full rounded-xl border border-sky-300/25 bg-[#040817]/90 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#F5C451] focus:outline-none focus:ring-2 focus:ring-[#F5C451]/25 disabled:opacity-60"
         />
       </div>
 
       <div>
         <label
           htmlFor="contact-message"
-          className="block text-xs font-semibold text-zinc-300 sm:text-sm"
+          className="block text-xs font-semibold text-sky-100 sm:text-sm"
         >
           {t.contactForm.messageLabel} <span className="text-[#F5C451]">*</span>
         </label>
@@ -184,7 +197,7 @@ export function ContactForm({ locale = DEFAULT_LOCALE }: ContactFormProps) {
           onChange={(event) => setMessage(event.target.value)}
           placeholder={t.contactForm.messagePlaceholder}
           disabled={isSubmitting}
-          className="mt-1.5 w-full resize-y rounded-xl border border-white/15 bg-[#09090B]/85 px-3.5 py-2.5 text-sm leading-relaxed text-[#F5F3EE] placeholder:text-zinc-500 focus:border-[#F5C451] focus:outline-none focus:ring-2 focus:ring-[#F5C451]/25 disabled:opacity-60"
+          className="mt-1.5 w-full resize-y rounded-xl border border-sky-300/25 bg-[#040817]/90 px-3.5 py-2.5 text-sm leading-relaxed text-white placeholder:text-slate-400 focus:border-[#F5C451] focus:outline-none focus:ring-2 focus:ring-[#F5C451]/25 disabled:opacity-60"
         />
       </div>
 
@@ -210,7 +223,7 @@ export function ContactForm({ locale = DEFAULT_LOCALE }: ContactFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F5C451] px-5 py-3 text-sm font-bold text-[#09090B] shadow-[0_0_24px_-6px_rgba(245,196,81,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#FAD474] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/40 disabled:cursor-not-allowed disabled:opacity-60 sm:text-base"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F5C451] px-5 py-3 text-sm font-bold text-[#040817] shadow-[0_0_26px_-4px_rgba(245,196,81,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#FAD474] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/40 disabled:cursor-not-allowed disabled:opacity-60 sm:text-base"
       >
         {isSubmitting ? (
           <>

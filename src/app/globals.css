@@ -1,15 +1,18 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-obsidian: #09090b;
-  --color-obsidian-soft: #0d0d13;
-  --color-surface: #111116;
-  --color-surface-raised: #16161d;
+  --color-obsidian: #040817;
+  --color-obsidian-soft: #07112b;
+  --color-surface: #0a1738;
+  --color-surface-raised: #0f214d;
+  --color-cobalt: #1557d6;
+  --color-cobalt-bright: #2563eb;
+  --color-cyan-ice: #38bdf8;
   --color-gold: #f5c451;
   --color-gold-soft: #fad474;
   --color-violet: #a855f7;
-  --color-ivory: #f5f3ee;
-  --color-zinc-muted: #a1a1aa;
+  --color-ivory: #f5f7ff;
+  --color-zinc-muted: #94a3b8;
 
   /* Admin light UI legacy tokens preserved */
   --color-blueprint: #1557d6;
@@ -30,7 +33,7 @@ html {
 }
 
 body {
-  background-color: #09090b;
+  background-color: #040817;
   color: #f5f3ee;
   font-family: var(--font-noto-sans-thai), var(--font-space-grotesk), system-ui, sans-serif;
   overflow-x: clip;
@@ -45,48 +48,109 @@ body {
   font-family: var(--font-instrument-serif), Georgia, serif;
 }
 
-/* Editorial Obsidian Studio Stage with ultra-fine poster grid & soft aura blooms */
+/* Sapphire-Cobalt Cutting-Mat Studio Stage with dual-scale blueprint grid & prism blooms */
 .obsidian-stage {
   background-color: transparent;
   background-image:
-    radial-gradient(ellipse 65% 48% at 15% 18%, rgba(245, 196, 81, 0.08) 0%, transparent 65%),
-    radial-gradient(ellipse 60% 50% at 88% 72%, rgba(168, 85, 247, 0.1) 0%, transparent 68%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 72px 72px, 72px 72px;
+    radial-gradient(ellipse 68% 52% at 18% 16%, rgba(29, 99, 255, 0.26) 0%, transparent 66%),
+    radial-gradient(ellipse 52% 44% at 86% 24%, rgba(56, 189, 248, 0.14) 0%, transparent 64%),
+    radial-gradient(ellipse 58% 50% at 84% 78%, rgba(168, 85, 247, 0.15) 0%, transparent 68%),
+    radial-gradient(ellipse 45% 38% at 22% 86%, rgba(245, 196, 81, 0.09) 0%, transparent 65%),
+    linear-gradient(to right, rgba(147, 197, 253, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(147, 197, 253, 0.085) 1px, transparent 1px),
+    linear-gradient(to right, rgba(147, 197, 253, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(147, 197, 253, 0.025) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    72px 72px,
+    72px 72px,
+    18px 18px,
+    18px 18px;
 }
 
 .obsidian-section-alt {
-  background-color: rgba(13, 13, 19, 0.72);
+  background-color: rgba(6, 14, 38, 0.82);
   background-image:
-    radial-gradient(ellipse 55% 45% at 82% 20%, rgba(168, 85, 247, 0.09) 0%, transparent 68%),
-    radial-gradient(ellipse 50% 45% at 12% 85%, rgba(245, 196, 81, 0.06) 0%, transparent 65%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+    radial-gradient(ellipse 62% 48% at 50% 0%, rgba(29, 99, 255, 0.24) 0%, transparent 66%),
+    radial-gradient(ellipse 55% 45% at 85% 75%, rgba(168, 85, 247, 0.14) 0%, transparent 68%),
+    radial-gradient(ellipse 48% 42% at 12% 85%, rgba(245, 196, 81, 0.08) 0%, transparent 65%),
+    linear-gradient(to right, rgba(147, 197, 253, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(147, 197, 253, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+}
+
+/* Tactile graph-notebook surface for Dossier / Clipboard notes */
+.notebook-grid-surface {
+  background-color: rgba(8, 19, 50, 0.86);
+  background-image:
+    linear-gradient(to right, rgba(147, 197, 253, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(147, 197, 253, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Halftone poster dot-matrix & CRT scanline micro-textures (@dxvvgraphics_ DNA) */
+.halftone-surface {
+  background-image: radial-gradient(rgba(191, 219, 254, 0.16) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+.scanline-surface {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
 }
 
 /* Subtle cinematic film grain texture */
 .film-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: 0.032;
+  opacity: 0.034;
 }
 
 /* Champagne gold editorial gradient text */
 .text-gold-gradient {
-  background-image: linear-gradient(120deg, #fff7d6 0%, #f5c451 50%, #d99b26 100%);
+  background-image: linear-gradient(120deg, #fff9e2 0%, #f5c451 48%, #f59e0b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Smoked dark editorial card with cool aura glow on hover */
+/* Silver-Ice Prismatic Editorial Gradient (inspired by Portfolio 2026 Sapphire cover) */
+.text-prism-gradient {
+  background-image: linear-gradient(
+    115deg,
+    #ffffff 0%,
+    #dbeafe 30%,
+    #7dd3fc 58%,
+    #f5c451 84%,
+    #f0abfc 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Frosted Sapphire-Cobalt Studio Card with prismatic border sheen */
 .aura-card {
-  background: rgba(17, 17, 22, 0.84);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.85);
+  background: linear-gradient(
+    160deg,
+    rgba(14, 31, 77, 0.78) 0%,
+    rgba(7, 16, 43, 0.88) 55%,
+    rgba(5, 10, 28, 0.94) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(147, 197, 253, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 22px 54px -22px rgba(2, 6, 23, 0.92),
+    0 0 32px -18px rgba(29, 99, 255, 0.35);
   transition:
     transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 280ms ease,
@@ -95,15 +159,26 @@ body {
 
 .aura-card-interactive:hover,
 .aura-card-interactive:focus-visible {
-  transform: translateY(-5px);
-  border-color: rgba(245, 196, 81, 0.48);
+  transform: translateY(-6px);
+  border-color: rgba(245, 196, 81, 0.62);
   box-shadow:
-    0 28px 60px -20px rgba(0, 0, 0, 0.92),
-    0 0 36px -10px rgba(245, 196, 81, 0.24),
-    0 0 56px -18px rgba(168, 85, 247, 0.32);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 30px 64px -20px rgba(2, 6, 23, 0.95),
+    0 0 38px -8px rgba(37, 99, 235, 0.48),
+    0 0 42px -14px rgba(245, 196, 81, 0.34);
 }
 
-/* Smooth Ambient Aura Orbs */
+/* Glossy 3D Pill Badge (inspired by Social Media DESIGNS 2026 floating tags) */
+.glossy-pill {
+  background: linear-gradient(180deg, #2e7bff 0%, #1348d6 60%, #0d35a8 100%);
+  border: 1px solid rgba(191, 219, 254, 0.55);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 4px rgba(4, 12, 46, 0.55),
+    0 10px 22px -8px rgba(14, 62, 196, 0.75);
+}
+
+/* Smooth Ambient Aura Orbs & Compass Dial Rotation */
 @keyframes aura-drift-a {
   0%,
   100% {
@@ -124,6 +199,27 @@ body {
   }
 }
 
+@keyframes dial-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes prism-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+
 @keyframes hero-rise {
   from {
     opacity: 0;
@@ -135,12 +231,35 @@ body {
   }
 }
 
+@keyframes room-portal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
 .aura-orb-a {
   animation: aura-drift-a 22s ease-in-out infinite;
 }
 
 .aura-orb-b {
   animation: aura-drift-b 28s ease-in-out infinite;
+}
+
+.dial-spin {
+  animation: dial-spin-slow 95s linear infinite;
+}
+
+.prism-twinkle {
+  animation: prism-twinkle 5.5s ease-in-out infinite;
+}
+
+.room-portal-enter {
+  animation: room-portal-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-enter {
@@ -173,7 +292,7 @@ body {
   filter: blur(0);
 }
 
-/* 3D Dark Smoked Glass Folder (keep perspective: 900px strictly on .glass-folder-stage) */
+/* 3D Frosted Sapphire-Blue Acrylic Folder (keep perspective: 900px strictly on .glass-folder-stage) */
 .glass-folder {
   display: flex;
 }
@@ -183,37 +302,37 @@ body {
 }
 
 .glass-folder-back {
-  background: linear-gradient(155deg, rgba(28, 28, 40, 0.92) 0%, rgba(14, 14, 20, 0.96) 100%);
-  border: 1px solid rgba(168, 85, 247, 0.28);
+  background: linear-gradient(155deg, rgba(24, 72, 196, 0.88) 0%, rgba(10, 27, 78, 0.96) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.38);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 12px 28px -12px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 16px 34px -12px rgba(2, 6, 23, 0.9);
 }
 
 .glass-folder-peeks {
-  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
   transform-origin: bottom center;
 }
 
 .glass-folder-flap {
   background: linear-gradient(
-    145deg,
-    rgba(168, 85, 247, 0.16) 0%,
-    rgba(22, 22, 30, 0.78) 48%,
-    rgba(9, 9, 13, 0.92) 100%
+    155deg,
+    rgba(191, 219, 254, 0.26) 0%,
+    rgba(29, 99, 255, 0.48) 44%,
+    rgba(10, 34, 105, 0.86) 100%
   );
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(191, 219, 254, 0.42);
   box-shadow:
-    0 18px 36px -12px rgba(0, 0, 0, 0.88),
-    0 0 24px -8px rgba(168, 85, 247, 0.36),
-    inset 0 1px 1px rgba(255, 255, 255, 0.24),
-    inset 0 -10px 24px rgba(0, 0, 0, 0.45);
+    0 20px 40px -12px rgba(2, 6, 23, 0.92),
+    0 0 28px -8px rgba(37, 99, 235, 0.52),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.46),
+    inset 0 -10px 24px rgba(4, 12, 44, 0.48);
   transform-origin: bottom center;
-  transform: rotateX(-12deg);
+  transform: rotateX(-13deg);
   transition:
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 260ms ease,
     box-shadow 260ms ease,
     background 260ms ease;
@@ -221,38 +340,38 @@ body {
 
 .glass-folder:hover .glass-folder-flap,
 .glass-folder:focus-visible .glass-folder-flap {
-  transform: rotateX(-24deg) translateY(2px);
-  border-color: rgba(245, 196, 81, 0.65);
+  transform: rotateX(-27deg) translateY(3px);
+  border-color: rgba(245, 196, 81, 0.82);
   box-shadow:
-    0 24px 44px -12px rgba(0, 0, 0, 0.92),
-    0 0 32px -6px rgba(168, 85, 247, 0.48),
-    0 0 20px -8px rgba(245, 196, 81, 0.35),
-    inset 0 1px 1px rgba(255, 255, 255, 0.32);
+    0 26px 48px -12px rgba(2, 6, 23, 0.95),
+    0 0 38px -6px rgba(56, 189, 248, 0.55),
+    0 0 24px -6px rgba(245, 196, 81, 0.42),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.58);
 }
 
 .glass-folder:hover .glass-folder-peeks,
 .glass-folder:focus-visible .glass-folder-peeks {
-  transform: translateY(-10px) scale(1.03);
+  transform: translateY(-14px) scale(1.05);
 }
 
 .glass-folder-active .glass-folder-flap {
   background: linear-gradient(
-    145deg,
-    rgba(245, 196, 81, 0.22) 0%,
-    rgba(168, 85, 247, 0.18) 45%,
-    rgba(14, 14, 20, 0.92) 100%
+    150deg,
+    rgba(245, 196, 81, 0.32) 0%,
+    rgba(37, 99, 235, 0.56) 48%,
+    rgba(11, 31, 94, 0.92) 100%
   );
   border-color: #f5c451;
   box-shadow:
-    0 24px 44px -12px rgba(0, 0, 0, 0.94),
-    0 0 34px -4px rgba(245, 196, 81, 0.38),
-    0 0 42px -10px rgba(168, 85, 247, 0.45),
-    inset 0 1px 2px rgba(255, 247, 214, 0.42);
-  transform: rotateX(-20deg);
+    0 26px 48px -12px rgba(2, 6, 23, 0.96),
+    0 0 36px -4px rgba(245, 196, 81, 0.45),
+    0 0 46px -10px rgba(56, 189, 248, 0.52),
+    inset 0 1.5px 2px rgba(255, 248, 220, 0.58);
+  transform: rotateX(-22deg);
 }
 
 .glass-folder-active .glass-folder-peeks {
-  transform: translateY(-12px) scale(1.04);
+  transform: translateY(-14px) scale(1.05);
 }
 
 /* Respect Reduced Motion Preferences */
@@ -263,6 +382,9 @@ body {
 
   .aura-orb-a,
   .aura-orb-b,
+  .dial-spin,
+  .prism-twinkle,
+  .room-portal-enter,
   .hero-enter,
   .hero-enter-delay-1,
   .hero-enter-delay-2 {

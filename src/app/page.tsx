@@ -16,7 +16,7 @@ export default async function HomePage() {
   const { profile, experiences, skills, focusAreas, categories, projects, folderPreviews } = data;
 
   return (
-    <div className="relative min-h-screen bg-[#09090B] text-[#F5F3EE]">
+    <div className="relative min-h-screen bg-[#040817] text-[#F5F3EE]">
       <ScrollProgressBar />
       <AmbientAura />
 

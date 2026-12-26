@@ -1,5 +1,321 @@
 import React, { type SVGProps } from 'react';
 
+export function SparkleStar({ className = '', ...props }: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className} {...props}>
+      <path
+        d="M16 1C17.2 9.4 22.6 14.8 31 16C22.6 17.2 17.2 22.6 16 31C14.8 22.6 9.4 17.2 1 16C9.4 14.8 14.8 9.4 16 1Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Radial Compass / Clock Tick Dial Ring from "Portfolio Graphic Design 2026" Sapphire cover
+ */
+export function CompassDialRing({ className = '' }: { className?: string }) {
+  const ticks = Array.from({ length: 48 }, (_, index) => {
+    const angle = (index * 360) / 48;
+    const isMajor = index % 4 === 0;
+    return { angle, isMajor };
+  });
+
+  return (
+    <svg
+      viewBox="0 0 400 400"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle
+        cx="200"
+        cy="200"
+        r="186"
+        stroke="currentColor"
+        strokeOpacity="0.12"
+        strokeWidth="1"
+        strokeDasharray="3 6"
+      />
+      <circle
+        cx="200"
+        cy="200"
+        r="142"
+        stroke="currentColor"
+        strokeOpacity="0.08"
+        strokeWidth="1"
+      />
+      {ticks.map(({ angle, isMajor }) => (
+        <line
+          key={angle}
+          x1="200"
+          y1={isMajor ? '18' : '24'}
+          x2="200"
+          y2={isMajor ? '40' : '35'}
+          stroke="currentColor"
+          strokeOpacity={isMajor ? '0.48' : '0.24'}
+          strokeWidth={isMajor ? '1.8' : '1.1'}
+          strokeLinecap="round"
+          transform={`rotate(${angle} 200 200)`}
+        />
+      ))}
+      <path
+        d="M200 62C202.2 79 211 87.8 228 90C211 92.2 202.2 101 200 118C197.8 101 189 92.2 172 90C189 87.8 197.8 79 200 62Z"
+        stroke="currentColor"
+        strokeOpacity="0.18"
+        strokeWidth="1.1"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Giant Retro Y2K / Cutting-Mat Pixelated Mouse Cursor Arrow (from Arctic Monkeys & MAPEH refs)
+ */
+export function PixelCursorArrow({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 28 32"
+      fill="none"
+      aria-hidden="true"
+      shapeRendering="crispEdges"
+      className={`drop-shadow-[4px_6px_0px_rgba(4,8,23,0.85)] ${className}`}
+    >
+      {/* Black pixel outline */}
+      <path
+        d="M2 2H6V4H8V6H10V8H12V10H14V12H16V14H18V16H20V18H22V20H14V22H16V26H18V30H14V28H12V24H10V22H6V24H4V26H2V2Z"
+        fill="#040817"
+      />
+      {/* Crisp white pixel interior */}
+      <path
+        d="M4 4H6V6H8V8H10V10H12V12H14V14H16V16H18V18H12V22H14V26H16V28H14V24H12V20H8V22H6V24H4V4Z"
+        fill="#F8FAFC"
+      />
+    </svg>
+  );
+}
+
+/**
+ * @dxvvgraphics_ Cyber-Editorial Planet Ring + 4-Point Star Orbit Emblem (from WARRIOR / SERAPH)
+ */
+export function PlanetOrbitIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 44 32" fill="none" aria-hidden="true" className={className}>
+      <ellipse
+        cx="22"
+        cy="16"
+        rx="19"
+        ry="6.5"
+        transform="rotate(-20 22 16)"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <path
+        d="M22 4C23 11 27 15 34 16C27 17 23 21 22 28C21 21 17 17 10 16C17 15 21 11 22 4Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+/**
+ * @dxvvgraphics_ Cyber-Editorial HUD Barcode Strip (from WARRIOR / SERAPH spec table)
+ */
+export function HudBarcode({ className = '' }: { className?: string }) {
+  const bars = [
+    { x: 0, w: 2 },
+    { x: 4, w: 1 },
+    { x: 7, w: 3 },
+    { x: 12, w: 1 },
+    { x: 15, w: 2 },
+    { x: 19, w: 4 },
+    { x: 25, w: 1 },
+    { x: 28, w: 2 },
+    { x: 32, w: 1 },
+    { x: 35, w: 3 },
+    { x: 40, w: 2 },
+    { x: 44, w: 1 },
+    { x: 47, w: 3 },
+    { x: 52, w: 1 },
+    { x: 55, w: 2 },
+    { x: 59, w: 2 },
+  ];
+
+  return (
+    <svg viewBox="0 0 62 16" fill="none" aria-hidden="true" className={className}>
+      {bars.map((bar) => (
+        <rect
+          key={bar.x}
+          x={bar.x}
+          y="1"
+          width={bar.w}
+          height="14"
+          fill="currentColor"
+        />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * Poster Registration Crosshair (+ / ++) from WARRIOR / SERAPH corners
+ */
+export function CrosshairMark({
+  double = false,
+  className = '',
+}: {
+  double?: boolean;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none inline-flex items-center gap-1.5 text-sky-200/45 ${className}`}
+    >
+      <svg className="h-3 w-3" viewBox="0 0 12 12" fill="none">
+        <path d="M6 1V11M1 6H11" stroke="currentColor" strokeWidth="1.2" />
+      </svg>
+      {double && (
+        <svg className="h-3 w-3" viewBox="0 0 12 12" fill="none">
+          <path d="M6 1V11M1 6H11" stroke="currentColor" strokeWidth="1.2" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+/**
+ * 3D Pixel Sticker Badge (inspired by Prodi Bkpi floating 3D pixel quotes/arrows)
+ */
+export function PixelQuoteSticker({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 36 28"
+      fill="none"
+      aria-hidden="true"
+      shapeRendering="crispEdges"
+      className={`drop-shadow-[0_8px_14px_rgba(4,8,23,0.6)] ${className}`}
+    >
+      {/* 3D Gold Extrusion */}
+      <path d="M4 6H16V18H10V24H4V6ZM20 6H32V18H26V24H20V6Z" fill="#B45309" />
+      {/* Front Pixel Face */}
+      <path d="M2 3H14V15H8V21H2V3ZM18 3H30V15H24V21H18V3Z" fill="#F5C451" />
+      {/* Highlight */}
+      <path d="M4 5H12V7H4V5ZM20 5H28V7H20V5Z" fill="#FEF9C3" />
+    </svg>
+  );
+}
+
+/**
+ * Glossy 3D Cobalt-Blue Gallery Pushpin + String Loop (from Social Media DESIGNS 2026)
+ */
+export function GlossyBluePin({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 40 52"
+      fill="none"
+      aria-hidden="true"
+      className={`drop-shadow-[0_8px_12px_rgba(2,6,23,0.75)] ${className}`}
+    >
+      {/* Hanging twin cord strings */}
+      <path d="M17 17L16 42" stroke="#F5C451" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M23 17L24 42" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" />
+      {/* Hole grommet on card */}
+      <circle cx="20" cy="43" r="5" fill="#040817" stroke="#60A5FA" strokeWidth="2" />
+      {/* Glossy 3D blue pin sphere */}
+      <circle cx="20" cy="13" r="11" fill="url(#pinGrad)" stroke="#93C5FD" strokeWidth="1.2" />
+      <ellipse cx="16.5" cy="9" rx="4.2" ry="2.4" transform="rotate(-22 16.5 9)" fill="#E0F2FE" opacity="0.85" />
+      <defs>
+        <radialGradient id="pinGrad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(16 8) rotate(55) scale(18)">
+          <stop stopColor="#60A5FA" />
+          <stop offset="0.52" stopColor="#1D63FF" />
+          <stop offset="1" stopColor="#0A277A" />
+        </radialGradient>
+      </defs>
+    </svg>
+  );
+}
+
+/**
+ * Tactile ID Badge Lanyard Clasp & Slot (from Amru Muiz ID Badge Clipboard ref)
+ */
+export function LanyardClasp({ className = '' }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none flex flex-col items-center select-none ${className}`}
+    >
+      {/* Woven sapphire-gold lanyard strap */}
+      <div className="h-7 w-5 rounded-t-sm border-x border-sky-300/35 bg-gradient-to-b from-[#1D63FF] to-[#0D329E] shadow-md" />
+      {/* Metallic swivel clasp */}
+      <div className="h-3.5 w-7 rounded-sm border border-white/40 bg-gradient-to-b from-slate-200 via-slate-400 to-slate-600 shadow" />
+      <div className="-mt-0.5 h-3 w-2.5 rounded-b-full border border-white/40 bg-slate-300" />
+    </div>
+  );
+}
+
+/**
+ * Metallic Bulldog Paper Clip (from Amru Muiz Experience Clipboard sheet)
+ */
+export function MetallicBulldogClip({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 56 44"
+      fill="none"
+      aria-hidden="true"
+      className={`drop-shadow-[0_8px_12px_rgba(2,6,23,0.72)] ${className}`}
+    >
+      <circle cx="28" cy="11" r="8" stroke="#CBD5E1" strokeWidth="3.5" fill="#0A1738" />
+      <circle cx="28" cy="11" r="3.2" fill="#040817" />
+      <rect
+        x="10"
+        y="18"
+        width="36"
+        height="18"
+        rx="4"
+        fill="url(#bulldogGrad)"
+        stroke="#E2E8F0"
+        strokeOpacity="0.55"
+        strokeWidth="1.2"
+      />
+      <rect x="13" y="21" width="30" height="3" rx="1.5" fill="#F8FAFC" opacity="0.55" />
+      <defs>
+        <linearGradient id="bulldogGrad" x1="28" y1="18" x2="28" y2="36" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#94A3B8" />
+          <stop offset="0.5" stopColor="#475569" />
+          <stop offset="1" stopColor="#1E293B" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+/**
+ * Cutting-Mat Centimeter Ruler Strip (from MAPEH Cutting Mat Presentation ref)
+ */
+export function CuttingMatRuler({ className = '' }: { className?: string }) {
+  const marks = Array.from({ length: 21 }, (_, idx) => idx);
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none flex items-end justify-between overflow-hidden border-b border-sky-300/20 px-2 pb-1 pt-1 font-display text-[9px] font-semibold tracking-widest text-sky-300/45 select-none ${className}`}
+    >
+      {marks.map((num) => (
+        <div key={num} className="flex flex-col items-center gap-0.5">
+          <span className={num % 5 === 0 ? 'text-sky-200/70' : 'hidden sm:inline'}>
+            {String(num).padStart(2, '0')}
+          </span>
+          <span
+            className={`w-px bg-sky-300/35 ${num % 5 === 0 ? 'h-2.5 bg-[#F5C451]/60' : 'h-1.5'}`}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* Legacy ornaments preserved for full backward compatibility */
 export function BinderClip({
   color = 'pink',
   className = '',
@@ -22,7 +338,6 @@ export function BinderClip({
       aria-hidden="true"
       className={`drop-shadow-[0_6px_8px_rgba(7,26,66,0.34)] ${className}`}
     >
-      {/* Wire handles */}
       <path
         d="M21 26L17 10C16.2 6.8 18.7 3.8 22 3.8C25.2 3.8 27 6.5 27.6 9.5L28 24"
         stroke="#E2E8F0"
@@ -36,14 +351,6 @@ export function BinderClip({
         strokeLinecap="round"
       />
       <path
-        d="M21 26L17 10C16.2 6.8 18.7 3.8 22 3.8"
-        stroke="#FFFFFF"
-        strokeWidth="1"
-        strokeLinecap="round"
-        opacity="0.8"
-      />
-      {/* Clip body */}
-      <path
         d="M11 26C11 23.8 12.8 22 15 22H41C43.2 22 45 23.8 45 26V44C45 45.7 43.7 47 42 47H14C12.3 47 11 45.7 11 44V26Z"
         fill={palette.body}
         stroke="#071A42"
@@ -51,244 +358,10 @@ export function BinderClip({
       />
       <rect x="13" y="25" width="30" height="5" rx="2.5" fill={palette.shine} opacity="0.7" />
       <rect x="10" y="42" width="36" height="6" rx="3" fill={palette.shade} stroke="#071A42" strokeWidth="1.8" />
-      <circle cx="19" cy="34" r="2.2" fill="#071A42" opacity="0.22" />
-      <circle cx="37" cy="34" r="2.2" fill="#071A42" opacity="0.22" />
     </svg>
   );
 }
 
 export function PushPin({ className = '' }: { className?: string }) {
-  return (
-    <svg
-      width="44"
-      height="46"
-      viewBox="0 0 44 46"
-      fill="none"
-      aria-hidden="true"
-      className={`drop-shadow-[2px_7px_5px_rgba(7,26,66,0.34)] ${className}`}
-    >
-      {/* Needle shadow */}
-      <ellipse cx="24" cy="40" rx="8" ry="2.6" fill="#071A42" opacity="0.24" />
-      {/* Pin needle */}
-      <path d="M21 29L22.5 40L24 29H21Z" fill="#94A3B8" />
-      {/* Wide collar base */}
-      <ellipse cx="22.5" cy="26" rx="11.5" ry="5.5" fill="#0D348C" />
-      <ellipse cx="22.5" cy="24.5" rx="11.5" ry="5.2" fill="#1557D6" />
-      {/* Stem */}
-      <path d="M16.5 14L15 24.5H30L28.5 14H16.5Z" fill="#0F52E8" />
-      <path d="M18 14L16.8 24H21.2L21.6 14H18Z" fill="#60A5FA" opacity="0.55" />
-      {/* Glossy head */}
-      <ellipse cx="22.5" cy="11.5" rx="9.5" ry="6" fill="#1557D6" stroke="#071A42" strokeWidth="1.2" />
-      <ellipse cx="22.5" cy="10.2" rx="7.6" ry="3.8" fill="#3B82F6" />
-      <ellipse cx="19.5" cy="9" rx="3.2" ry="1.5" fill="#E0F2FE" opacity="0.88" />
-    </svg>
-  );
-}
-
-export function SelectionHandles() {
-  const dots = [
-    '-top-1.5 -left-1.5',
-    '-top-1.5 left-1/2 -translate-x-1/2',
-    '-top-1.5 -right-1.5',
-    'top-1/2 -left-1.5 -translate-y-1/2',
-    'top-1/2 -right-1.5 -translate-y-1/2',
-    '-bottom-1.5 -left-1.5',
-    '-bottom-1.5 left-1/2 -translate-x-1/2',
-    '-bottom-1.5 -right-1.5',
-  ];
-
-  return (
-    <>
-      {dots.map((pos) => (
-        <span
-          key={pos}
-          aria-hidden="true"
-          className={`pointer-events-none absolute h-3 w-3 border-2 border-[#1557D6] bg-[#FFFDF9] ${pos}`}
-        />
-      ))}
-    </>
-  );
-}
-
-export function SparkleStar({ className = '', ...props }: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className} {...props}>
-      <path
-        d="M16 1C17.2 9.4 22.6 14.8 31 16C22.6 17.2 17.2 22.6 16 31C14.8 22.6 9.4 17.2 1 16C9.4 14.8 14.8 9.4 16 1Z"
-        fill="currentColor"
-        stroke="#071A42"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-export function MiniFolderOrnament({ className = '' }: { className?: string }) {
-  return (
-    <svg
-      width="92"
-      height="78"
-      viewBox="0 0 92 78"
-      fill="none"
-      aria-hidden="true"
-      className={`drop-shadow-[0_14px_18px_rgba(7,26,66,0.34)] ${className}`}
-    >
-      {/* Back flap */}
-      <path
-        d="M8 18C8 14.7 10.7 12 14 12H35C37.2 12 39.2 13.2 40.3 15.1L44 21H78C81.3 21 84 23.7 84 27V62C84 65.3 81.3 68 78 68H14C10.7 68 8 65.3 8 62V18Z"
-        fill="#EAB308"
-        stroke="#071A42"
-        strokeWidth="2"
-      />
-      {/* Paper sheets peeking */}
-      <rect
-        x="16"
-        y="7"
-        width="54"
-        height="40"
-        rx="4"
-        transform="rotate(-4 16 7)"
-        fill="#FFFDF9"
-        stroke="#071A42"
-        strokeWidth="1.6"
-      />
-      <rect
-        x="24"
-        y="12"
-        width="52"
-        height="36"
-        rx="4"
-        transform="rotate(3 24 12)"
-        fill="#DBEAFE"
-        stroke="#071A42"
-        strokeWidth="1.6"
-      />
-      {/* Front pocket */}
-      <path
-        d="M4 33C4 29.7 6.7 27 10 27H82C85.3 27 88 29.7 88 33L84 63C83.6 66.4 80.7 69 77.3 69H14.7C11.3 69 8.4 66.4 8 63L4 33Z"
-        fill="#FFD23F"
-        stroke="#071A42"
-        strokeWidth="2"
-      />
-      <path d="M9 32H83" stroke="#FFFBEB" strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
-    </svg>
-  );
-}
-
-export function PencilOrnament({ className = '' }: { className?: string }) {
-  return (
-    <svg
-      width="116"
-      height="32"
-      viewBox="0 0 116 32"
-      fill="none"
-      aria-hidden="true"
-      className={`drop-shadow-[0_10px_14px_rgba(7,26,66,0.34)] ${className}`}
-    >
-      {/* Eraser */}
-      <rect x="4" y="7" width="16" height="18" rx="4" fill="#FF4FA3" stroke="#071A42" strokeWidth="2" />
-      {/* Ferrule */}
-      <rect x="16" y="7" width="10" height="18" fill="#CBD5E1" stroke="#071A42" strokeWidth="2" />
-      {/* Body */}
-      <rect x="26" y="7" width="66" height="18" fill="#FFD23F" stroke="#071A42" strokeWidth="2" />
-      <line x1="26" y1="13" x2="92" y2="13" stroke="#F59E0B" strokeWidth="1.5" />
-      <line x1="26" y1="19" x2="92" y2="19" stroke="#FEF08A" strokeWidth="2" />
-      {/* Wood tip */}
-      <path d="M92 7L111 16L92 25V7Z" fill="#E8C99B" stroke="#071A42" strokeWidth="2" strokeLinejoin="round" />
-      {/* Graphite */}
-      <path d="M104 12.6L111 16L104 19.4V12.6Z" fill="#071A42" />
-    </svg>
-  );
-}
-
-export function SetSquareOrnament({ className = '' }: { className?: string }) {
-  return (
-    <svg
-      width="118"
-      height="118"
-      viewBox="0 0 118 118"
-      fill="none"
-      aria-hidden="true"
-      className={`drop-shadow-[0_12px_18px_rgba(7,26,66,0.3)] ${className}`}
-    >
-      <path
-        d="M12 10L108 106H12V10Z"
-        fill="#FFD23F"
-        stroke="#071A42"
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-      <path d="M28 48L70 90H28V48Z" fill="#1557D6" stroke="#071A42" strokeWidth="2" strokeLinejoin="round" />
-      {[28, 40, 52, 64, 76, 88].map((pos) => (
-        <line key={pos} x1="12" y1={pos} x2="21" y2={pos} stroke="#071A42" strokeWidth="2" />
-      ))}
-      {[30, 42, 54, 66, 78, 90].map((pos) => (
-        <line key={pos} x1={pos} y1="106" x2={pos} y2="97" stroke="#071A42" strokeWidth="2" />
-      ))}
-    </svg>
-  );
-}
-
-export function MiniClipboardOrnament({ className = '' }: { className?: string }) {
-  return (
-    <svg
-      width="74"
-      height="92"
-      viewBox="0 0 74 92"
-      fill="none"
-      aria-hidden="true"
-      className={`drop-shadow-[0_12px_18px_rgba(7,26,66,0.32)] ${className}`}
-    >
-      <rect x="6" y="14" width="62" height="72" rx="10" fill="#D8B486" stroke="#071A42" strokeWidth="2" />
-      <rect x="13" y="21" width="48" height="58" rx="4" fill="#FFFDF9" stroke="#071A42" strokeWidth="1.6" />
-      <rect x="24" y="8" width="26" height="14" rx="4" fill="#FF4FA3" stroke="#071A42" strokeWidth="2" />
-      <circle cx="37" cy="14" r="2.2" fill="#FFFDF9" />
-      <line x1="20" y1="36" x2="54" y2="36" stroke="#1557D6" strokeWidth="2.5" strokeLinecap="round" opacity="0.35" />
-      <line x1="20" y1="47" x2="54" y2="47" stroke="#1557D6" strokeWidth="2.5" strokeLinecap="round" opacity="0.25" />
-      <line x1="20" y1="58" x2="44" y2="58" stroke="#1557D6" strokeWidth="2.5" strokeLinecap="round" opacity="0.25" />
-      <rect x="20" y="67" width="18" height="5" rx="2.5" fill="#FFD23F" />
-    </svg>
-  );
-}
-
-export function CursorArrowOrnament({ className = '' }: { className?: string }) {
-  return (
-    <svg
-      width="44"
-      height="46"
-      viewBox="0 0 44 46"
-      fill="none"
-      aria-hidden="true"
-      className={`drop-shadow-[0_10px_14px_rgba(7,26,66,0.36)] ${className}`}
-    >
-      <path
-        d="M8 6L36 22L22.5 26L18 40L8 6Z"
-        fill="#FFD23F"
-        stroke="#071A42"
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-export function CurvedDoodleArrow({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 48" fill="none" aria-hidden="true" className={className}>
-      <path
-        d="M6 40C16 32 32 32 36 20C39 11 28 8 25 16C22 24 38 30 56 10"
-        stroke="#1557D6"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M46 9L57 9.5L54 20"
-        stroke="#1557D6"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  return <GlossyBluePin className={className} />;
 }

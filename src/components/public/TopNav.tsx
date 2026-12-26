@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
+import { SparkleStar } from './CraftOrnaments';
 import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE_NAME,
@@ -53,22 +54,33 @@ export function TopNav({
   const homeHref = hrefPrefix ? '/' : '#top';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090B]/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-sky-300/20 bg-[#04091D]/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link
-          href={homeHref}
-          className="group flex min-w-0 items-center gap-2.5 rounded-lg text-[#F5F3EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451]"
-        >
+        <div className="flex min-w-0 items-center gap-3">
+          <Link
+            href={homeHref}
+            className="group flex min-w-0 items-center gap-2.5 rounded-lg text-[#F5F3EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451]"
+          >
+            <span
+              aria-hidden="true"
+              className="glossy-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-display text-sm font-bold text-[#F5C451] transition-transform duration-300 group-hover:scale-105"
+            >
+              {siteName.trim().charAt(0).toUpperCase() || 'D'}
+            </span>
+            <span className="font-display truncate text-sm font-bold tracking-tight text-[#F5F3EE] sm:text-base">
+              {siteName}
+            </span>
+          </Link>
+
+          {/* @dxvvgraphics_ Poster Registration Pill */}
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#F5C451]/60 bg-[#14141B] font-display text-sm font-bold text-[#F5C451] shadow-[0_0_16px_-4px_rgba(245,196,81,0.45)] transition-transform duration-300 group-hover:scale-105"
+            className="hidden items-center gap-1.5 rounded-full border border-sky-300/25 bg-sky-400/10 px-2.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-[0.2em] text-sky-200 lg:inline-flex"
           >
-            {siteName.trim().charAt(0).toUpperCase() || 'P'}
+            <SparkleStar className="h-2.5 w-2.5 text-[#F5C451]" />
+            <span>DXVV</span>
           </span>
-          <span className="font-display truncate text-sm font-bold tracking-tight text-[#F5F3EE] sm:text-base">
-            {siteName}
-          </span>
-        </Link>
+        </div>
 
         <div className="flex items-center gap-2">
           {navItems.length > 0 && (
@@ -77,7 +89,7 @@ export function TopNav({
                 <a
                   key={item.id}
                   href={`${hrefPrefix}#${item.id}`}
-                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451]"
+                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-sky-100/80 transition-colors hover:bg-sky-400/12 hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451]"
                 >
                   {item.label}
                 </a>
@@ -88,7 +100,7 @@ export function TopNav({
           <div
             role="group"
             aria-label={t.nav.switchLanguage}
-            className="inline-flex shrink-0 items-center rounded-lg border border-white/15 bg-white/[0.04] p-0.5 text-[11px] font-bold"
+            className="inline-flex shrink-0 items-center rounded-lg border border-sky-300/25 bg-[#081538]/80 p-0.5 text-[11px] font-bold"
           >
             {(['th', 'en'] as const).map((code) => {
               const active = locale === code;
@@ -100,8 +112,8 @@ export function TopNav({
                   onClick={() => handleSelectLocale(code)}
                   className={`font-display rounded-md px-2 py-1 uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] ${
                     active
-                      ? 'bg-[#F5C451] text-[#09090B]'
-                      : 'text-zinc-400 hover:bg-white/10 hover:text-[#F5F3EE]'
+                      ? 'bg-[#F5C451] text-[#040817]'
+                      : 'text-sky-200/70 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   {code}
@@ -116,7 +128,7 @@ export function TopNav({
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
               aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-[#F5F3EE] transition-colors hover:border-[#F5C451]/50 hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] md:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-sky-300/25 bg-[#081538]/80 text-[#F5F3EE] transition-colors hover:border-[#F5C451]/60 hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] md:hidden"
             >
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -127,7 +139,7 @@ export function TopNav({
       {menuOpen && navItems.length > 0 && (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-white/10 bg-[#09090B]/95 px-4 pb-4 pt-2 backdrop-blur-xl md:hidden"
+          className="border-t border-sky-300/15 bg-[#04091D]/95 px-4 pb-4 pt-2 backdrop-blur-xl md:hidden"
         >
           <ul className="flex flex-col gap-1">
             {navItems.map((item) => (
@@ -135,10 +147,10 @@ export function TopNav({
                 <a
                   href={`${hrefPrefix}#${item.id}`}
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium text-[#F5F3EE] transition-colors hover:bg-white/[0.06] hover:text-[#F5C451]"
+                  className="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium text-[#F5F3EE] transition-colors hover:bg-sky-400/12 hover:text-[#F5C451]"
                 >
                   <span>{item.label}</span>
-                  <span className="font-display text-xs uppercase tracking-wider text-zinc-500">
+                  <span className="font-display text-xs uppercase tracking-wider text-sky-300/60">
                     {item.en}
                   </span>
                 </a>

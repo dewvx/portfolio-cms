@@ -6,6 +6,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { AboutSection } from '@/components/public/AboutSection';
 import { ContactSection } from '@/components/public/ContactSection';
 import { FocusAreasSection } from '@/components/public/FocusAreasSection';
+import {
+  FolderExhibitionRoom,
+  collectProjectFrames,
+  wrapRoomIndex,
+} from '@/components/public/FolderExhibitionRoom';
 import { HeroSection, resolveSafeResumeUrl } from '@/components/public/HeroSection';
 import { MarkdownContent, safeUrlTransform } from '@/components/public/MarkdownContent';
 import { trapFocusOnTab } from '@/components/public/ProjectGalleryLightbox';
@@ -561,5 +566,130 @@ describe('Obsidian editorial theme checks', () => {
     expect(html).toContain('text-[#F5C451]');
     expect(html).toContain('href="https://example.com"');
     expect(html).not.toMatch(/<script\b/i);
+  });
+});
+
+describe('FolderExhibitionRoom & Sapphire-Prism @dxvvgraphics_ UI', () => {
+  it('wraps room indices circularly and handles empty rooms safely', () => {
+    expect(wrapRoomIndex(0, 0)).toBe(0);
+    expect(wrapRoomIndex(-1, 4)).toBe(3);
+    expect(wrapRoomIndex(4, 4)).toBe(0);
+    expect(wrapRoomIndex(2, 4)).toBe(2);
+  });
+
+  it('collects deduplicated project frames ordered by cover first then gallery sortOrder', () => {
+    const project = makeProject({
+      id: 'p-frames',
+      title: 'Poster Suite',
+      slug: 'poster-suite',
+      coverImageUrl: '/api/media/cover.png',
+      images: [
+        {
+          id: 'img-2',
+          projectId: 'p-frames',
+          imageUrl: '/api/media/shot-2.png',
+          storageKey: 'shot-2.png',
+          caption: 'Shot Two',
+          sortOrder: 2,
+        },
+        {
+          id: 'img-dup',
+          projectId: 'p-frames',
+          imageUrl: '/api/media/cover.png',
+          storageKey: 'cover.png',
+          caption: 'Duplicate of cover',
+          sortOrder: 0,
+        },
+        {
+          id: 'img-1',
+          projectId: 'p-frames',
+          imageUrl: '/api/media/shot-1.png',
+          storageKey: 'shot-1.png',
+          caption: 'Shot One',
+          sortOrder: 1,
+        },
+      ],
+    });
+
+    const frames = collectProjectFrames(project);
+    expect(frames.map((f) => f.url)).toEqual([
+      '/api/media/cover.png',
+      '/api/media/shot-1.png',
+      '/api/media/shot-2.png',
+    ]);
+  });
+
+  it('renders nothing when closed and renders 3D exhibition room HUD, shots, and safe links when open', () => {
+    const closedHtml = renderToStaticMarkup(
+      createElement(FolderExhibitionRoom, {
+        isOpen: false,
+        categories: [],
+        activeSlug: 'all',
+        roomProjects: [],
+        allProjectsCount: 0,
+        countsByCategoryId: {},
+        onSelectRoom: () => {},
+        onClose: () => {},
+      }),
+    );
+    expect(closedHtml).toBe('');
+
+    const projectA = makeProject({
+      id: 'p-a',
+      title: 'Arctic Poster Series',
+      slug: 'arctic-poster-series',
+      isFeatured: true,
+      links: [
+        { label: 'Behance', url: 'https://behance.net/dxvv' },
+        { label: 'Unsafe', url: 'javascript:alert(1)' },
+      ],
+      images: [
+        {
+          id: 'g-1',
+          projectId: 'p-a',
+          imageUrl: '/api/media/extra-shot.png',
+          storageKey: 'extra-shot.png',
+          caption: 'Detail Shot',
+          sortOrder: 1,
+        },
+      ],
+    });
+    const projectB = makeProject({
+      id: 'p-b',
+      title: 'Sapphire Web System',
+      slug: 'sapphire-web-system',
+      sortOrder: 2,
+    });
+
+    const openHtml = renderToStaticMarkup(
+      createElement(FolderExhibitionRoom, {
+        isOpen: true,
+        categories: [
+          {
+            id: 'cat-1',
+            name: 'Brand Identity',
+            slug: 'brand-identity',
+            description: '',
+            sortOrder: 1,
+          },
+        ],
+        activeSlug: 'brand-identity',
+        roomProjects: [projectA, projectB],
+        allProjectsCount: 2,
+        countsByCategoryId: { 'cat-1': 2 },
+        locale: 'th',
+        onSelectRoom: () => {},
+        onClose: () => {},
+      }),
+    );
+
+    expect(openHtml).toContain('role="dialog"');
+    expect(openHtml).toContain('ROOM 01');
+    expect(openHtml).toContain('Brand Identity');
+    expect(openHtml).toContain('Arctic Poster Series');
+    expect(openHtml).toContain('Sapphire Web System');
+    expect(openHtml).toContain('href="/works/arctic-poster-series"');
+    expect(openHtml).toContain('href="https://behance.net/dxvv"');
+    expect(openHtml).not.toMatch(/javascript:/i);
   });
 });

@@ -2,7 +2,12 @@ import React from 'react';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import type { SiteProfileDTO } from '@/server/services/profile.service';
 import { ContactForm } from './ContactForm';
-import { SparkleStar } from './CraftOrnaments';
+import {
+  CrosshairMark,
+  HudBarcode,
+  PlanetOrbitIcon,
+  SparkleStar,
+} from './CraftOrnaments';
 import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 import { safeUrlTransform } from './MarkdownContent';
 import { ScrollReveal } from './ScrollReveal';
@@ -11,6 +16,8 @@ export type ContactSectionProps = {
   profile: SiteProfileDTO;
   locale?: Locale;
 };
+
+const NOTE_RINGS = Array.from({ length: 9 }, (_, idx) => idx);
 
 export function ContactSection({ profile, locale = DEFAULT_LOCALE }: ContactSectionProps) {
   const t = getPublicUiCopy(locale);
@@ -26,21 +33,34 @@ export function ContactSection({ profile, locale = DEFAULT_LOCALE }: ContactSect
   return (
     <footer
       id="contact"
-      className="obsidian-stage relative overflow-x-clip border-t border-white/10 px-4 pb-12 pt-20 text-[#F5F3EE] sm:px-6 sm:pt-28"
+      className="obsidian-stage relative overflow-x-clip border-t border-sky-300/15 px-4 pb-12 pt-20 text-[#F5F3EE] sm:px-6 sm:pt-28"
     >
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
           <ScrollReveal className="space-y-8 lg:col-span-6">
-            <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F5C451]/35 bg-[#F5C451]/10 px-3.5 py-1 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#F5C451]">
+            {/* Spiral Notebook Contact Card (Amru Muiz Contact Note + Sapphire HUD DNA) */}
+            <div className="notebook-grid-surface relative overflow-hidden rounded-2xl border border-sky-300/25 p-6 pt-9 shadow-[0_24px_54px_-22px_rgba(2,6,23,0.92)] sm:p-8 sm:pt-10">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-6 top-3 flex items-center justify-between"
+              >
+                {NOTE_RINGS.map((ring) => (
+                  <span
+                    key={ring}
+                    className="h-2.5 w-2.5 rounded-full border border-sky-300/40 bg-[#030714]"
+                  />
+                ))}
+              </div>
+
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F5C451]/40 bg-[#F5C451]/12 px-3.5 py-1 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#F5C451]">
                 <SparkleStar className="h-3.5 w-3.5 text-[#F5C451]" />
                 <span>04 / Contact</span>
               </div>
 
-              <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-[#F5F3EE] sm:text-4xl lg:text-5xl">
+              <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
                 {t.contact.heading}
               </h2>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-sky-100/80 sm:text-base">
                 {t.contact.subtitle}
               </p>
 
@@ -48,7 +68,7 @@ export function ContactSection({ profile, locale = DEFAULT_LOCALE }: ContactSect
                 {safeEmail && (
                   <a
                     href={`mailto:${safeEmail}`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#F5C451] px-5 py-3 text-sm font-bold text-[#09090B] shadow-[0_0_24px_-6px_rgba(245,196,81,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#FAD474] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45 sm:text-base"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#F5C451] px-5 py-3 text-sm font-bold text-[#040817] shadow-[0_0_26px_-4px_rgba(245,196,81,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#FAD474] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45 sm:text-base"
                   >
                     <Mail className="h-4 w-4" aria-hidden="true" />
                     <span className="break-all">{safeEmail}</span>
@@ -61,7 +81,7 @@ export function ContactSection({ profile, locale = DEFAULT_LOCALE }: ContactSect
                     href={link.safeUrl}
                     target={link.safeUrl.startsWith('http') ? '_blank' : undefined}
                     rel={link.safeUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-zinc-200 backdrop-blur-sm transition-colors hover:border-[#F5C451]/55 hover:bg-[#F5C451]/12 hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/35"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/30 bg-[#08173F]/80 px-4 py-2.5 text-sm font-medium text-sky-100 backdrop-blur-sm transition-colors hover:border-[#F5C451]/65 hover:bg-[#F5C451]/15 hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/35"
                   >
                     <span>{link.label}</span>
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -70,19 +90,26 @@ export function ContactSection({ profile, locale = DEFAULT_LOCALE }: ContactSect
               </div>
             </div>
 
-            {/* Optional QR Code in Dark Metallic Frame (white inner canvas for easy scanning) */}
+            {/* Optional QR Pass Badge (Prodi Bkpi Crisp QR Block + HUD Barcode) */}
             {profile.contactQrImageUrl && (
-              <div className="aura-card inline-flex flex-col items-center rounded-2xl p-3.5 text-center">
-                <div className="h-36 w-36 overflow-hidden rounded-xl border border-white/20 bg-white p-1.5">
+              <div className="aura-card inline-flex items-center gap-4 rounded-2xl p-4">
+                <div className="h-32 w-32 shrink-0 overflow-hidden rounded-xl border-2 border-sky-200/40 bg-white p-1.5 shadow-lg">
                   <img
                     src={profile.contactQrImageUrl}
                     alt={`${t.contact.qrAltPrefix} ${profile.siteName}`}
                     className="h-full w-full object-contain"
                   />
                 </div>
-                <p className="mt-2.5 text-xs font-medium tracking-wide text-zinc-400">
-                  {t.contact.scanToContact}
-                </p>
+                <div className="space-y-2 pr-2">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#F5C451]">
+                    <PlanetOrbitIcon className="h-4 w-6" />
+                    <span>DIRECT QR</span>
+                  </div>
+                  <p className="text-xs font-medium leading-relaxed text-sky-100/85 sm:text-sm">
+                    {t.contact.scanToContact}
+                  </p>
+                  <HudBarcode className="h-3.5 w-20 text-sky-300/45" />
+                </div>
               </div>
             )}
           </ScrollReveal>
@@ -92,15 +119,20 @@ export function ContactSection({ profile, locale = DEFAULT_LOCALE }: ContactSect
           </ScrollReveal>
         </div>
 
-        {/* Bottom Copyright Bar */}
-        <div className="mt-16 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-xs text-zinc-500 sm:flex-row sm:text-sm">
-          <p>
-            © {year}{' '}
-            <span className="font-display font-semibold text-[#F5F3EE]">{profile.siteName}</span>.
-            All rights reserved.
+        {/* Bottom Poster Registration Copyright Bar */}
+        <div className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-sky-300/15 pt-6 text-xs text-sky-200/60 sm:flex-row sm:text-sm">
+          <p className="flex items-center gap-2">
+            <CrosshairMark />
+            <span>
+              © {year}{' '}
+              <span className="font-display font-semibold text-white">{profile.siteName}</span>.
+              All rights reserved.
+            </span>
           </p>
-          <p className="font-display text-xs uppercase tracking-[0.2em] text-zinc-500">
-            Obsidian &amp; Gold Editorial
+          <p className="font-display inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-sky-300/75">
+            <span>DXVV</span>
+            <span aria-hidden="true">••</span>
+            <span className="text-[#F5C451]">Sapphire &amp; Gold Studio</span>
           </p>
         </div>
       </div>

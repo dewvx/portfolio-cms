@@ -47,6 +47,19 @@ export type PublicUiCopy = {
     emptyAllTitle: string;
     emptyAllBody: string;
     noPreview: string;
+    enterRoomButton: string;
+    folderClickHint: string;
+    roomLabel: string;
+    roomExitButton: string;
+    roomCloseAria: string;
+    roomPrevAria: string;
+    roomNextAria: string;
+    roomOpenCaseStudy: string;
+    roomSwitchAria: string;
+    roomKeyboardHint: string;
+    roomShotsLabel: string;
+    roomEmptyTitle: string;
+    roomSwitchAll: string;
   };
   contact: {
     heading: string;
@@ -122,7 +135,7 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       empty: 'ยังไม่มีรายการความเชี่ยวชาญที่แสดงผลในขณะนี้',
     },
     works: {
-      subtitle: 'คลิกเลือกโฟลเดอร์หมวดหมู่ด้านล่างเพื่อสำรวจผลงานตามสายงานที่สนใจ',
+      subtitle: 'คลิกที่โฟลเดอร์เพื่อก้าวเข้าสู่ห้องจัดแสดงผลงานของหมวดนั้น หรือค้นหาตามเทคโนโลยีด้านล่าง',
       allFolderLabel: 'ทั้งหมด (All)',
       allShort: 'ทั้งหมด',
       countUnit: 'ผลงาน',
@@ -137,6 +150,19 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       emptyAllTitle: 'ยังไม่มีผลงานที่เผยแพร่ในขณะนี้',
       emptyAllBody: 'กำลังเตรียมอัปเดตผลงานชุดใหม่เร็ว ๆ นี้ครับ',
       noPreview: 'No Preview',
+      enterRoomButton: 'เข้าห้องจัดแสดง',
+      folderClickHint: 'คลิกเข้าห้องผลงาน',
+      roomLabel: 'ห้องจัดแสดงผลงาน',
+      roomExitButton: 'ออกสู่หน้ารวม (ESC)',
+      roomCloseAria: 'ปิดห้องจัดแสดงผลงาน',
+      roomPrevAria: 'ดูผลงานชิ้นก่อนหน้าในห้อง',
+      roomNextAria: 'ดูผลงานชิ้นถัดไปในห้อง',
+      roomOpenCaseStudy: 'เปิดดูรายละเอียดเต็ม',
+      roomSwitchAria: 'สลับห้องหมวดหมู่ผลงาน',
+      roomKeyboardHint: 'ปัดซ้าย-ขวา หรือกดปุ่ม ← → เพื่อเดินชมผลงานในห้อง · กด ESC เพื่อออก',
+      roomShotsLabel: 'ภาพในผลงาน',
+      roomEmptyTitle: 'ห้องหมวดหมู่นี้ยังไม่มีผลงานที่เผยแพร่',
+      roomSwitchAll: 'ย้ายไปห้องรวมผลงานทั้งหมด',
     },
     contact: {
       heading: 'พร้อมร่วมงานหรือพูดคุยไอเดียใหม่',
@@ -211,7 +237,7 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       empty: 'No focus areas are currently visible.',
     },
     works: {
-      subtitle: 'Pick a category folder below or search by tech stack to explore selected projects.',
+      subtitle: 'Click any glass folder to step inside its Exhibition Room, or filter the archive below.',
       allFolderLabel: 'All Projects',
       allShort: 'All',
       countUnit: 'works',
@@ -226,6 +252,19 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       emptyAllTitle: 'No published works yet',
       emptyAllBody: 'New portfolio projects are on the way soon.',
       noPreview: 'No Preview',
+      enterRoomButton: 'Exhibition Room',
+      folderClickHint: 'Click to enter room',
+      roomLabel: 'Exhibition Room',
+      roomExitButton: 'Back to Archive (ESC)',
+      roomCloseAria: 'Close exhibition room',
+      roomPrevAria: 'Previous artwork in room',
+      roomNextAria: 'Next artwork in room',
+      roomOpenCaseStudy: 'Open Full Case Study',
+      roomSwitchAria: 'Switch category exhibition room',
+      roomKeyboardHint: 'Swipe or press ← → keys to walk the gallery · Press ESC to exit',
+      roomShotsLabel: 'Shots',
+      roomEmptyTitle: 'No published works inside this category room yet',
+      roomSwitchAll: 'Enter All Works Room',
     },
     contact: {
       heading: "Let's work together or talk ideas",
