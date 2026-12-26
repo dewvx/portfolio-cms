@@ -63,6 +63,10 @@ export type PublicUiCopy = {
     cursorOpenCase: string;
     showreelPlay: string;
     showreelPause: string;
+    viewRing: string;
+    viewSpotlight: string;
+    ringDragHint: string;
+    ringExpandAction: string;
   };
   contact: {
     heading: string;
@@ -108,6 +112,11 @@ export type PublicUiCopy = {
     prevProject: string;
     nextProject: string;
     homeButton: string;
+    galleryRingView: string;
+    galleryGridView: string;
+    galleryRingTitle: string;
+    galleryDragHint: string;
+    galleryShotFallback: string;
   };
 };
 
@@ -169,6 +178,10 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       cursorOpenCase: 'เปิดอ่านเคสเต็ม ✦',
       showreelPlay: 'เล่น Showreel',
       showreelPause: 'หยุด Showreel',
+      viewRing: 'Gallery Ring',
+      viewSpotlight: 'Spotlight',
+      ringDragHint: 'ลากซ้าย-ขวา ชี้รายการด้านบน หรือคลิกการ์ดกลางเพื่อดูภาพใหญ่',
+      ringExpandAction: 'คลิกเพื่อขยายดูเต็มจอ',
     },
     contact: {
       heading: 'พร้อมร่วมงานหรือพูดคุยไอเดียใหม่',
@@ -215,6 +228,11 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       prevProject: 'ผลงานก่อนหน้า',
       nextProject: 'ผลงานถัดไป',
       homeButton: 'หน้าแรก',
+      galleryRingView: 'Gallery Ring',
+      galleryGridView: 'Grid',
+      galleryRingTitle: 'GALLERY RING',
+      galleryDragHint: 'ชี้ชื่อภาพด้านบน ลากวงแหวน หรือคลิกภาพตรงกลางเพื่อขยาย',
+      galleryShotFallback: 'ภาพที่',
     },
   },
   en: {
@@ -274,6 +292,10 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       cursorOpenCase: 'Open Case Study ✦',
       showreelPlay: 'Play Showreel',
       showreelPause: 'Pause Showreel',
+      viewRing: 'Gallery Ring',
+      viewSpotlight: 'Spotlight',
+      ringDragHint: 'Drag the arc, hover the index, or click the center piece to expand',
+      ringExpandAction: 'Click to expand',
     },
     contact: {
       heading: "Let's work together or talk ideas",
@@ -320,6 +342,11 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       prevProject: 'Previous project',
       nextProject: 'Next project',
       homeButton: 'Home',
+      galleryRingView: 'Gallery Ring',
+      galleryGridView: 'Grid',
+      galleryRingTitle: 'GALLERY RING',
+      galleryDragHint: 'Hover index, drag the ring, or click center image to expand',
+      galleryShotFallback: 'Artwork',
     },
   },
 };

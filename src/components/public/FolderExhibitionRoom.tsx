@@ -10,6 +10,7 @@ import {
   Calendar,
   ChevronLeft,
   ChevronRight,
+  Disc3,
   DoorOpen,
   FolderOpen,
   Images,
@@ -20,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ProjectDTO } from '@/server/services/project.service';
+import { BackstageGalleryRing, type BackstageRingItem } from './BackstageGalleryRing';
 import {
   CompassDialRing,
   CrosshairMark,
@@ -97,6 +99,7 @@ export function FolderExhibitionRoom({
   onClose,
 }: FolderExhibitionRoomProps) {
   const t = getPublicUiCopy(locale);
+  const [roomViewMode, setRoomViewMode] = useState<'ring' | 'spotlight'>('ring');
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [activeShotIndex, setActiveShotIndex] = useState<number>(0);
   const [isPlayingShowreel, setIsPlayingShowreel] = useState<boolean>(false);
@@ -231,6 +234,14 @@ export function FolderExhibitionRoom({
         .slice(0, 2)
     : [];
 
+  const ringItems: BackstageRingItem[] = roomProjects.map((project) => ({
+    id: project.id,
+    title: project.title,
+    subtitle: project.category?.name || project.year || '',
+    imageUrl: project.coverImageUrl || project.images[0]?.imageUrl || null,
+    badge: project.isFeatured ? 'STAR' : undefined,
+  }));
+
   return (
     <div
       ref={dialogRef}
@@ -297,6 +308,41 @@ export function FolderExhibitionRoom({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {roomProjects.length > 0 && (
+                <div
+                  role="group"
+                  aria-label={t.works.roomLabel}
+                  className="inline-flex items-center rounded-xl border border-sky-300/25 bg-[#040A1E]/85 p-0.5 text-xs font-bold"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={roomViewMode === 'ring'}
+                    onClick={() => setRoomViewMode('ring')}
+                    className={`tap-spring inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-display transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] ${
+                      roomViewMode === 'ring'
+                        ? 'bg-[#F5C451] text-[#040817]'
+                        : 'text-sky-100/75 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <Disc3 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t.works.viewRing}</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={roomViewMode === 'spotlight'}
+                    onClick={() => setRoomViewMode('spotlight')}
+                    className={`tap-spring inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-display transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] ${
+                      roomViewMode === 'spotlight'
+                        ? 'bg-[#F5C451] text-[#040817]'
+                        : 'text-sky-100/75 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t.works.viewSpotlight}</span>
+                  </button>
+                </div>
+              )}
+
               {roomProjects.length > 1 && (
                 <button
                   type="button"
@@ -425,225 +471,260 @@ export function FolderExhibitionRoom({
             )}
           </div>
         ) : (
-          <div
-            className="relative my-auto flex flex-col gap-5"
-            onPointerDown={(event) => {
-              swipeStartXRef.current = event.clientX;
-            }}
-            onPointerUp={(event) => {
-              if (swipeStartXRef.current === null) return;
-              const deltaX = event.clientX - swipeStartXRef.current;
-              swipeStartXRef.current = null;
-              if (Math.abs(deltaX) > 48) {
-                if (deltaX < 0) goNext();
-                else goPrev();
-              }
-            }}
-          >
-            {/* Curved Overhead Exhibition Hanging Wire (Social Media DESIGNS 2026 DNA) */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1200 44"
-              fill="none"
-              className="pointer-events-none mx-auto -mb-7 hidden h-10 w-full max-w-5xl opacity-75 md:block"
-            >
-              <path
-                d="M20 6 Q 600 44 1180 6"
-                stroke="url(#galleryRope)"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-              <defs>
-                <linearGradient id="galleryRope" x1="20" y1="6" x2="1180" y2="6" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#38BDF8" stopOpacity="0.15" />
-                  <stop offset="0.5" stopColor="#F5C451" stopOpacity="0.85" />
-                  <stop offset="1" stopColor="#38BDF8" stopOpacity="0.15" />
-                </linearGradient>
-              </defs>
-            </svg>
-
-            {/* 3D Coverflow Stage: Left Wing + Centerpiece + Right Wing */}
-            <div className="relative flex items-center justify-center gap-3 lg:gap-6">
-              {/* Prev Arrow Button */}
-              {roomProjects.length > 1 && (
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  aria-label={t.works.roomPrevAria}
-                  className="z-30 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-sky-300/35 bg-[#0A1944]/90 text-white shadow-xl transition-all hover:scale-105 hover:border-[#F5C451] hover:bg-[#F5C451] hover:text-[#040817] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451] sm:h-13 sm:w-13"
-                >
-                  <ChevronLeft className="h-6 w-6" aria-hidden="true" />
-                </button>
-              )}
-
-              {/* Left Wing Angled Preview Card (Desktop) */}
-              {prevProject && roomProjects.length > 1 && (
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  aria-label={`${t.works.roomPrevAria}: ${prevProject.title}`}
-                  style={{
-                    transform: 'perspective(1000px) rotateY(26deg) scale(0.86)',
-                  }}
-                  className="group hidden w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-sky-300/25 bg-[#071334]/80 p-2.5 text-left opacity-60 shadow-2xl transition-all duration-300 hover:border-[#F5C451]/60 hover:opacity-95 xl:flex"
-                >
-                  <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 bg-[#040817]">
-                    {prevProject.coverImageUrl || prevProject.images[0]?.imageUrl ? (
-                      <img
-                        src={prevProject.coverImageUrl || prevProject.images[0]?.imageUrl}
-                        alt=""
-                        aria-hidden="true"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-slate-500">
-                        <FolderOpen className="h-7 w-7" aria-hidden="true" />
-                      </div>
-                    )}
-                  </div>
-                  <p className="font-display mt-2 truncate text-xs font-bold text-sky-100">
-                    ← {prevProject.title}
-                  </p>
-                </button>
-              )}
-
-              {/* Centerpiece Hanging Exhibition Frame */}
-              <div className="relative w-full max-w-3xl pt-5">
-                {/* Glossy 3D Blue Pushpin suspending the centerpiece */}
-                <GlossyBluePin className="pointer-events-none absolute -top-2 left-1/2 z-30 h-11 w-9 -translate-x-1/2" />
-
-                <InteractiveTiltCard maxTiltDeg={4.5}>
-                  <div className="aura-card relative overflow-hidden rounded-2xl border-sky-300/35 p-3 shadow-[0_32px_80px_-20px_rgba(2,6,23,0.96),0_0_50px_-12px_rgba(29,99,255,0.5)] sm:p-4">
-                    {/* Jitter Showreel Auto-Play Live Progress Bar */}
-                    {isPlayingShowreel && (
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-0 z-30 h-1 bg-white/10"
-                      >
-                        <div
-                          key={`${activeProject.id}-${safeIndex}-showreel`}
-                          className="showreel-progress-bar h-full bg-gradient-to-r from-[#38BDF8] via-[#F5C451] to-[#A855F7]"
-                        />
-                      </div>
-                    )}
-
-                    {/* Poster HUD Corner Header */}
-                    <div className="mb-2.5 flex items-center justify-between gap-2 px-1 text-[10px] font-bold uppercase tracking-[0.2em] text-sky-200/75">
-                      <span className="inline-flex items-center gap-2">
-                        <CrosshairMark double />
-                        <span>EXHIBIT #{String(safeIndex + 1).padStart(2, '0')}</span>
-                      </span>
-
-                      <div className="flex items-center gap-2">
-                        {activeProject.category && (
-                          <span className="rounded-full border border-sky-300/35 bg-sky-400/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-sky-200">
-                            {activeProject.category.name}
-                          </span>
-                        )}
-                        {activeProject.isFeatured && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#F5C451] px-2.5 py-0.5 text-[10px] font-bold tracking-normal text-[#040817]">
-                            <Star className="h-2.5 w-2.5 fill-[#040817]" aria-hidden="true" />
-                            <span>STAR PICK</span>
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Main Artwork Canvas with Jitter Stacked-Deck Spring Pop */}
+          <div className="relative my-auto flex flex-col gap-5">
+            {roomViewMode === 'ring' ? (
+              <div className="relative">
+                {isPlayingShowreel && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-4 top-0 z-30 h-1 overflow-hidden rounded-full bg-white/10"
+                  >
                     <div
-                      key={`${activeProject.id}-${activeShotIndex}`}
-                      className="jitter-deck-swap relative flex aspect-[16/10] max-h-[46vh] w-full items-center justify-center overflow-hidden rounded-xl border border-sky-200/15 bg-[#030714]"
-                    >
-                      {currentFrame ? (
-                        <img
-                          src={currentFrame.url}
-                          alt={currentFrame.caption}
-                          className="h-full w-full object-contain transition-all duration-300"
-                        />
-                      ) : (
-                        <div className="flex flex-col items-center justify-center gap-2 text-slate-500">
-                          <Sparkles className="h-10 w-10 text-sky-400/40" aria-hidden="true" />
-                          <span className="font-display text-xs font-bold uppercase tracking-widest">
-                            {t.works.noPreview}
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Sub-gallery shot switcher pills inside the frame if project has multiple images */}
-                      {activeFrames.length > 1 && (
-                        <div className="absolute bottom-2.5 left-1/2 z-20 flex max-w-[92%] -translate-x-1/2 items-center gap-1.5 overflow-x-auto rounded-full border border-white/20 bg-[#040817]/85 px-3 py-1.5 backdrop-blur-md">
-                          <Images className="h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden="true" />
-                          <span className="font-display mr-1 shrink-0 text-[10px] font-bold text-slate-300">
-                            {t.works.roomShotsLabel}:
-                          </span>
-                          {activeFrames.map((frame, shotIdx) => (
-                            <button
-                              key={frame.id}
-                              type="button"
-                              onClick={() => {
-                                setIsPlayingShowreel(false);
-                                setActiveShotIndex(shotIdx);
-                              }}
-                              aria-pressed={activeShotIndex === shotIdx}
-                              className={`font-display h-6 min-w-6 rounded-full px-1.5 text-[11px] font-bold transition-colors ${
-                                activeShotIndex === shotIdx
-                                  ? 'bg-[#F5C451] text-[#040817]'
-                                  : 'bg-white/10 text-slate-200 hover:bg-white/25'
-                              }`}
-                            >
-                              {shotIdx + 1}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                      key={`${activeProject.id}-${safeIndex}-ring-showreel`}
+                      className="showreel-progress-bar h-full bg-gradient-to-r from-[#38BDF8] via-[#F5C451] to-[#A855F7]"
+                    />
                   </div>
-                </InteractiveTiltCard>
-              </div>
-
-              {/* Right Wing Angled Preview Card (Desktop) */}
-              {nextProject && roomProjects.length > 1 && (
-                <button
-                  type="button"
-                  onClick={goNext}
-                  aria-label={`${t.works.roomNextAria}: ${nextProject.title}`}
-                  style={{
-                    transform: 'perspective(1000px) rotateY(-26deg) scale(0.86)',
+                )}
+                <BackstageGalleryRing
+                  compact
+                  heading={roomTitle}
+                  items={ringItems}
+                  activeIndex={safeIndex}
+                  onSelectIndex={(idx) => {
+                    setIsPlayingShowreel(false);
+                    setActiveIndex(idx);
                   }}
-                  className="group hidden w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-sky-300/25 bg-[#071334]/80 p-2.5 text-right opacity-60 shadow-2xl transition-all duration-300 hover:border-[#F5C451]/60 hover:opacity-95 xl:flex"
+                  onExpandItem={(idx) => {
+                    setIsPlayingShowreel(false);
+                    setActiveIndex(idx);
+                    setRoomViewMode('spotlight');
+                  }}
+                  hintText={t.works.ringDragHint}
+                  expandLabel={t.works.ringExpandAction}
+                />
+              </div>
+            ) : (
+              <div
+                className="relative flex flex-col gap-5"
+                onPointerDown={(event) => {
+                  swipeStartXRef.current = event.clientX;
+                }}
+                onPointerUp={(event) => {
+                  if (swipeStartXRef.current === null) return;
+                  const deltaX = event.clientX - swipeStartXRef.current;
+                  swipeStartXRef.current = null;
+                  if (Math.abs(deltaX) > 48) {
+                    if (deltaX < 0) goNext();
+                    else goPrev();
+                  }
+                }}
+              >
+                {/* Curved Overhead Exhibition Hanging Wire (Social Media DESIGNS 2026 DNA) */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 1200 44"
+                  fill="none"
+                  className="pointer-events-none mx-auto -mb-7 hidden h-10 w-full max-w-5xl opacity-75 md:block"
                 >
-                  <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 bg-[#040817]">
-                    {nextProject.coverImageUrl || nextProject.images[0]?.imageUrl ? (
-                      <img
-                        src={nextProject.coverImageUrl || nextProject.images[0]?.imageUrl}
-                        alt=""
-                        aria-hidden="true"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-slate-500">
-                        <FolderOpen className="h-7 w-7" aria-hidden="true" />
-                      </div>
-                    )}
-                  </div>
-                  <p className="font-display mt-2 truncate text-xs font-bold text-sky-100">
-                    {nextProject.title} →
-                  </p>
-                </button>
-              )}
+                  <path
+                    d="M20 6 Q 600 44 1180 6"
+                    stroke="url(#galleryRope)"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  <defs>
+                    <linearGradient id="galleryRope" x1="20" y1="6" x2="1180" y2="6" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#38BDF8" stopOpacity="0.15" />
+                      <stop offset="0.5" stopColor="#F5C451" stopOpacity="0.85" />
+                      <stop offset="1" stopColor="#38BDF8" stopOpacity="0.15" />
+                    </linearGradient>
+                  </defs>
+                </svg>
 
-              {/* Next Arrow Button */}
-              {roomProjects.length > 1 && (
-                <button
-                  type="button"
-                  onClick={goNext}
-                  aria-label={t.works.roomNextAria}
-                  className="z-30 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-sky-300/35 bg-[#0A1944]/90 text-white shadow-xl transition-all hover:scale-105 hover:border-[#F5C451] hover:bg-[#F5C451] hover:text-[#040817] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451] sm:h-13 sm:w-13"
-                >
-                  <ChevronRight className="h-6 w-6" aria-hidden="true" />
-                </button>
-              )}
-            </div>
+                {/* 3D Coverflow Stage: Left Wing + Centerpiece + Right Wing */}
+                <div className="relative flex items-center justify-center gap-3 lg:gap-6">
+                  {/* Prev Arrow Button */}
+                  {roomProjects.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      aria-label={t.works.roomPrevAria}
+                      className="z-30 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-sky-300/35 bg-[#0A1944]/90 text-white shadow-xl transition-all hover:scale-105 hover:border-[#F5C451] hover:bg-[#F5C451] hover:text-[#040817] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451] sm:h-13 sm:w-13"
+                    >
+                      <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+                    </button>
+                  )}
+
+                  {/* Left Wing Angled Preview Card (Desktop) */}
+                  {prevProject && roomProjects.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      aria-label={`${t.works.roomPrevAria}: ${prevProject.title}`}
+                      style={{
+                        transform: 'perspective(1000px) rotateY(26deg) scale(0.86)',
+                      }}
+                      className="group hidden w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-sky-300/25 bg-[#071334]/80 p-2.5 text-left opacity-60 shadow-2xl transition-all duration-300 hover:border-[#F5C451]/60 hover:opacity-95 xl:flex"
+                    >
+                      <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 bg-[#040817]">
+                        {prevProject.coverImageUrl || prevProject.images[0]?.imageUrl ? (
+                          <img
+                            src={prevProject.coverImageUrl || prevProject.images[0]?.imageUrl}
+                            alt=""
+                            aria-hidden="true"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-slate-500">
+                            <FolderOpen className="h-7 w-7" aria-hidden="true" />
+                          </div>
+                        )}
+                      </div>
+                      <p className="font-display mt-2 truncate text-xs font-bold text-sky-100">
+                        ← {prevProject.title}
+                      </p>
+                    </button>
+                  )}
+
+                  {/* Centerpiece Hanging Exhibition Frame */}
+                  <div className="relative w-full max-w-3xl pt-5">
+                    {/* Glossy 3D Blue Pushpin suspending the centerpiece */}
+                    <GlossyBluePin className="pointer-events-none absolute -top-2 left-1/2 z-30 h-11 w-9 -translate-x-1/2" />
+
+                    <InteractiveTiltCard maxTiltDeg={4.5}>
+                      <div className="aura-card relative overflow-hidden rounded-2xl border-sky-300/35 p-3 shadow-[0_32px_80px_-20px_rgba(2,6,23,0.96),0_0_50px_-12px_rgba(29,99,255,0.5)] sm:p-4">
+                        {/* Jitter Showreel Auto-Play Live Progress Bar */}
+                        {isPlayingShowreel && (
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-x-0 top-0 z-30 h-1 bg-white/10"
+                          >
+                            <div
+                              key={`${activeProject.id}-${safeIndex}-showreel`}
+                              className="showreel-progress-bar h-full bg-gradient-to-r from-[#38BDF8] via-[#F5C451] to-[#A855F7]"
+                            />
+                          </div>
+                        )}
+
+                        {/* Poster HUD Corner Header */}
+                        <div className="mb-2.5 flex items-center justify-between gap-2 px-1 text-[10px] font-bold uppercase tracking-[0.2em] text-sky-200/75">
+                          <span className="inline-flex items-center gap-2">
+                            <CrosshairMark double />
+                            <span>EXHIBIT #{String(safeIndex + 1).padStart(2, '0')}</span>
+                          </span>
+
+                          <div className="flex items-center gap-2">
+                            {activeProject.category && (
+                              <span className="rounded-full border border-sky-300/35 bg-sky-400/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-sky-200">
+                                {activeProject.category.name}
+                              </span>
+                            )}
+                            {activeProject.isFeatured && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#F5C451] px-2.5 py-0.5 text-[10px] font-bold tracking-normal text-[#040817]">
+                                <Star className="h-2.5 w-2.5 fill-[#040817]" aria-hidden="true" />
+                                <span>STAR PICK</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Main Artwork Canvas with Jitter Stacked-Deck Spring Pop */}
+                        <div
+                          key={`${activeProject.id}-${activeShotIndex}`}
+                          className="jitter-deck-swap relative flex aspect-[16/10] max-h-[46vh] w-full items-center justify-center overflow-hidden rounded-xl border border-sky-200/15 bg-[#030714]"
+                        >
+                          {currentFrame ? (
+                            <img
+                              src={currentFrame.url}
+                              alt={currentFrame.caption}
+                              className="h-full w-full object-contain transition-all duration-300"
+                            />
+                          ) : (
+                            <div className="flex flex-col items-center justify-center gap-2 text-slate-500">
+                              <Sparkles className="h-10 w-10 text-sky-400/40" aria-hidden="true" />
+                              <span className="font-display text-xs font-bold uppercase tracking-widest">
+                                {t.works.noPreview}
+                              </span>
+                            </div>
+                          )}
+
+                          {/* Sub-gallery shot switcher pills inside the frame if project has multiple images */}
+                          {activeFrames.length > 1 && (
+                            <div className="absolute bottom-2.5 left-1/2 z-20 flex max-w-[92%] -translate-x-1/2 items-center gap-1.5 overflow-x-auto rounded-full border border-white/20 bg-[#040817]/85 px-3 py-1.5 backdrop-blur-md">
+                              <Images className="h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden="true" />
+                              <span className="font-display mr-1 shrink-0 text-[10px] font-bold text-slate-300">
+                                {t.works.roomShotsLabel}:
+                              </span>
+                              {activeFrames.map((frame, shotIdx) => (
+                                <button
+                                  key={frame.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setIsPlayingShowreel(false);
+                                    setActiveShotIndex(shotIdx);
+                                  }}
+                                  aria-pressed={activeShotIndex === shotIdx}
+                                  className={`font-display h-6 min-w-6 rounded-full px-1.5 text-[11px] font-bold transition-colors ${
+                                    activeShotIndex === shotIdx
+                                      ? 'bg-[#F5C451] text-[#040817]'
+                                      : 'bg-white/10 text-slate-200 hover:bg-white/25'
+                                  }`}
+                                >
+                                  {shotIdx + 1}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </InteractiveTiltCard>
+                  </div>
+
+                  {/* Right Wing Angled Preview Card (Desktop) */}
+                  {nextProject && roomProjects.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      aria-label={`${t.works.roomNextAria}: ${nextProject.title}`}
+                      style={{
+                        transform: 'perspective(1000px) rotateY(-26deg) scale(0.86)',
+                      }}
+                      className="group hidden w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-sky-300/25 bg-[#071334]/80 p-2.5 text-right opacity-60 shadow-2xl transition-all duration-300 hover:border-[#F5C451]/60 hover:opacity-95 xl:flex"
+                    >
+                      <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 bg-[#040817]">
+                        {nextProject.coverImageUrl || nextProject.images[0]?.imageUrl ? (
+                          <img
+                            src={nextProject.coverImageUrl || nextProject.images[0]?.imageUrl}
+                            alt=""
+                            aria-hidden="true"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-slate-500">
+                            <FolderOpen className="h-7 w-7" aria-hidden="true" />
+                          </div>
+                        )}
+                      </div>
+                      <p className="font-display mt-2 truncate text-xs font-bold text-sky-100">
+                        {nextProject.title} →
+                      </p>
+                    </button>
+                  )}
+
+                  {/* Next Arrow Button */}
+                  {roomProjects.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      aria-label={t.works.roomNextAria}
+                      className="z-30 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-sky-300/35 bg-[#0A1944]/90 text-white shadow-xl transition-all hover:scale-105 hover:border-[#F5C451] hover:bg-[#F5C451] hover:text-[#040817] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451] sm:h-13 sm:w-13"
+                    >
+                      <ChevronRight className="h-6 w-6" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Active Artwork Cyber-HUD Dossier Panel */}
             <div className="mx-auto grid w-full max-w-4xl grid-cols-1 items-center gap-4 rounded-2xl border border-sky-300/25 bg-[#071334]/88 p-4 shadow-2xl backdrop-blur-xl md:grid-cols-12 sm:p-5">
@@ -717,9 +798,9 @@ export function FolderExhibitionRoom({
           </div>
         )}
 
-        {/* Bottom Room Filmstrip Dock + Studio Swatch Bar (Social Media Flyer Designs DNA) */}
+        {/* Bottom Room Filmstrip Dock (Spotlight mode only; Ring mode uses arc + index grid) + Studio Swatch Bar */}
         <footer className="space-y-2.5">
-          {roomProjects.length > 1 && (
+          {roomViewMode === 'spotlight' && roomProjects.length > 1 && (
             <div className="mx-auto flex max-w-4xl items-center gap-2.5 overflow-x-auto rounded-2xl border border-sky-300/20 bg-[#050E29]/85 p-2.5 backdrop-blur-xl">
               {roomProjects.map((item, idx) => {
                 const thumb = item.coverImageUrl || item.images[0]?.imageUrl || null;

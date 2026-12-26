@@ -3,6 +3,11 @@ import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import {
+  BackstageGalleryRing,
+  computeCircularDelta,
+  computeRingCardTransform,
+} from '@/components/public/BackstageGalleryRing';
 import { AboutSection } from '@/components/public/AboutSection';
 import { ContactSection } from '@/components/public/ContactSection';
 import { FocusAreasSection } from '@/components/public/FocusAreasSection';
@@ -19,7 +24,10 @@ import {
 } from '@/components/public/MotionPrimitives';
 import { HeroSection, resolveSafeResumeUrl } from '@/components/public/HeroSection';
 import { MarkdownContent, safeUrlTransform } from '@/components/public/MarkdownContent';
-import { trapFocusOnTab } from '@/components/public/ProjectGalleryLightbox';
+import {
+  ProjectGalleryLightbox,
+  trapFocusOnTab,
+} from '@/components/public/ProjectGalleryLightbox';
 import { ProjectVideoEmbed } from '@/components/public/ProjectVideoEmbed';
 import { TopNav } from '@/components/public/TopNav';
 import { WorksSection } from '@/components/public/WorksSection';
@@ -790,5 +798,120 @@ describe('Animate UI & Jitter Showreel Motion Primitives', () => {
       }),
     );
     expect(htmlEn).toContain('Play Showreel');
+  });
+});
+
+describe('BackstageGalleryRing (Motion+ Gallery: Backstage style)', () => {
+  it('computes shortest circular delta for rings with >= 5 items and linear delta for small sets', () => {
+    expect(computeCircularDelta(0, 11, 12)).toBe(1);
+    expect(computeCircularDelta(11, 0, 12)).toBe(-1);
+    expect(computeCircularDelta(3, 3, 12)).toBe(0);
+    expect(computeCircularDelta(0, 3, 4)).toBe(-3);
+    expect(computeCircularDelta(2, 0, 3)).toBe(2);
+    expect(computeCircularDelta(0, 0, 1)).toBe(0);
+  });
+
+  it('maps delta onto a symmetric upward-concave U-arc with brightest center card', () => {
+    const center = computeRingCardTransform(0, 900, 15);
+    const left = computeRingCardTransform(-2, 900, 15);
+    const right = computeRingCardTransform(2, 900, 15);
+
+    expect(center.x).toBeCloseTo(0, 5);
+    expect(center.y).toBeCloseTo(0, 5);
+    expect(center.rotateDeg).toBeCloseTo(0, 5);
+
+    expect(left.x).toBeLessThan(0);
+    expect(left.y).toBeLessThan(0);
+    expect(left.rotateDeg).toBeGreaterThan(0);
+
+    expect(right.x).toBeGreaterThan(0);
+    expect(right.y).toBeLessThan(0);
+    expect(right.rotateDeg).toBeLessThan(0);
+    expect(right.x).toBeCloseTo(-left.x, 5);
+    expect(right.y).toBeCloseTo(left.y, 5);
+
+    expect(center.brightness).toBeGreaterThan(left.brightness);
+    expect(center.zIndex).toBeGreaterThan(right.zIndex);
+  });
+
+  it('renders uppercase heading, 2-digit index rows, images, and handles empty items safely', () => {
+    const emptyHtml = renderToStaticMarkup(
+      createElement(BackstageGalleryRing, {
+        heading: 'GALLERY RING',
+        items: [],
+        activeIndex: 0,
+        onSelectIndex: () => {},
+        onExpandItem: () => {},
+      }),
+    );
+    expect(emptyHtml).toBe('');
+
+    const html = renderToStaticMarkup(
+      createElement(BackstageGalleryRing, {
+        heading: 'GALLERY RING',
+        items: [
+          {
+            id: 'r-1',
+            title: 'Halo Poster',
+            subtitle: 'Branding',
+            imageUrl: '/api/media/halo.png',
+          },
+          {
+            id: 'r-2',
+            title: 'Glass Sleeve',
+            subtitle: 'Editorial',
+            imageUrl: '/api/media/glass.png',
+          },
+        ],
+        activeIndex: 0,
+        onSelectIndex: () => {},
+        onExpandItem: () => {},
+        expandLabel: 'Click to expand',
+      }),
+    );
+
+    expect(html).toContain('GALLERY RING');
+    expect(html).toContain('00');
+    expect(html).toContain('01');
+    expect(html).toContain('Halo Poster');
+    expect(html).toContain('Glass Sleeve');
+    expect(html).toContain('Branding');
+    expect(html).toContain('Editorial');
+    expect(html).toContain('/api/media/halo.png');
+    expect(html).toContain('Click to expand');
+  });
+
+  it('renders ProjectGalleryLightbox in Gallery Ring mode by default with Grid view toggle', () => {
+    const html = renderToStaticMarkup(
+      createElement(ProjectGalleryLightbox, {
+        projectTitle: 'Visual Identity',
+        locale: 'en',
+        images: [
+          {
+            id: 'img-a',
+            projectId: 'p-1',
+            imageUrl: '/api/media/a.png',
+            storageKey: 'a.png',
+            caption: 'Poster Alpha',
+            sortOrder: 1,
+          },
+          {
+            id: 'img-b',
+            projectId: 'p-1',
+            imageUrl: '/api/media/b.png',
+            storageKey: 'b.png',
+            caption: 'Poster Beta',
+            sortOrder: 2,
+          },
+        ],
+      }),
+    );
+
+    expect(html).toContain('aria-label="Project image gallery"');
+    expect(html).toContain('GALLERY RING');
+    expect(html).toContain('Poster Alpha');
+    expect(html).toContain('Poster Beta');
+    expect(html).toContain('2 images');
+    expect(html).toContain('>Grid<');
   });
 });
