@@ -222,7 +222,7 @@ describe('TopNav', () => {
 });
 
 describe('FocusAreasSection', () => {
-  it('aligns SVG pushpin thread coordinates to desktopCols on partial rows with non-scaling-stroke', () => {
+  it('renders numbered dark editorial studio cards for each focus area and a clean empty state', () => {
     const areas = Array.from({ length: 5 }, (_, i) => ({
       id: `fa-${i + 1}`,
       title: `Focus ${i + 1}`,
@@ -233,13 +233,14 @@ describe('FocusAreasSection', () => {
     }));
 
     const html = renderToStaticMarkup(createElement(FocusAreasSection, { focusAreas: areas }));
-    const pathMatches = Array.from(html.matchAll(/<path[^>]*d="(M [^"]+)"[^>]*>/g));
+    for (let i = 1; i <= 5; i += 1) {
+      expect(html).toContain(`0${i}`);
+      expect(html).toContain(`Focus ${i}`);
+      expect(html).toContain(`Description ${i}`);
+    }
 
-    // Row 1 (3 cards) has 2 segments; partial Row 2 (2 cards in 3-col grid) has 1 segment.
-    expect(pathMatches).toHaveLength(3);
-    expect(pathMatches[2][1]).toMatch(/^M 166\.67 /);
-    expect(pathMatches[2][1]).toMatch(/ 500 \d+$/);
-    expect(html).toContain('vector-effect="non-scaling-stroke"');
+    const emptyHtml = renderToStaticMarkup(createElement(FocusAreasSection, { focusAreas: [] }));
+    expect(emptyHtml).toContain('ยังไม่มีรายการความเชี่ยวชาญ');
   });
 });
 
@@ -524,5 +525,41 @@ describe('TH / EN UI language switching', () => {
     );
     expect(videoHtml).toContain('Project Video');
     expect(videoHtml).toContain('Open original');
+  });
+});
+
+describe('Obsidian editorial theme checks', () => {
+  it('renders HeroSection editorial poster frame with profile photo and metadata', () => {
+    const html = renderToStaticMarkup(
+      createElement(HeroSection, {
+        profile: makeProfile({
+          siteName: 'DXVV Studio',
+          profileImageUrl: '/api/media/profile-nattawut.png',
+          profileMeta: [
+            { label: 'Role', value: 'Full-Stack & Graphic' },
+            { label: 'Based', value: 'Bangkok, TH' },
+          ],
+        }),
+        focusAreas: [],
+      }),
+    );
+
+    expect(html).toContain('/api/media/profile-nattawut.png');
+    expect(html).toContain('Edition 01');
+    expect(html).toContain('Full-Stack &amp; Graphic');
+    expect(html).toContain('Bangkok, TH');
+  });
+
+  it('renders MarkdownContent tone="dark" with gold accents while blocking XSS', () => {
+    const html = renderToStaticMarkup(
+      createElement(MarkdownContent, {
+        content: '## Case Study\n\n<script>alert(1)</script>\n\n[Visit](https://example.com)',
+        tone: 'dark',
+      }),
+    );
+
+    expect(html).toContain('text-[#F5C451]');
+    expect(html).toContain('href="https://example.com"');
+    expect(html).not.toMatch(/<script\b/i);
   });
 });

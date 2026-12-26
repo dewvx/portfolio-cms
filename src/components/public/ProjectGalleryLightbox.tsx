@@ -154,21 +154,21 @@ export function ProjectGalleryLightbox({
   return (
     <section aria-label={t.projectDetail.galleryAria} className="mt-12">
       <div className="mb-6 flex items-center justify-between gap-3">
-        <h2 className="font-display flex items-center gap-2.5 text-2xl font-bold text-[#071A42]">
-          <span className="inline-block h-3 w-3 rounded-sm bg-[#FFD23F] border border-[#071A42]" aria-hidden="true" />
+        <h2 className="font-display flex items-center gap-2.5 text-2xl font-bold text-[#F5F3EE]">
+          <span
+            className="inline-block h-2.5 w-2.5 rounded-full bg-[#F5C451] shadow-[0_0_8px_#F5C451]"
+            aria-hidden="true"
+          />
           <span>Gallery</span>
         </h2>
-        <span className="font-display rounded-full border border-[#071A42]/20 bg-[#DBEAFE] px-3 py-1 text-xs font-bold text-[#0D348C]">
+        <span className="font-display rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs font-semibold text-zinc-300">
           {sortedImages.length} {t.projectDetail.galleryCountUnit}
         </span>
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         {sortedImages.map((image, idx) => (
-          <figure
-            key={image.id}
-            className="group overflow-hidden rounded-xl border-2 border-[#071A42] bg-[#FFFDF9] p-3 shadow-[0_14px_26px_-14px_rgba(7,26,66,0.35)]"
-          >
+          <figure key={image.id} className="aura-card aura-card-interactive group overflow-hidden rounded-2xl p-3">
             <button
               ref={(el) => {
                 triggerRefs.current[idx] = el;
@@ -179,21 +179,21 @@ export function ProjectGalleryLightbox({
                 setActiveIndex(idx);
               }}
               aria-label={`${t.projectDetail.openLightboxPrefix}: ${image.caption || `${projectTitle} #${idx + 1}`}`}
-              className="relative block aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#071A42]/20 bg-[#F6F8FC] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1557D6]"
+              className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 bg-[#09090B] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45"
             >
               <img
                 src={image.imageUrl}
                 alt={image.caption || `${projectTitle} image ${idx + 1}`}
                 loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
               />
-              <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[#071A42] bg-[#FFD23F] text-[#071A42] opacity-90 shadow-md transition-transform group-hover:scale-105">
+              <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-[#09090B]/75 text-[#F5C451] backdrop-blur-md transition-transform group-hover:scale-105">
                 <Maximize2 className="h-4 w-4" aria-hidden="true" />
               </span>
             </button>
 
             {image.caption && (
-              <figcaption className="mt-2.5 px-1 text-sm leading-relaxed text-[#475569]">
+              <figcaption className="mt-2.5 px-1 text-sm leading-relaxed text-zinc-400">
                 {image.caption}
               </figcaption>
             )}
@@ -208,7 +208,7 @@ export function ProjectGalleryLightbox({
           role="dialog"
           aria-modal="true"
           aria-label={`ภาพขยาย ${activeIndex + 1} จาก ${sortedImages.length}`}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#071A42]/92 p-4 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050508]/95 p-4 backdrop-blur-xl sm:p-6"
           onClick={(event) => {
             if (event.target === event.currentTarget) {
               closeLightbox();
@@ -216,8 +216,8 @@ export function ProjectGalleryLightbox({
           }}
         >
           {/* Top Bar */}
-          <div className="mb-4 flex w-full max-w-5xl items-center justify-between gap-4 text-[#FFFDF9]">
-            <span className="font-display rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-bold tracking-wider sm:text-sm">
+          <div className="mb-4 flex w-full max-w-5xl items-center justify-between gap-4 text-[#F5F3EE]">
+            <span className="font-display rounded-full border border-white/20 bg-white/[0.06] px-3.5 py-1 text-xs font-semibold tracking-wider sm:text-sm">
               {activeIndex + 1} / {sortedImages.length}
             </span>
 
@@ -226,7 +226,7 @@ export function ProjectGalleryLightbox({
               type="button"
               onClick={closeLightbox}
               aria-label={t.projectDetail.closeLightboxAria}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#071A42] bg-[#FFD23F] text-[#071A42] sticker-shadow-sm transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5C451] text-[#09090B] shadow-[0_0_20px_-4px_rgba(245,196,81,0.65)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -239,7 +239,7 @@ export function ProjectGalleryLightbox({
                 type="button"
                 onClick={showPrev}
                 aria-label={t.projectDetail.prevImageAria}
-                className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-[#FFFDF9] transition-colors hover:bg-[#FFD23F] hover:text-[#071A42] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFD23F] sm:inline-flex"
+                className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/[0.06] text-[#F5F3EE] transition-colors hover:border-[#F5C451] hover:bg-[#F5C451] hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451] sm:inline-flex"
               >
                 <ChevronLeft className="h-6 w-6" aria-hidden="true" />
               </button>
@@ -249,10 +249,10 @@ export function ProjectGalleryLightbox({
               <img
                 src={activeImage.imageUrl}
                 alt={activeImage.caption || `${projectTitle} image ${activeIndex + 1}`}
-                className="max-h-[68vh] w-auto max-w-full rounded-xl border-2 border-white/25 bg-[#0A2564] object-contain shadow-2xl"
+                className="max-h-[68vh] w-auto max-w-full rounded-xl border border-white/15 bg-[#0D0D13] object-contain shadow-2xl"
               />
               {activeImage.caption && (
-                <figcaption className="mt-4 max-w-2xl text-center text-sm leading-relaxed text-blue-100 sm:text-base">
+                <figcaption className="mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
                   {activeImage.caption}
                 </figcaption>
               )}
@@ -263,7 +263,7 @@ export function ProjectGalleryLightbox({
                 type="button"
                 onClick={showNext}
                 aria-label={t.projectDetail.nextImageAria}
-                className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-[#FFFDF9] transition-colors hover:bg-[#FFD23F] hover:text-[#071A42] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFD23F] sm:inline-flex"
+                className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/[0.06] text-[#F5F3EE] transition-colors hover:border-[#F5C451] hover:bg-[#F5C451] hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451] sm:inline-flex"
               >
                 <ChevronRight className="h-6 w-6" aria-hidden="true" />
               </button>
@@ -277,7 +277,7 @@ export function ProjectGalleryLightbox({
                 type="button"
                 onClick={showPrev}
                 aria-label={t.projectDetail.prevImageAria}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-[#FFFDF9] active:bg-[#FFD23F] active:text-[#071A42]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/[0.08] text-[#F5F3EE] active:bg-[#F5C451] active:text-[#09090B]"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -285,7 +285,7 @@ export function ProjectGalleryLightbox({
                 type="button"
                 onClick={showNext}
                 aria-label={t.projectDetail.nextImageAria}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-[#FFFDF9] active:bg-[#FFD23F] active:text-[#071A42]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/[0.08] text-[#F5F3EE] active:bg-[#F5C451] active:text-[#09090B]"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>

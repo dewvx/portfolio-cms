@@ -53,19 +53,19 @@ export function TopNav({
   const homeHref = hrefPrefix ? '/' : '#top';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/20 bg-[#0D348C]/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090B]/75 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           href={homeHref}
-          className="group flex min-w-0 items-center gap-2.5 rounded-lg text-[#FFFDF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD23F]"
+          className="group flex min-w-0 items-center gap-2.5 rounded-lg text-[#F5F3EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451]"
         >
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-[#071A42] bg-[#FFD23F] font-display text-sm font-bold text-[#071A42] sticker-shadow-sm transition-transform group-hover:-rotate-6"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#F5C451]/60 bg-[#14141B] font-display text-sm font-bold text-[#F5C451] shadow-[0_0_16px_-4px_rgba(245,196,81,0.45)] transition-transform duration-300 group-hover:scale-105"
           >
             {siteName.trim().charAt(0).toUpperCase() || 'P'}
           </span>
-          <span className="font-display truncate text-sm font-bold tracking-tight sm:text-base">
+          <span className="font-display truncate text-sm font-bold tracking-tight text-[#F5F3EE] sm:text-base">
             {siteName}
           </span>
         </Link>
@@ -77,7 +77,7 @@ export function TopNav({
                 <a
                   key={item.id}
                   href={`${hrefPrefix}#${item.id}`}
-                  className="rounded-lg px-3.5 py-2 text-sm font-semibold text-blue-50 transition-colors hover:bg-white/15 hover:text-[#FFD23F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD23F]"
+                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451]"
                 >
                   {item.label}
                 </a>
@@ -88,7 +88,7 @@ export function TopNav({
           <div
             role="group"
             aria-label={t.nav.switchLanguage}
-            className="inline-flex shrink-0 items-center rounded-lg border border-white/30 bg-[#071A42]/45 p-0.5 text-[11px] font-bold"
+            className="inline-flex shrink-0 items-center rounded-lg border border-white/15 bg-white/[0.04] p-0.5 text-[11px] font-bold"
           >
             {(['th', 'en'] as const).map((code) => {
               const active = locale === code;
@@ -98,10 +98,10 @@ export function TopNav({
                   type="button"
                   aria-pressed={active}
                   onClick={() => handleSelectLocale(code)}
-                  className={`font-display rounded-md px-2 py-1 uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD23F] ${
+                  className={`font-display rounded-md px-2 py-1 uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] ${
                     active
-                      ? 'bg-[#FFD23F] text-[#071A42]'
-                      : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#F5C451] text-[#09090B]'
+                      : 'text-zinc-400 hover:bg-white/10 hover:text-[#F5F3EE]'
                   }`}
                 >
                   {code}
@@ -116,7 +116,7 @@ export function TopNav({
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
               aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-[#FFFDF9] transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD23F] md:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-[#F5F3EE] transition-colors hover:border-[#F5C451]/50 hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] md:hidden"
             >
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -127,7 +127,7 @@ export function TopNav({
       {menuOpen && navItems.length > 0 && (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-white/15 bg-[#071A42]/95 px-4 pb-4 pt-2 md:hidden"
+          className="border-t border-white/10 bg-[#09090B]/95 px-4 pb-4 pt-2 backdrop-blur-xl md:hidden"
         >
           <ul className="flex flex-col gap-1">
             {navItems.map((item) => (
@@ -135,10 +135,10 @@ export function TopNav({
                 <a
                   href={`${hrefPrefix}#${item.id}`}
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-semibold text-[#FFFDF9] transition-colors hover:bg-white/10 hover:text-[#FFD23F]"
+                  className="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium text-[#F5F3EE] transition-colors hover:bg-white/[0.06] hover:text-[#F5C451]"
                 >
                   <span>{item.label}</span>
-                  <span className="font-display text-xs uppercase tracking-wider text-blue-200">
+                  <span className="font-display text-xs uppercase tracking-wider text-zinc-500">
                     {item.en}
                   </span>
                 </a>

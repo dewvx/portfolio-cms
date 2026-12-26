@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 @theme inline {
+  --color-obsidian: #09090b;
+  --color-obsidian-soft: #0d0d13;
+  --color-surface: #111116;
+  --color-surface-raised: #16161d;
+  --color-gold: #f5c451;
+  --color-gold-soft: #fad474;
+  --color-violet: #a855f7;
+  --color-ivory: #f5f3ee;
+  --color-zinc-muted: #a1a1aa;
+
+  /* Admin light UI legacy tokens preserved */
   --color-blueprint: #1557d6;
-  --color-blueprint-vivid: #0f52e8;
   --color-navy-deep: #071a42;
-  --color-navy-mid: #0d348c;
-  --color-paper: #fffdf9;
-  --color-paper-soft: #f6f8fc;
-  --color-kraft: #d8b486;
-  --color-kraft-dark: #a67c4e;
-  --color-sticker-yellow: #ffd23f;
-  --color-clip-pink: #ff4fa3;
-  --color-ink: #0f172a;
-  --color-ink-muted: #475569;
 
   --font-sans: var(--font-noto-sans-thai), var(--font-space-grotesk), system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), var(--font-noto-sans-thai), system-ui, sans-serif;
@@ -20,7 +21,7 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 html {
@@ -29,8 +30,8 @@ html {
 }
 
 body {
-  background-color: #1557d6;
-  color: #0f172a;
+  background-color: #09090b;
+  color: #f5f3ee;
   font-family: var(--font-noto-sans-thai), var(--font-space-grotesk), system-ui, sans-serif;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -44,150 +45,135 @@ body {
   font-family: var(--font-instrument-serif), Georgia, serif;
 }
 
-/* Blueprint Royal Blue Cutting-Mat Grid */
-.blueprint-grid {
-  background-color: #1557d6;
+/* Editorial Obsidian Studio Stage with ultra-fine poster grid & soft aura blooms */
+.obsidian-stage {
+  background-color: transparent;
   background-image:
-    radial-gradient(ellipse 80% 55% at 50% 15%, rgba(96, 165, 250, 0.28) 0%, rgba(21, 87, 214, 0) 70%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 100% 100%, 128px 128px, 128px 128px, 32px 32px, 32px 32px;
+    radial-gradient(ellipse 65% 48% at 15% 18%, rgba(245, 196, 81, 0.08) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 50% at 88% 72%, rgba(168, 85, 247, 0.1) 0%, transparent 68%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 72px 72px, 72px 72px;
 }
 
-/* Deep Navy Dark Contrast Grid */
-.navy-grid {
-  background-color: #071a42;
+.obsidian-section-alt {
+  background-color: rgba(13, 13, 19, 0.72);
   background-image:
-    radial-gradient(ellipse 70% 50% at 22% 18%, rgba(56, 189, 248, 0.22) 0%, rgba(13, 52, 140, 0.18) 38%, rgba(7, 26, 66, 0) 72%),
-    radial-gradient(ellipse 65% 55% at 82% 72%, rgba(15, 82, 232, 0.34) 0%, rgba(7, 26, 66, 0) 70%),
-    linear-gradient(to right, rgba(147, 197, 253, 0.11) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(147, 197, 253, 0.11) 1px, transparent 1px),
-    linear-gradient(160deg, #071a42 0%, #0a2564 52%, #0d348c 100%);
-  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+    radial-gradient(ellipse 55% 45% at 82% 20%, rgba(168, 85, 247, 0.09) 0%, transparent 68%),
+    radial-gradient(ellipse 50% 45% at 12% 85%, rgba(245, 196, 81, 0.06) 0%, transparent 65%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
 }
 
-/* Light Warm Paper Grid */
-.paper-grid {
-  background-color: #fffdf9;
-  background-image:
-    radial-gradient(circle at 85% 15%, rgba(21, 87, 214, 0.07) 0%, transparent 45%),
-    radial-gradient(circle at 12% 88%, rgba(255, 210, 63, 0.12) 0%, transparent 40%),
-    linear-gradient(to right, rgba(21, 87, 214, 0.085) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(21, 87, 214, 0.085) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+/* Subtle cinematic film grain texture */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.032;
 }
 
-/* Subtle Graph Paper inside notebooks */
-.notebook-grid {
-  background-color: #fffdf9;
-  background-image:
-    linear-gradient(to right, rgba(21, 87, 214, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(21, 87, 214, 0.09) 1px, transparent 1px);
-  background-size: 24px 24px;
+/* Champagne gold editorial gradient text */
+.text-gold-gradient {
+  background-image: linear-gradient(120deg, #fff7d6 0%, #f5c451 50%, #d99b26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-/* Ruled Note Paper */
-.lined-paper {
-  background-color: #fffdf9;
-  background-image:
-    linear-gradient(to bottom, transparent 27px, rgba(21, 87, 214, 0.16) 28px);
-  background-size: 100% 28px;
+/* Smoked dark editorial card with cool aura glow on hover */
+.aura-card {
+  background: rgba(17, 17, 22, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.85);
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    box-shadow 320ms ease;
 }
 
-/* Desk Kraft Clipboard Texture */
-.kraft-board {
-  background-color: #d8b486;
-  background-image:
-    repeating-linear-gradient(
-      92deg,
-      rgba(166, 124, 78, 0.08) 0px,
-      rgba(166, 124, 78, 0.08) 2px,
-      transparent 2px,
-      transparent 14px
-    ),
-    linear-gradient(145deg, #e2c398 0%, #d8b486 48%, #c79f6f 100%);
+.aura-card-interactive:hover,
+.aura-card-interactive:focus-visible {
+  transform: translateY(-5px);
+  border-color: rgba(245, 196, 81, 0.48);
   box-shadow:
-    0 24px 48px -18px rgba(7, 26, 66, 0.45),
-    inset 0 2px 0 rgba(255, 250, 238, 0.55),
-    inset 0 -4px 10px rgba(120, 82, 38, 0.25);
+    0 28px 60px -20px rgba(0, 0, 0, 0.92),
+    0 0 36px -10px rgba(245, 196, 81, 0.24),
+    0 0 56px -18px rgba(168, 85, 247, 0.32);
 }
 
-/* Tactile Paper Sheet & Center Fold */
-.paper-sheet {
-  background-color: #fffdf9;
-  box-shadow:
-    0 24px 52px -18px rgba(7, 26, 66, 0.42),
-    0 6px 14px -6px rgba(7, 26, 66, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+/* Smooth Ambient Aura Orbs */
+@keyframes aura-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6vw, 4vh, 0) scale(1.08);
+  }
 }
 
-.paper-fold {
-  background-image:
-    linear-gradient(
-      to right,
-      transparent 47%,
-      rgba(7, 26, 66, 0.04) 49.5%,
-      rgba(255, 255, 255, 0.65) 50.2%,
-      rgba(7, 26, 66, 0.025) 51.5%,
-      transparent 54%
-    );
+@keyframes aura-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-5vw, -5vh, 0) scale(1.1);
+  }
 }
 
-/* Decorative Torn Edge placed BELOW / OUTSIDE content so text is never clipped */
-.torn-paper {
-  position: relative;
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-.torn-paper::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -9px;
-  height: 10px;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L120 0 L120 4 L112 11 L104 4 L95 10 L86 3 L78 11 L69 5 L60 11 L52 4 L43 10 L35 3 L26 10 L17 4 L9 11 L0 4 Z' fill='%23FFFDF9'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: 120px 10px;
-  filter: drop-shadow(0 3px 3px rgba(7, 26, 66, 0.14));
+.aura-orb-a {
+  animation: aura-drift-a 22s ease-in-out infinite;
 }
 
-/* Subtle Torn Edge accent at top of a secondary note */
-.torn-paper-top {
-  position: relative;
+.aura-orb-b {
+  animation: aura-drift-b 28s ease-in-out infinite;
 }
 
-.torn-paper-top::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -7px;
-  height: 8px;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 L100 10 L100 6 L91 1 L82 6 L73 1 L64 7 L55 2 L46 6 L37 1 L28 7 L19 2 L10 6 L0 2 Z' fill='%23FFFDF9'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: 100px 8px;
+.hero-enter {
+  animation: hero-rise 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Hard Tactile Sticker Shadow */
-.sticker-shadow {
-  box-shadow: 4px 4px 0 rgba(7, 26, 66, 0.9);
+.hero-enter-delay-1 {
+  animation: hero-rise 760ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
 }
 
-.sticker-shadow-sm {
-  box-shadow: 2.5px 2.5px 0 rgba(7, 26, 66, 0.9);
+.hero-enter-delay-2 {
+  animation: hero-rise 820ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
 }
 
-/* Photoshop / Figma Selection Bounding Box */
-.selection-box {
-  position: relative;
-  border: 2px solid rgba(21, 87, 214, 0.65);
+/* Progressive scroll-reveal classes (SSR stays visible by default) */
+.reveal-ready {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.985);
+  filter: blur(4px);
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
 }
 
-/* 3D Translucent Glowing Glass Folder (Dark Contrast Zone) */
+.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+}
+
+/* 3D Dark Smoked Glass Folder (keep perspective: 900px strictly on .glass-folder-stage) */
 .glass-folder {
   display: flex;
 }
@@ -197,48 +183,51 @@ body {
 }
 
 .glass-folder-back {
-  background: linear-gradient(155deg, rgba(29, 78, 216, 0.52) 0%, rgba(13, 52, 140, 0.78) 100%);
-  border: 1px solid rgba(147, 197, 253, 0.38);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: linear-gradient(155deg, rgba(28, 28, 40, 0.92) 0%, rgba(14, 14, 20, 0.96) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 28px -12px rgba(0, 0, 0, 0.85);
 }
 
 .glass-folder-peeks {
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
   transform-origin: bottom center;
 }
 
 .glass-folder-flap {
   background: linear-gradient(
     145deg,
-    rgba(56, 189, 248, 0.34) 0%,
-    rgba(15, 82, 232, 0.42) 48%,
-    rgba(13, 52, 140, 0.68) 100%
+    rgba(168, 85, 247, 0.16) 0%,
+    rgba(22, 22, 30, 0.78) 48%,
+    rgba(9, 9, 13, 0.92) 100%
   );
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1.5px solid rgba(125, 211, 252, 0.68);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow:
-    0 18px 34px -12px rgba(2, 12, 36, 0.78),
-    0 0 22px -4px rgba(56, 189, 248, 0.36),
-    inset 0 2px 1px rgba(255, 255, 255, 0.48),
-    inset 0 -10px 24px rgba(7, 26, 66, 0.35);
+    0 18px 36px -12px rgba(0, 0, 0, 0.88),
+    0 0 24px -8px rgba(168, 85, 247, 0.36),
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    inset 0 -10px 24px rgba(0, 0, 0, 0.45);
   transform-origin: bottom center;
   transform: rotateX(-12deg);
   transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 240ms ease,
-    box-shadow 240ms ease,
-    background 240ms ease;
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 260ms ease,
+    background 260ms ease;
 }
 
 .glass-folder:hover .glass-folder-flap,
 .glass-folder:focus-visible .glass-folder-flap {
   transform: rotateX(-24deg) translateY(2px);
-  border-color: rgba(186, 230, 253, 0.95);
+  border-color: rgba(245, 196, 81, 0.65);
   box-shadow:
-    0 24px 40px -12px rgba(2, 12, 36, 0.85),
-    0 0 32px -2px rgba(56, 189, 248, 0.58),
-    inset 0 2px 2px rgba(255, 255, 255, 0.65);
+    0 24px 44px -12px rgba(0, 0, 0, 0.92),
+    0 0 32px -6px rgba(168, 85, 247, 0.48),
+    0 0 20px -8px rgba(245, 196, 81, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32);
 }
 
 .glass-folder:hover .glass-folder-peeks,
@@ -249,63 +238,21 @@ body {
 .glass-folder-active .glass-folder-flap {
   background: linear-gradient(
     145deg,
-    rgba(56, 189, 248, 0.48) 0%,
-    rgba(15, 82, 232, 0.58) 50%,
-    rgba(21, 87, 214, 0.78) 100%
+    rgba(245, 196, 81, 0.22) 0%,
+    rgba(168, 85, 247, 0.18) 45%,
+    rgba(14, 14, 20, 0.92) 100%
   );
-  border-color: #ffd23f;
+  border-color: #f5c451;
   box-shadow:
-    0 22px 42px -12px rgba(2, 12, 36, 0.85),
-    0 0 34px -4px rgba(56, 189, 248, 0.68),
-    0 0 0 1px rgba(255, 210, 63, 0.45),
-    inset 0 2px 2px rgba(255, 255, 255, 0.7);
+    0 24px 44px -12px rgba(0, 0, 0, 0.94),
+    0 0 34px -4px rgba(245, 196, 81, 0.38),
+    0 0 42px -10px rgba(168, 85, 247, 0.45),
+    inset 0 1px 2px rgba(255, 247, 214, 0.42);
   transform: rotateX(-20deg);
 }
 
 .glass-folder-active .glass-folder-peeks {
   transform: translateY(-12px) scale(1.04);
-}
-
-/* Tactile Binder Clip Card Tilt & Lift */
-.project-card-tilt {
-  transform: rotate(var(--card-tilt, 0deg));
-  transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 280ms ease;
-}
-
-.project-card-tilt:hover,
-.project-card-tilt:focus-visible {
-  transform: rotate(0deg) translateY(-8px);
-  box-shadow: 0 28px 46px -16px rgba(2, 10, 30, 0.62);
-}
-
-/* Focus Area Card Tilt */
-.focus-card-tilt {
-  transform: rotate(var(--focus-tilt, 0deg));
-  transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 280ms ease;
-}
-
-.focus-card-tilt:hover {
-  transform: rotate(0deg) translateY(-6px);
-  box-shadow: 0 26px 40px -16px rgba(7, 26, 66, 0.48);
-}
-
-/* Punch hole edge strip */
-.punch-holes {
-  background-image: radial-gradient(circle at center, #1557d6 0 7px, rgba(7, 26, 66, 0.25) 7.5px, transparent 8.5px);
-  background-size: 40px 24px;
-  background-repeat: repeat-x;
-  background-position: center;
-}
-
-.punch-holes-navy {
-  background-image: radial-gradient(circle at center, #092259 0 5.5px, rgba(7, 26, 66, 0.22) 6px, transparent 7px);
-  background-size: 28px 18px;
-  background-repeat: repeat-x;
-  background-position: center;
 }
 
 /* Respect Reduced Motion Preferences */
@@ -314,22 +261,36 @@ body {
     scroll-behavior: auto;
   }
 
-  .glass-folder-peeks,
-  .glass-folder-flap,
-  .project-card-tilt,
-  .focus-card-tilt {
+  .aura-orb-a,
+  .aura-orb-b,
+  .hero-enter,
+  .hero-enter-delay-1,
+  .hero-enter-delay-2 {
+    animation: none !important;
+  }
+
+  .reveal-ready,
+  .reveal-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
     transition: none !important;
   }
 
+  .aura-card,
+  .glass-folder-peeks,
+  .glass-folder-flap {
+    transition: none !important;
+  }
+
+  .aura-card-interactive:hover,
+  .aura-card-interactive:focus-visible,
   .glass-folder:hover .glass-folder-flap,
   .glass-folder:focus-visible .glass-folder-flap,
   .glass-folder:hover .glass-folder-peeks,
   .glass-folder:focus-visible .glass-folder-peeks,
   .glass-folder-active .glass-folder-flap,
-  .glass-folder-active .glass-folder-peeks,
-  .project-card-tilt:hover,
-  .project-card-tilt:focus-visible,
-  .focus-card-tilt:hover {
+  .glass-folder-active .glass-folder-peeks {
     transform: none !important;
   }
 }

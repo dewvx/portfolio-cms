@@ -25,17 +25,17 @@ export function ProjectVideoEmbed({
   return (
     <section
       aria-label={t.projectDetail.videoHeading}
-      className="mt-10 rounded-2xl border-2 border-[#071A42] bg-[#FFFDF9] p-5 sticker-shadow sm:p-6"
+      className="aura-card mt-10 rounded-2xl p-5 sm:p-6"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#071A42] bg-[#FFD23F] text-[#071A42]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#F5C451]/40 bg-[#F5C451]/12 text-[#F5C451]">
             <Video className="h-4 w-4" aria-hidden="true" />
           </span>
-          <h2 className="font-display text-lg font-bold text-[#071A42] sm:text-xl">
+          <h2 className="font-display text-lg font-bold text-[#F5F3EE] sm:text-xl">
             {t.projectDetail.videoHeading}
           </h2>
-          <span className="rounded-full border border-[#071A42]/25 bg-[#DBEAFE] px-2.5 py-0.5 text-xs font-bold text-[#0D348C]">
+          <span className="rounded-full border border-[#A855F7]/35 bg-[#A855F7]/12 px-2.5 py-0.5 text-xs font-semibold text-purple-200">
             {embed.platformLabel}
           </span>
         </div>
@@ -44,7 +44,7 @@ export function ProjectVideoEmbed({
           href={embed.originalUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-lg border border-[#071A42]/25 bg-[#F6F8FC] px-3 py-1.5 text-xs font-semibold text-[#0D348C] transition-colors hover:bg-[#DBEAFE]"
+          className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-[#F5C451]/55 hover:text-[#F5C451]"
         >
           <span>{t.projectDetail.videoOpenOriginal}</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -54,8 +54,8 @@ export function ProjectVideoEmbed({
       <div
         className={
           isVertical
-            ? 'mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-xl border-2 border-[#071A42] bg-[#071A42]'
-            : 'aspect-video w-full overflow-hidden rounded-xl border-2 border-[#071A42] bg-[#071A42]'
+            ? 'mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-xl border border-white/12 bg-[#09090B]'
+            : 'aspect-video w-full overflow-hidden rounded-xl border border-white/12 bg-[#09090B]'
         }
       >
         <iframe

@@ -1,20 +1,10 @@
 import React from 'react';
 import type { FocusArea } from '@prisma/client';
-import { ArrowDownRight, ArrowUpRight, FileText, Mail } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, FileText, Mail, User } from 'lucide-react';
 import type { SiteProfileDTO } from '@/server/services/profile.service';
+import { SparkleStar } from './CraftOrnaments';
 import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 import { safeUrlTransform } from './MarkdownContent';
-import {
-  BinderClip,
-  CursorArrowOrnament,
-  CurvedDoodleArrow,
-  MiniClipboardOrnament,
-  MiniFolderOrnament,
-  PencilOrnament,
-  SelectionHandles,
-  SetSquareOrnament,
-  SparkleStar,
-} from './CraftOrnaments';
 
 export type HeroSectionProps = {
   profile: SiteProfileDTO;
@@ -53,76 +43,42 @@ export function HeroSection({
       ? '#about'
       : '#top';
   const metaItems = profile.profileMeta.slice(0, 3);
+  const initials = profile.siteName.trim().slice(0, 2).toUpperCase() || 'DX';
 
   return (
     <section
       id="top"
-      className="blueprint-grid relative overflow-x-clip px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:pt-20"
+      className="obsidian-stage relative flex min-h-[calc(100vh-4rem)] items-center overflow-x-clip px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-16"
     >
-      {/* Perimeter cutting-mat stationery accents (desktop/tablet safe inside overflow-x-clip) */}
-      <SetSquareOrnament className="pointer-events-none absolute -left-8 -top-6 hidden h-28 w-28 -rotate-12 opacity-95 md:block lg:left-4 lg:top-4 lg:h-32 lg:w-32" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-10 top-6 hidden h-9 w-48 rotate-24 rounded-md border-2 border-[#071A42] bg-[#60A5FA]/80 shadow-lg md:block lg:right-4"
-      >
-        <div className="flex h-full items-start justify-around px-3">
-          {Array.from({ length: 10 }).map((_, idx) => (
-            <span
-              key={idx}
-              className={`block w-0.5 bg-[#071A42]/75 ${idx % 2 === 0 ? 'h-3.5' : 'h-2'}`}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="relative mx-auto max-w-5xl">
-        {/* Top pink binder clip */}
-        <div className="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 sm:-top-9">
-          <BinderClip color="pink" className="h-14 w-16 sm:h-16 sm:w-20" />
-        </div>
-
-        {/* Left & Right tactile ornaments hugging the sheet edges on lg+ */}
-        <MiniFolderOrnament className="pointer-events-none absolute -left-10 top-20 z-20 hidden -rotate-12 lg:block" />
-        <PencilOrnament className="pointer-events-none absolute -left-12 bottom-16 z-20 hidden -rotate-32 lg:block" />
-        <MiniClipboardOrnament className="pointer-events-none absolute -right-9 top-24 z-20 hidden rotate-12 lg:block" />
-        <CursorArrowOrnament className="pointer-events-none absolute -bottom-5 right-10 z-20 hidden rotate-6 sm:block lg:right-20" />
-
-        {/* Central Torn-Edge Notebook Sheet */}
-        <div className="paper-sheet paper-fold torn-paper relative z-10 rounded-2xl border-2 border-[#071A42] px-5 pb-12 pt-14 sm:px-10 sm:pb-14 sm:pt-16 lg:px-14">
-          {/* Punched notebook holes across the top edge */}
-          <div className="pointer-events-none absolute left-5 right-5 top-4 h-4 punch-holes opacity-75 sm:left-8 sm:right-8" />
-
-          {/* Subtle corner sparkles */}
-          <SparkleStar className="pointer-events-none absolute left-5 top-12 h-5 w-5 text-[#FF4FA3] sm:left-8 sm:h-6 sm:w-6" />
-          <SparkleStar className="pointer-events-none absolute right-5 top-12 h-6 w-6 text-[#FFD23F] sm:right-8 sm:h-7 sm:w-7" />
-
-          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+      <div className="mx-auto w-full max-w-6xl">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Left Column: Asymmetric Editorial Typography */}
+          <div className="lg:col-span-7">
             {profile.heroBadge && (
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border-2 border-[#071A42] bg-[#FFD23F] px-4 py-1.5 text-xs font-bold text-[#071A42] sticker-shadow-sm sm:text-sm">
-                <span className="inline-block h-2.5 w-2.5 rounded-full border border-[#071A42] bg-[#FF4FA3]" aria-hidden="true" />
+              <div className="hero-enter mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#F5C451]/35 bg-[#F5C451]/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#F5C451] backdrop-blur-sm sm:text-sm">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2 w-2 rounded-full bg-[#F5C451] shadow-[0_0_10px_#F5C451]"
+                />
                 <span>{profile.heroBadge}</span>
               </div>
             )}
 
-            {/* Selection-box framed display headline */}
-            <div className="relative mb-6 w-fit max-w-full">
-              <CurvedDoodleArrow className="pointer-events-none absolute -right-12 -top-9 hidden h-11 w-14 rotate-6 sm:block" />
-              <div className="selection-box bg-[#F6F8FC]/85 px-4 py-3 sm:px-7 sm:py-4">
-                <SelectionHandles />
-                <h1 className="font-display text-balance text-3xl font-bold leading-[1.12] tracking-tight text-[#1557D6] sm:text-5xl lg:text-6xl">
-                  {profile.heroTitle}
-                </h1>
-              </div>
+            <div className="hero-enter-delay-1">
+              {profile.heroSubtitle && (
+                <p className="font-display mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-[#F5C451] sm:text-sm">
+                  {profile.heroSubtitle}
+                </p>
+              )}
+
+              <h1 className="font-display text-balance text-4xl font-bold leading-[1.06] tracking-tight text-[#F5F3EE] sm:text-6xl lg:text-[66px]">
+                {profile.heroTitle}
+                <SparkleStar className="ml-3 inline-block h-6 w-6 align-top text-[#F5C451] sm:h-8 sm:w-8" />
+              </h1>
             </div>
 
-            {profile.heroSubtitle && (
-              <p className="font-display mb-4 text-sm font-bold uppercase tracking-[0.14em] text-[#0D348C] sm:text-base">
-                {profile.heroSubtitle}
-              </p>
-            )}
-
             {profile.heroIntro && (
-              <p className="mb-7 max-w-2xl text-[15px] leading-[1.85] text-[#334155] sm:text-lg">
+              <p className="hero-enter-delay-2 mt-6 max-w-xl text-[15px] leading-[1.85] text-zinc-300 sm:text-lg">
                 {profile.heroIntro}
               </p>
             )}
@@ -131,18 +87,12 @@ export function HeroSection({
             {chips.length > 0 && (
               <ul
                 aria-label={t.hero.specialtiesAria}
-                className="mb-8 flex flex-wrap items-center justify-center gap-2"
+                className="hero-enter-delay-2 mt-7 flex flex-wrap items-center gap-2"
               >
-                {chips.map((area, idx) => (
+                {chips.map((area) => (
                   <li
                     key={area.id}
-                    className={`rounded-full border border-[#071A42]/25 px-3.5 py-1 text-xs font-semibold sm:text-[13px] ${
-                      idx % 3 === 0
-                        ? 'bg-[#DBEAFE] text-[#0D348C]'
-                        : idx % 3 === 1
-                          ? 'bg-[#FFF3BF] text-[#071A42]'
-                          : 'bg-[#FCE7F3] text-[#9D174D]'
-                    }`}
+                    className="rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1 text-xs font-medium text-zinc-200 backdrop-blur-sm sm:text-[13px]"
                   >
                     {area.title}
                   </li>
@@ -150,22 +100,26 @@ export function HeroSection({
               </ul>
             )}
 
-            {/* Primary & Secondary CTAs */}
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-              {profile.heroPrimaryCta && (profile.showWorks || profile.showFocusAreas || profile.showAbout || profile.showContact) && (
-                <a
-                  href={primaryHref}
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-[#071A42] bg-[#1557D6] px-6 py-3 text-sm font-bold text-[#FFFDF9] sticker-shadow transition-transform hover:-translate-y-0.5 hover:bg-[#0F52E8] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFD23F] sm:text-base"
-                >
-                  <span>{profile.heroPrimaryCta}</span>
-                  <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              )}
+            {/* Primary, Secondary, and Resume CTAs */}
+            <div className="hero-enter-delay-2 mt-9 flex flex-wrap items-center gap-3 sm:gap-4">
+              {profile.heroPrimaryCta &&
+                (profile.showWorks ||
+                  profile.showFocusAreas ||
+                  profile.showAbout ||
+                  profile.showContact) && (
+                  <a
+                    href={primaryHref}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#F5C451] px-6 py-3 text-sm font-bold text-[#09090B] shadow-[0_0_28px_-6px_rgba(245,196,81,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#FAD474] hover:shadow-[0_0_36px_-4px_rgba(245,196,81,0.72)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45 sm:text-base"
+                  >
+                    <span>{profile.heroPrimaryCta}</span>
+                    <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                )}
 
               {profile.heroSecondaryCta && profile.showContact && (
                 <a
                   href={secondaryHref}
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-[#071A42] bg-[#FFFDF9] px-6 py-3 text-sm font-bold text-[#071A42] sticker-shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFD23F] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1557D6] sm:text-base"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.04] px-6 py-3 text-sm font-semibold text-[#F5F3EE] backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F5C451]/60 hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/35 sm:text-base"
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" />
                   <span>{profile.heroSecondaryCta}</span>
@@ -177,7 +131,7 @@ export function HeroSection({
                   href={safeResumeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-[#071A42] bg-[#FFD23F] px-6 py-3 text-sm font-bold text-[#071A42] sticker-shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFE066] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1557D6] sm:text-base"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#A855F7]/45 bg-[#A855F7]/12 px-5 py-3 text-sm font-semibold text-[#F5F3EE] backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F5C451]/60 hover:bg-[#F5C451]/15 hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#A855F7]/40 sm:text-base"
                 >
                   <FileText className="h-4 w-4" aria-hidden="true" />
                   <span>{t.hero.resumeButton}</span>
@@ -186,26 +140,79 @@ export function HeroSection({
               )}
             </div>
           </div>
-        </div>
 
-        {/* Bottom blueprint metadata strip echoing the reference template */}
-        {metaItems.length > 0 && (
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-white/25 bg-[#071A42]/35 px-4 py-3 text-xs text-blue-50 backdrop-blur-sm sm:justify-between sm:px-6 sm:text-sm">
-            <span className="font-display rounded-full border border-[#FFD23F]/60 bg-[#FFD23F]/15 px-3 py-1 font-bold tracking-wide text-[#FFD23F]">
-              {profile.siteName}
-            </span>
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-              {metaItems.map((meta, idx) => (
-                <span key={`${meta.label}-${idx}`} className="inline-flex items-center gap-2">
-                  <span className="font-display text-[11px] uppercase tracking-wider text-blue-200">
-                    {meta.label}
-                  </span>
-                  <span className="font-semibold text-[#FFFDF9]">{meta.value}</span>
+          {/* Right Column: Cinematic Editorial Poster Frame */}
+          <div className="hero-enter-delay-1 relative mx-auto w-full max-w-[390px] lg:col-span-5 lg:ml-auto lg:mr-0">
+            {/* Soft layered Gold + Violet ambient glow behind poster */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-4 -z-10 rounded-[28px] bg-gradient-to-tr from-[#F5C451]/20 via-transparent to-[#A855F7]/25 opacity-80 blur-2xl"
+            />
+
+            <div className="aura-card relative overflow-hidden rounded-2xl p-3.5 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92)]">
+              {/* Top micro-label header */}
+              <div className="mb-3 flex items-center justify-between px-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
+                <span className="truncate font-display text-[#F5F3EE]">{profile.siteName}</span>
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-[#F5C451]">
+                  <span>Edition 01</span>
+                  <SparkleStar className="h-3 w-3" />
                 </span>
-              ))}
+              </div>
+
+              {/* Portrait showcase frame */}
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-white/10 bg-[#09090B]">
+                {profile.profileImageUrl ? (
+                  <img
+                    src={profile.profileImageUrl}
+                    alt={profile.siteName}
+                    className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#14141C] to-[#09090B] text-zinc-500">
+                    <User className="h-16 w-16 opacity-35" aria-hidden="true" />
+                    <span className="font-editorial text-5xl italic text-[#F5C451]/70">
+                      {initials}
+                    </span>
+                  </div>
+                )}
+
+                {/* Subtle cinematic vignette */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#09090B]/90 via-[#09090B]/35 to-transparent"
+                />
+
+                <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+                  <span className="font-editorial text-2xl italic leading-none text-[#F5C451] drop-shadow-md">
+                    Portfolio
+                  </span>
+                  <span className="rounded-full border border-white/20 bg-[#09090B]/70 px-2.5 py-0.5 font-display text-[10px] font-semibold uppercase tracking-widest text-zinc-200 backdrop-blur-md">
+                    Studio Archive
+                  </span>
+                </div>
+              </div>
+
+              {/* Tracklist-style Profile Metadata strip */}
+              {metaItems.length > 0 && (
+                <dl className="mt-3.5 divide-y divide-white/[0.08] px-1">
+                  {metaItems.map((meta, idx) => (
+                    <div
+                      key={`${meta.label}-${idx}`}
+                      className="flex items-baseline justify-between gap-3 py-2 first:pt-1 last:pb-0.5"
+                    >
+                      <dt className="font-display shrink-0 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+                        {String(idx + 1).padStart(2, '0')} · {meta.label}
+                      </dt>
+                      <dd className="min-w-0 truncate text-right text-xs font-medium text-[#F5F3EE]">
+                        {meta.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
             </div>
           </div>
-        )}
+        </div>
       </div>
     </section>
   );
