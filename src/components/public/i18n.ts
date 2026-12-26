@@ -60,6 +60,9 @@ export type PublicUiCopy = {
     roomShotsLabel: string;
     roomEmptyTitle: string;
     roomSwitchAll: string;
+    cursorOpenCase: string;
+    showreelPlay: string;
+    showreelPause: string;
   };
   contact: {
     heading: string;
@@ -163,6 +166,9 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       roomShotsLabel: 'ภาพในผลงาน',
       roomEmptyTitle: 'ห้องหมวดหมู่นี้ยังไม่มีผลงานที่เผยแพร่',
       roomSwitchAll: 'ย้ายไปห้องรวมผลงานทั้งหมด',
+      cursorOpenCase: 'เปิดอ่านเคสเต็ม ✦',
+      showreelPlay: 'เล่น Showreel',
+      showreelPause: 'หยุด Showreel',
     },
     contact: {
       heading: 'พร้อมร่วมงานหรือพูดคุยไอเดียใหม่',
@@ -265,6 +271,9 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       roomShotsLabel: 'Shots',
       roomEmptyTitle: 'No published works inside this category room yet',
       roomSwitchAll: 'Enter All Works Room',
+      cursorOpenCase: 'Open Case Study ✦',
+      showreelPlay: 'Play Showreel',
+      showreelPause: 'Pause Showreel',
     },
     contact: {
       heading: "Let's work together or talk ideas",

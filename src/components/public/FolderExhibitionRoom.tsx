@@ -13,6 +13,8 @@ import {
   DoorOpen,
   FolderOpen,
   Images,
+  Pause,
+  Play,
   Sparkles,
   Star,
   X,
@@ -28,6 +30,7 @@ import {
 import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 import { InteractiveTiltCard } from './InteractiveTiltCard';
 import { safeUrlTransform } from './MarkdownContent';
+import { useGlidingHighlight } from './MotionPrimitives';
 import { trapFocusOnTab } from './ProjectGalleryLightbox';
 
 export type ProjectRoomFrame = {
@@ -96,27 +99,54 @@ export function FolderExhibitionRoom({
   const t = getPublicUiCopy(locale);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [activeShotIndex, setActiveShotIndex] = useState<number>(0);
+  const [isPlayingShowreel, setIsPlayingShowreel] = useState<boolean>(false);
+  const [hoveredRoomTab, setHoveredRoomTab] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const swipeStartXRef = useRef<number | null>(null);
+  const { containerRef: roomTabsRef, box: roomTabHighlight } = useGlidingHighlight(
+    hoveredRoomTab ?? activeSlug,
+  );
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setIsPlayingShowreel(false);
+      return;
+    }
     setActiveIndex(wrapRoomIndex(initialIndex, roomProjects.length));
     setActiveShotIndex(0);
+    setIsPlayingShowreel(false);
   }, [isOpen, activeSlug, initialIndex, roomProjects.length]);
 
   useEffect(() => {
     setActiveShotIndex(0);
   }, [activeIndex]);
 
+  useEffect(() => {
+    if (!isOpen || !isPlayingShowreel || roomProjects.length <= 1) {
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIsPlayingShowreel(false);
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => wrapRoomIndex(prev + 1, roomProjects.length));
+    }, 3800);
+
+    return () => window.clearInterval(timer);
+  }, [isOpen, isPlayingShowreel, roomProjects.length]);
+
   const goPrev = () => {
     if (roomProjects.length <= 1) return;
+    setIsPlayingShowreel(false);
     setActiveIndex((prev) => wrapRoomIndex(prev - 1, roomProjects.length));
   };
 
   const goNext = () => {
     if (roomProjects.length <= 1) return;
+    setIsPlayingShowreel(false);
     setActiveIndex((prev) => wrapRoomIndex(prev + 1, roomProjects.length));
   };
 
@@ -134,11 +164,13 @@ export function FolderExhibitionRoom({
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
         if (roomProjects.length > 1) {
+          setIsPlayingShowreel(false);
           setActiveIndex((prev) => wrapRoomIndex(prev - 1, roomProjects.length));
         }
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
         if (roomProjects.length > 1) {
+          setIsPlayingShowreel(false);
           setActiveIndex((prev) => wrapRoomIndex(prev + 1, roomProjects.length));
         }
       } else if (event.key === 'Tab' && dialogRef.current) {
@@ -264,7 +296,27 @@ export function FolderExhibitionRoom({
               <HudBarcode className="hidden h-4 w-16 shrink-0 text-sky-200/45 lg:block" />
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              {roomProjects.length > 1 && (
+                <button
+                  type="button"
+                  aria-pressed={isPlayingShowreel}
+                  onClick={() => setIsPlayingShowreel((prev) => !prev)}
+                  className={`tap-spring inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-display text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] ${
+                    isPlayingShowreel
+                      ? 'border-[#F5C451] bg-[#F5C451]/20 text-[#F5C451] shadow-[0_0_20px_-4px_rgba(245,196,81,0.5)]'
+                      : 'border-sky-300/30 bg-[#040A1E]/80 text-sky-100 hover:border-[#F5C451]/60 hover:text-[#F5C451]'
+                  }`}
+                >
+                  {isPlayingShowreel ? (
+                    <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                  )}
+                  <span>{isPlayingShowreel ? t.works.showreelPause : t.works.showreelPlay}</span>
+                </button>
+              )}
+
               {roomProjects.length > 0 && (
                 <span className="font-display rounded-xl border border-sky-300/25 bg-[#040A1E]/80 px-3 py-1.5 text-xs font-bold tracking-wider text-sky-100">
                   <span className="text-[#F5C451]">{String(safeIndex + 1).padStart(2, '0')}</span>
@@ -278,7 +330,7 @@ export function FolderExhibitionRoom({
                 type="button"
                 onClick={onClose}
                 aria-label={t.works.roomCloseAria}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5C451] px-3.5 py-2 text-xs font-bold text-[#040817] shadow-[0_0_24px_-4px_rgba(245,196,81,0.65)] transition-transform hover:scale-[1.03] hover:bg-[#FAD474] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white sm:px-4 sm:text-sm"
+                className="btn-shimmer tap-spring inline-flex items-center gap-1.5 rounded-xl bg-[#F5C451] px-3.5 py-2 text-xs font-bold text-[#040817] shadow-[0_0_24px_-4px_rgba(245,196,81,0.65)] transition-transform hover:scale-[1.03] hover:bg-[#FAD474] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white sm:px-4 sm:text-sm"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
                 <span>{t.works.roomExitButton}</span>
@@ -286,17 +338,36 @@ export function FolderExhibitionRoom({
             </div>
           </div>
 
-          {/* Room Teleport Tabs — switch folders directly without leaving the exhibition */}
+          {/* Room Teleport Tabs with Animate UI Gliding Highlight Capsule */}
           <div
+            ref={roomTabsRef}
             role="group"
             aria-label={t.works.roomSwitchAria}
-            className="flex items-center gap-2 overflow-x-auto pb-1"
+            onPointerLeave={() => setHoveredRoomTab(null)}
+            className="relative flex items-center gap-2 overflow-x-auto pb-1"
           >
+            <span
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${roomTabHighlight.left}px, ${roomTabHighlight.top}px, 0)`,
+                width: `${roomTabHighlight.width}px`,
+                height: `${roomTabHighlight.height}px`,
+              }}
+              className={`gliding-pill pointer-events-none absolute left-0 top-0 rounded-full border border-sky-200/45 bg-sky-400/20 ${
+                roomTabHighlight.visible ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+
             <button
               type="button"
+              data-highlight-id="all"
+              onPointerEnter={() => setHoveredRoomTab('all')}
               aria-pressed={activeSlug === 'all'}
-              onClick={() => onSelectRoom('all')}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] ${
+              onClick={() => {
+                setIsPlayingShowreel(false);
+                onSelectRoom('all');
+              }}
+              className={`tap-spring relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] ${
                 activeSlug === 'all'
                   ? 'glossy-pill border-sky-200 text-white'
                   : 'border-sky-300/20 bg-[#071334]/70 text-slate-300 hover:border-sky-300/50 hover:text-white'
@@ -315,9 +386,14 @@ export function FolderExhibitionRoom({
                 <button
                   key={cat.id}
                   type="button"
+                  data-highlight-id={cat.slug}
+                  onPointerEnter={() => setHoveredRoomTab(cat.slug)}
                   aria-pressed={isCurrent}
-                  onClick={() => onSelectRoom(cat.slug)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] ${
+                  onClick={() => {
+                    setIsPlayingShowreel(false);
+                    onSelectRoom(cat.slug);
+                  }}
+                  className={`tap-spring relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] ${
                     isCurrent
                       ? 'glossy-pill border-sky-200 text-white'
                       : 'border-sky-300/20 bg-[#071334]/70 text-slate-300 hover:border-sky-300/50 hover:text-white'
@@ -438,6 +514,19 @@ export function FolderExhibitionRoom({
 
                 <InteractiveTiltCard maxTiltDeg={4.5}>
                   <div className="aura-card relative overflow-hidden rounded-2xl border-sky-300/35 p-3 shadow-[0_32px_80px_-20px_rgba(2,6,23,0.96),0_0_50px_-12px_rgba(29,99,255,0.5)] sm:p-4">
+                    {/* Jitter Showreel Auto-Play Live Progress Bar */}
+                    {isPlayingShowreel && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 z-30 h-1 bg-white/10"
+                      >
+                        <div
+                          key={`${activeProject.id}-${safeIndex}-showreel`}
+                          className="showreel-progress-bar h-full bg-gradient-to-r from-[#38BDF8] via-[#F5C451] to-[#A855F7]"
+                        />
+                      </div>
+                    )}
+
                     {/* Poster HUD Corner Header */}
                     <div className="mb-2.5 flex items-center justify-between gap-2 px-1 text-[10px] font-bold uppercase tracking-[0.2em] text-sky-200/75">
                       <span className="inline-flex items-center gap-2">
@@ -460,11 +549,13 @@ export function FolderExhibitionRoom({
                       </div>
                     </div>
 
-                    {/* Main Artwork Canvas */}
-                    <div className="relative flex aspect-[16/10] max-h-[46vh] w-full items-center justify-center overflow-hidden rounded-xl border border-sky-200/15 bg-[#030714]">
+                    {/* Main Artwork Canvas with Jitter Stacked-Deck Spring Pop */}
+                    <div
+                      key={`${activeProject.id}-${activeShotIndex}`}
+                      className="jitter-deck-swap relative flex aspect-[16/10] max-h-[46vh] w-full items-center justify-center overflow-hidden rounded-xl border border-sky-200/15 bg-[#030714]"
+                    >
                       {currentFrame ? (
                         <img
-                          key={currentFrame.id}
                           src={currentFrame.url}
                           alt={currentFrame.caption}
                           className="h-full w-full object-contain transition-all duration-300"
@@ -489,7 +580,10 @@ export function FolderExhibitionRoom({
                             <button
                               key={frame.id}
                               type="button"
-                              onClick={() => setActiveShotIndex(shotIdx)}
+                              onClick={() => {
+                                setIsPlayingShowreel(false);
+                                setActiveShotIndex(shotIdx);
+                              }}
                               aria-pressed={activeShotIndex === shotIdx}
                               className={`font-display h-6 min-w-6 rounded-full px-1.5 text-[11px] font-bold transition-colors ${
                                 activeShotIndex === shotIdx
@@ -634,7 +728,10 @@ export function FolderExhibitionRoom({
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setActiveIndex(idx)}
+                    onClick={() => {
+                      setIsPlayingShowreel(false);
+                      setActiveIndex(idx);
+                    }}
                     aria-pressed={selected}
                     title={item.title}
                     className={`group relative h-14 w-20 shrink-0 overflow-hidden rounded-xl border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] sm:h-16 sm:w-24 ${

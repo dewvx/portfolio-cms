@@ -15,6 +15,7 @@ import {
 import { FolderExhibitionRoom } from './FolderExhibitionRoom';
 import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 import { InteractiveTiltCard } from './InteractiveTiltCard';
+import { AnimatedCount, CursorFollowZone } from './MotionPrimitives';
 import { ScrollReveal } from './ScrollReveal';
 import { collectUniqueTags, filterWorksProjects } from './works-filter';
 
@@ -51,7 +52,8 @@ function GlassFolderCard({
       type="button"
       onClick={onSelect}
       aria-pressed={isActive}
-      className={`glass-folder group relative flex w-full max-w-[244px] flex-col items-center rounded-2xl px-2 pb-2 pt-11 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45 ${
+      data-cursor-label={`${hint} ↗`}
+      className={`glass-folder tap-spring group relative flex w-full max-w-[244px] flex-col items-center rounded-2xl px-2 pb-2 pt-11 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45 ${
         isActive ? 'glass-folder-active' : ''
       }`}
     >
@@ -64,7 +66,7 @@ function GlassFolderCard({
               : 'border-sky-300/45 bg-[#091A4A] text-sky-100'
           }`}
         >
-          {String(count).padStart(2, '0')}
+          <AnimatedCount value={count} padTo={2} />
         </span>
 
         {/* Back frosted royal-blue acrylic plate with folder tab (Social Media Flyer Designs DNA) */}
@@ -72,35 +74,36 @@ function GlassFolderCard({
           <div className="absolute -top-3.5 left-3.5 h-4.5 w-20 rounded-t-xl border-x border-t border-sky-300/45 bg-gradient-to-b from-[#2563EB] to-[#123AA6]" />
         </div>
 
-        {/* Up to 4 fanning flyer cards arcing out of the folder pocket */}
+        {/* Up to 4 fanning flyer cards arcing out with Jitter "Share Your Work" spring fan-out */}
         <div className="glass-folder-peeks pointer-events-none absolute inset-x-2 bottom-6 top-0 z-10 flex items-end justify-center">
           {miniCards.length > 0 ? (
             miniCards.map((item, idx) => {
               const offsetClasses =
                 miniCards.length === 1
-                  ? 'translate-y-0 rotate-0 z-20'
+                  ? 'translate-y-0 rotate-0 z-20 group-hover:-translate-y-3 group-hover:scale-105'
                   : miniCards.length === 2
                     ? idx === 0
-                      ? '-translate-x-5 translate-y-1 -rotate-7 z-10'
-                      : 'translate-x-5 translate-y-0 rotate-6 z-20'
+                      ? '-translate-x-5 translate-y-1 -rotate-7 z-10 group-hover:-translate-x-8 group-hover:-translate-y-2 group-hover:-rotate-12'
+                      : 'translate-x-5 translate-y-0 rotate-6 z-20 group-hover:translate-x-8 group-hover:-translate-y-3 group-hover:rotate-12'
                     : miniCards.length === 3
                       ? idx === 0
-                        ? '-translate-x-8 translate-y-2 -rotate-11 z-10'
+                        ? '-translate-x-8 translate-y-2 -rotate-11 z-10 group-hover:-translate-x-11 group-hover:-translate-y-1 group-hover:-rotate-16'
                         : idx === 1
-                          ? 'translate-x-0 -translate-y-2.5 rotate-0 z-30'
-                          : 'translate-x-8 translate-y-2 rotate-11 z-20'
+                          ? 'translate-x-0 -translate-y-2.5 rotate-0 z-30 group-hover:-translate-y-5 group-hover:scale-105'
+                          : 'translate-x-8 translate-y-2 rotate-11 z-20 group-hover:translate-x-11 group-hover:-translate-y-1 group-hover:rotate-16'
                       : idx === 0
-                        ? '-translate-x-10 translate-y-3 -rotate-14 z-10'
+                        ? '-translate-x-10 translate-y-3 -rotate-14 z-10 group-hover:-translate-x-13 group-hover:translate-y-0 group-hover:-rotate-18'
                         : idx === 1
-                          ? '-translate-x-3.5 -translate-y-1.5 -rotate-4 z-20'
+                          ? '-translate-x-3.5 -translate-y-1.5 -rotate-4 z-20 group-hover:-translate-x-5 group-hover:-translate-y-4 group-hover:-rotate-8'
                           : idx === 2
-                            ? 'translate-x-3.5 -translate-y-2 rotate-4 z-30'
-                            : 'translate-x-10 translate-y-3 rotate-14 z-10';
+                            ? 'translate-x-3.5 -translate-y-2 rotate-4 z-30 group-hover:translate-x-5 group-hover:-translate-y-5 group-hover:rotate-8'
+                            : 'translate-x-10 translate-y-3 rotate-14 z-10 group-hover:translate-x-13 group-hover:translate-y-0 group-hover:rotate-18';
 
               return (
                 <div
                   key={`${item.id}-${idx}`}
-                  className={`absolute bottom-0 h-24 w-22 overflow-hidden rounded-xl border border-white/35 bg-[#040817] shadow-2xl sm:h-28 sm:w-25 ${offsetClasses}`}
+                  style={{ transitionDelay: `${idx * 38}ms` }}
+                  className={`jitter-fan-card absolute bottom-0 h-24 w-22 overflow-hidden rounded-xl border border-white/35 bg-[#040817] shadow-2xl sm:h-28 sm:w-25 ${offsetClasses}`}
                 >
                   <img
                     src={item.imageUrl}
@@ -303,14 +306,14 @@ export function WorksSection({
             <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
               <span className="font-display rounded-xl border border-sky-300/25 bg-[#071438]/80 px-3.5 py-2 font-semibold text-sky-100 backdrop-blur-sm">
                 {selectedCategory ? selectedCategory.name : t.works.allShort} ·{' '}
-                {visibleProjects.length} {t.works.countUnit}
+                <AnimatedCount value={visibleProjects.length} /> {t.works.countUnit}
               </span>
 
               {orderedProjects.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setIsRoomOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#F5C451] px-4 py-2 font-display text-xs font-bold text-[#040817] shadow-[0_0_24px_-4px_rgba(245,196,81,0.65)] transition-all hover:-translate-y-0.5 hover:bg-[#FAD474] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45 sm:text-sm"
+                  className="btn-shimmer tap-spring inline-flex items-center gap-2 rounded-xl bg-[#F5C451] px-4 py-2 font-display text-xs font-bold text-[#040817] shadow-[0_0_24px_-4px_rgba(245,196,81,0.65)] transition-all hover:-translate-y-0.5 hover:bg-[#FAD474] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45 sm:text-sm"
                 >
                   <DoorOpen className="h-4 w-4" aria-hidden="true" />
                   <span>{t.works.enterRoomButton}</span>
@@ -320,39 +323,40 @@ export function WorksSection({
           </div>
         </ScrollReveal>
 
-        {/* Interactive 3D Frosted Sapphire-Blue Category Folders — click any folder to step into its Exhibition Room */}
-        <ScrollReveal delayMs={80}>
-          <div
-            role="group"
-            aria-label={t.works.categoriesAria}
-            className="mb-14 grid grid-cols-2 justify-items-center gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4"
-          >
-            <GlassFolderCard
-              label={t.works.allFolderLabel}
-              hint={t.works.folderClickHint}
-              count={projects.length}
-              previews={folderPreviews.all ?? []}
-              isActive={selectedSlug === 'all'}
-              showCursorOrnament
-              onSelect={() => handleEnterFolderRoom('all')}
-            />
+        <CursorFollowZone label={`${t.works.folderClickHint} ↗`}>
+          {/* Interactive 3D Frosted Sapphire-Blue Category Folders — click any folder to step into its Exhibition Room */}
+          <ScrollReveal delayMs={80}>
+            <div
+              role="group"
+              aria-label={t.works.categoriesAria}
+              className="mb-14 grid grid-cols-2 justify-items-center gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4"
+            >
+              <GlassFolderCard
+                label={t.works.allFolderLabel}
+                hint={t.works.folderClickHint}
+                count={projects.length}
+                previews={folderPreviews.all ?? []}
+                isActive={selectedSlug === 'all'}
+                showCursorOrnament
+                onSelect={() => handleEnterFolderRoom('all')}
+              />
 
-            {sortedCategories.map((category) => {
-              const count = countsByCategoryId[category.id] ?? 0;
-              return (
-                <GlassFolderCard
-                  key={category.id}
-                  label={category.name}
-                  hint={t.works.folderClickHint}
-                  count={count}
-                  previews={folderPreviews[category.slug] ?? []}
-                  isActive={selectedSlug === category.slug}
-                  onSelect={() => handleEnterFolderRoom(category.slug)}
-                />
-              );
-            })}
-          </div>
-        </ScrollReveal>
+              {sortedCategories.map((category) => {
+                const count = countsByCategoryId[category.id] ?? 0;
+                return (
+                  <GlassFolderCard
+                    key={category.id}
+                    label={category.name}
+                    hint={t.works.folderClickHint}
+                    count={count}
+                    previews={folderPreviews[category.slug] ?? []}
+                    isActive={selectedSlug === category.slug}
+                    onSelect={() => handleEnterFolderRoom(category.slug)}
+                  />
+                );
+              })}
+            </div>
+          </ScrollReveal>
 
         {/* Search & Tech Stack / Tag Filter HUD Bar */}
         <div className="mb-10 space-y-4 rounded-2xl border border-sky-300/20 bg-[#071336]/75 p-4 shadow-xl backdrop-blur-md sm:p-5">
@@ -476,7 +480,8 @@ export function WorksSection({
                   <InteractiveTiltCard maxTiltDeg={5} className="h-full rounded-2xl">
                     <Link
                       href={`/works/${project.slug}`}
-                      className="aura-card aura-card-interactive group relative flex h-full flex-col rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45"
+                      data-cursor-label={t.works.cursorOpenCase}
+                      className="aura-card aura-card-interactive tap-spring group relative flex h-full flex-col rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45"
                     >
                       {/* Gold Featured Pill (keep exact 'Featured' text strictly on featured cards) */}
                       {project.isFeatured && (
@@ -563,6 +568,7 @@ export function WorksSection({
             })}
           </div>
         )}
+        </CursorFollowZone>
 
         {/* Bottom 4-Color Studio Swatch Dock (Social Media Flyer Designs DNA) */}
         <div

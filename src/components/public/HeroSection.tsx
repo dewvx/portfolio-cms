@@ -14,6 +14,7 @@ import {
 import { DEFAULT_LOCALE, type Locale, getPublicUiCopy } from './i18n';
 import { InteractiveTiltCard } from './InteractiveTiltCard';
 import { safeUrlTransform } from './MarkdownContent';
+import { KineticHeadline } from './MotionPrimitives';
 
 export type HeroSectionProps = {
   profile: SiteProfileDTO;
@@ -119,7 +120,7 @@ export function HeroSection({
               )}
 
               <h1 className="font-display text-balance text-4xl font-bold leading-[1.05] tracking-tight text-white drop-shadow-[0_10px_30px_rgba(29,99,255,0.35)] sm:text-6xl lg:text-[66px]">
-                <span className="text-prism-gradient">{profile.heroTitle}</span>
+                <KineticHeadline text={profile.heroTitle} className="text-prism-gradient" />
                 <SparkleStar className="ml-3 inline-block h-6 w-6 align-top text-[#F5C451] drop-shadow-[0_0_12px_rgba(245,196,81,0.8)] sm:h-8 sm:w-8" />
               </h1>
             </div>
@@ -160,7 +161,7 @@ export function HeroSection({
                   profile.showContact) && (
                   <a
                     href={primaryHref}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#F5C451] px-6 py-3 text-sm font-bold text-[#040817] shadow-[0_0_30px_-4px_rgba(245,196,81,0.68)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#FAD474] hover:shadow-[0_0_38px_-2px_rgba(245,196,81,0.85)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45 sm:text-base"
+                    className="btn-shimmer tap-spring inline-flex items-center gap-2 rounded-xl bg-[#F5C451] px-6 py-3 text-sm font-bold text-[#040817] shadow-[0_0_30px_-4px_rgba(245,196,81,0.68)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#FAD474] hover:shadow-[0_0_38px_-2px_rgba(245,196,81,0.85)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45 sm:text-base"
                   >
                     <span>{profile.heroPrimaryCta}</span>
                     <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
@@ -170,7 +171,7 @@ export function HeroSection({
               {profile.heroSecondaryCta && profile.showContact && (
                 <a
                   href={secondaryHref}
-                  className="inline-flex items-center gap-2 rounded-xl border border-sky-300/35 bg-[#0A1942]/75 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F5C451]/70 hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/35 sm:text-base"
+                  className="tap-spring inline-flex items-center gap-2 rounded-xl border border-sky-300/35 bg-[#0A1942]/75 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F5C451]/70 hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/35 sm:text-base"
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" />
                   <span>{profile.heroSecondaryCta}</span>
@@ -182,7 +183,7 @@ export function HeroSection({
                   href={safeResumeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="glossy-pill inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F5C451] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-400/45 sm:text-base"
+                  className="glossy-pill tap-spring inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F5C451] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-400/45 sm:text-base"
                 >
                   <FileText className="h-4 w-4 text-[#F5C451]" aria-hidden="true" />
                   <span>{t.hero.resumeButton}</span>

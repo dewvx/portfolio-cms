@@ -11,6 +11,12 @@ import {
   collectProjectFrames,
   wrapRoomIndex,
 } from '@/components/public/FolderExhibitionRoom';
+import {
+  AnimatedCount,
+  CursorFollowZone,
+  KineticHeadline,
+  stepSpring1D,
+} from '@/components/public/MotionPrimitives';
 import { HeroSection, resolveSafeResumeUrl } from '@/components/public/HeroSection';
 import { MarkdownContent, safeUrlTransform } from '@/components/public/MarkdownContent';
 import { trapFocusOnTab } from '@/components/public/ProjectGalleryLightbox';
@@ -691,5 +697,98 @@ describe('FolderExhibitionRoom & Sapphire-Prism @dxvvgraphics_ UI', () => {
     expect(openHtml).toContain('href="/works/arctic-poster-series"');
     expect(openHtml).toContain('href="https://behance.net/dxvv"');
     expect(openHtml).not.toMatch(/javascript:/i);
+  });
+});
+
+describe('Animate UI & Jitter Showreel Motion Primitives', () => {
+  it('advances stepSpring1D toward target and settles cleanly at rest', () => {
+    let pos = 0;
+    let vel = 0;
+    const first = stepSpring1D(pos, vel, 100, 0.18, 0.75);
+    expect(first.position).toBeGreaterThan(0);
+    expect(first.settled).toBe(false);
+
+    pos = first.position;
+    vel = first.velocity;
+    let settled = false;
+    for (let i = 0; i < 120; i += 1) {
+      const next = stepSpring1D(pos, vel, 100, 0.18, 0.75);
+      pos = next.position;
+      vel = next.velocity;
+      settled = next.settled;
+      if (settled) break;
+    }
+    expect(settled).toBe(true);
+    expect(pos).toBe(100);
+    expect(vel).toBe(0);
+  });
+
+  it('renders KineticHeadline intact on SSR and handles empty strings safely', () => {
+    const html = renderToStaticMarkup(
+      createElement(KineticHeadline, {
+        text: 'Design & Full-Stack Craft',
+        className: 'text-prism-gradient',
+      }),
+    );
+    expect(html).toContain('Design &amp; Full-Stack Craft');
+    expect(html).toContain('text-prism-gradient');
+
+    const emptyHtml = renderToStaticMarkup(createElement(KineticHeadline, { text: '   ' }));
+    expect(emptyHtml).toBe('');
+  });
+
+  it('renders AnimatedCount deterministically on SSR with optional zero-padding and clamps negatives', () => {
+    const padded = renderToStaticMarkup(createElement(AnimatedCount, { value: 4, padTo: 2 }));
+    expect(padded).toContain('04');
+
+    const negative = renderToStaticMarkup(createElement(AnimatedCount, { value: -5 }));
+    expect(negative).toContain('>0<');
+  });
+
+  it('renders CursorFollowZone children intact with a pointer-events-none follower pill', () => {
+    const html = renderToStaticMarkup(
+      createElement(CursorFollowZone, {
+        label: 'คลิกเข้าห้องผลงาน ↗',
+        children: createElement('button', { type: 'button' }, 'Folder Trigger'),
+      }),
+    );
+    expect(html).toContain('Folder Trigger');
+    expect(html).toContain('คลิกเข้าห้องผลงาน ↗');
+    expect(html).toContain('pointer-events-none');
+  });
+
+  it('renders Jitter Showreel Auto-Play toggle inside FolderExhibitionRoom when multiple works exist', () => {
+    const p1 = makeProject({ id: 'sr-1', title: 'Work One', slug: 'work-one', sortOrder: 1 });
+    const p2 = makeProject({ id: 'sr-2', title: 'Work Two', slug: 'work-two', sortOrder: 2 });
+
+    const htmlTh = renderToStaticMarkup(
+      createElement(FolderExhibitionRoom, {
+        isOpen: true,
+        categories: [],
+        activeSlug: 'all',
+        roomProjects: [p1, p2],
+        allProjectsCount: 2,
+        countsByCategoryId: {},
+        locale: 'th',
+        onSelectRoom: () => {},
+        onClose: () => {},
+      }),
+    );
+    expect(htmlTh).toContain('เล่น Showreel');
+
+    const htmlEn = renderToStaticMarkup(
+      createElement(FolderExhibitionRoom, {
+        isOpen: true,
+        categories: [],
+        activeSlug: 'all',
+        roomProjects: [p1, p2],
+        allProjectsCount: 2,
+        countsByCategoryId: {},
+        locale: 'en',
+        onSelectRoom: () => {},
+        onClose: () => {},
+      }),
+    );
+    expect(htmlEn).toContain('Play Showreel');
   });
 });

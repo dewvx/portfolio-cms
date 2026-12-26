@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { SparkleStar } from './CraftOrnaments';
+import { useGlidingHighlight } from './MotionPrimitives';
 import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE_NAME,
@@ -31,7 +32,10 @@ export function TopNav({
   locale = DEFAULT_LOCALE,
 }: TopNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hoveredNavId, setHoveredNavId] = useState<string | null>(null);
   const t = getPublicUiCopy(locale);
+  const { containerRef: navHighlightRef, box: navHighlightBox } =
+    useGlidingHighlight(hoveredNavId);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -84,12 +88,31 @@ export function TopNav({
 
         <div className="flex items-center gap-2">
           {navItems.length > 0 && (
-            <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+            <nav
+              ref={navHighlightRef}
+              aria-label="Primary navigation"
+              onPointerLeave={() => setHoveredNavId(null)}
+              className="relative hidden items-center gap-1 md:flex"
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${navHighlightBox.left}px, ${navHighlightBox.top}px, 0)`,
+                  width: `${navHighlightBox.width}px`,
+                  height: `${navHighlightBox.height}px`,
+                }}
+                className={`gliding-pill pointer-events-none absolute left-0 top-0 rounded-lg border border-sky-300/30 bg-sky-400/15 shadow-[0_0_18px_-6px_rgba(56,189,248,0.5)] ${
+                  navHighlightBox.visible ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
               {navItems.map((item) => (
                 <a
                   key={item.id}
+                  data-highlight-id={item.id}
+                  onPointerEnter={() => setHoveredNavId(item.id)}
+                  onFocus={() => setHoveredNavId(item.id)}
                   href={`${hrefPrefix}#${item.id}`}
-                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-sky-100/80 transition-colors hover:bg-sky-400/12 hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451]"
+                  className="tap-spring relative z-10 rounded-lg px-3.5 py-2 text-sm font-medium text-sky-100/85 transition-colors hover:text-[#F5C451] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451]"
                 >
                   {item.label}
                 </a>
@@ -110,7 +133,7 @@ export function TopNav({
                   type="button"
                   aria-pressed={active}
                   onClick={() => handleSelectLocale(code)}
-                  className={`font-display rounded-md px-2 py-1 uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] ${
+                  className={`tap-spring font-display rounded-md px-2 py-1 uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451] ${
                     active
                       ? 'bg-[#F5C451] text-[#040817]'
                       : 'text-sky-200/70 hover:bg-white/10 hover:text-white'
