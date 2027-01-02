@@ -48,6 +48,13 @@ import {
   updateProject,
   updateProjectImage,
 } from '../../src/server/services/project.service';
+import {
+  createShowcaseSlide,
+  deleteShowcaseSlide,
+  listShowcaseSlides,
+  reorderShowcaseSlides,
+  updateShowcaseSlide,
+} from '../../src/server/services/showcase.service';
 import { createLocalDiskStorage } from '../../src/server/storage/local-disk';
 import type { StorageAdapter } from '../../src/server/storage/types';
 
@@ -85,6 +92,7 @@ describe('domain services layer', () => {
     await db.project.deleteMany();
     await db.category.deleteMany();
     await db.focusArea.deleteMany();
+    await db.showcaseSlide.deleteMany();
     await db.experienceItem.deleteMany();
     await db.skillItem.deleteMany();
     await db.siteProfile.deleteMany();
@@ -637,5 +645,67 @@ describe('domain services layer', () => {
     } finally {
       revalidateSpy.mockRestore();
     }
+  });
+
+  it('supports showcase slide CRUD, reordering, and orphan file cleanup', async () => {
+    const img1 = await adapter.save(PNG_BYTES, 'png');
+    const img2 = await adapter.save(JPEG_BYTES, 'jpg');
+    const img3 = await adapter.save(PNG_BYTES, 'png');
+
+    const s1 = await createShowcaseSlide(
+      { title: 'First Slide', subtitle: 'Sub 1', imageUrl: img1.url, linkUrl: '/works/demo' },
+      deps(),
+    );
+    const s2 = await createShowcaseSlide(
+      { title: 'Second Slide', imageUrl: img2.url, isVisible: false },
+      deps(),
+    );
+    expect((await listShowcaseSlides(deps())).map((s) => s.id)).toEqual([s1.id, s2.id]);
+
+    await reorderShowcaseSlides([s2.id, s1.id], deps());
+    expect((await listShowcaseSlides(deps())).map((s) => s.id)).toEqual([s2.id, s1.id]);
+
+    // Replacing s1 image removes unreferenced img1 file
+    await updateShowcaseSlide(s1.id, { imageUrl: img3.url, title: 'Updated Slide' }, deps());
+    expect(await adapter.read(img1.storageKey)).toBeNull();
+    expect(await adapter.read(img3.storageKey)).not.toBeNull();
+
+    // Deleting s1 removes img3 file
+    await deleteShowcaseSlide(s1.id, deps());
+    expect(await adapter.read(img3.storageKey)).toBeNull();
+    expect(await listShowcaseSlides(deps())).toHaveLength(1);
+  });
+
+  it('prioritizes custom folder previewImages for categories and All folder and cleans up removed images', async () => {
+    await seedProfile();
+    const catImg1 = await adapter.save(PNG_BYTES, 'png');
+    const catImg2 = await adapter.save(JPEG_BYTES, 'jpg');
+    const allImg = await adapter.save(PNG_BYTES, 'png');
+
+    const cat = await createCategory(
+      { name: 'Moodboard', slug: 'moodboard', previewImages: [catImg1.url, catImg2.url] },
+      deps(),
+    );
+    await updateSiteProfile({ allFolderPreviewImages: [allImg.url] }, deps());
+
+    const home = await getPublicHomeData(deps());
+    expect(home.folderPreviews.all.map((p) => p.imageUrl)).toEqual([allImg.url]);
+    expect(home.folderPreviews.moodboard.map((p) => p.imageUrl)).toEqual([
+      catImg1.url,
+      catImg2.url,
+    ]);
+
+    // Remove catImg2 from category -> file gets cleaned up
+    await updateCategory(cat.id, { previewImages: [catImg1.url] }, deps());
+    expect(await adapter.read(catImg2.storageKey)).toBeNull();
+    expect(await adapter.read(catImg1.storageKey)).not.toBeNull();
+
+    // Delete category -> remaining catImg1 gets cleaned up
+    await deleteCategory(cat.id, deps());
+    expect(await adapter.read(catImg1.storageKey)).toBeNull();
+
+    // Clear allFolderPreviewImages -> allImg gets cleaned up
+    await updateSiteProfile({ allFolderPreviewImages: [] }, deps());
+    expect(await adapter.read(allImg.storageKey)).toBeNull();
   });
 });

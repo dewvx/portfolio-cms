@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdmin } from '@/server/auth/session';
-import { handleApiError, readJsonBody } from '@/server/lib/http';
+import { handleApiError, readJsonBody, safeUrlSchema } from '@/server/lib/http';
 import { deleteCategory, updateCategory } from '@/server/services/category.service';
 
 const updateCategorySchema = z.object({
   name: z.string().trim().min(1, 'Category name cannot be empty').optional(),
   slug: z.string().optional(),
   description: z.string().optional(),
+  previewImages: z.array(safeUrlSchema).max(6).optional(),
 });
 
 export async function PUT(

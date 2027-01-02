@@ -7,8 +7,10 @@ import {
   optionalSafeUrlSchema,
   profileMetaItemSchema,
   readJsonBody,
+  safeUrlSchema,
 } from '@/server/lib/http';
 import { getAdminProfileBundle, updateSiteProfile } from '@/server/services/profile.service';
+import { SHOWCASE_LAYOUTS } from '@/server/services/showcase.service';
 
 const updateProfileSchema = z.object({
   heroTitle: z.string().optional(),
@@ -29,6 +31,10 @@ const updateProfileSchema = z.object({
   showWorks: z.boolean().optional(),
   showContact: z.boolean().optional(),
   showResume: z.boolean().optional(),
+  showShowcase: z.boolean().optional(),
+  showcaseDefaultLayout: z.enum(SHOWCASE_LAYOUTS).optional(),
+  showcaseUseProjectsFallback: z.boolean().optional(),
+  allFolderPreviewImages: z.array(safeUrlSchema).max(6).optional(),
 });
 
 export async function GET(): Promise<NextResponse> {

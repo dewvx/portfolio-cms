@@ -58,6 +58,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
   const [showWorks, setShowWorks] = useState(initialBundle.profile.showWorks);
   const [showContact, setShowContact] = useState(initialBundle.profile.showContact);
   const [showResume, setShowResume] = useState(initialBundle.profile.showResume);
+  const [showShowcase, setShowShowcase] = useState(initialBundle.profile.showShowcase);
 
   // About profile fields
   const [profileImageUrl, setProfileImageUrl] = useState<string | null>(
@@ -165,6 +166,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
         showWorks,
         showContact,
         showResume,
+        showShowcase,
       },
       'บันทึก Hero และการเปิด-ปิด Section แล้ว',
     );
@@ -667,6 +669,7 @@ export function ProfileManager({ initialBundle }: ProfileManagerProps) {
             <h2 className="text-base font-semibold text-slate-900">เปิด-ปิด Section บนหน้าแรก</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {[
+                { label: 'Orbis 3D Showcase', desc: 'แกลเลอรี 3 มิติแบบหมุนลากได้ (Sphere / Dome / Helix / Tunnel) หลัง Hero', checked: showShowcase, set: setShowShowcase },
                 { label: 'About Me', desc: 'ประวัติ การ์ด Lanyard ประสบการณ์ และทักษะ', checked: showAbout, set: setShowAbout },
                 { label: 'What I Do', desc: 'การ์ดความเชี่ยวชาญ / บริการบนบอร์ดไม้', checked: showFocusAreas, set: setShowFocusAreas },
                 { label: 'Works Showcase', desc: 'โฟลเดอร์หมวดหมู่และรายการผลงาน', checked: showWorks, set: setShowWorks },

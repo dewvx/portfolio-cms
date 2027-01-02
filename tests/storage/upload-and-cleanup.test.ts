@@ -281,6 +281,8 @@ describe('orphan cleanup (isStorageKeyReferenced / deleteIfUnreferenced)', () =>
   beforeEach(async () => {
     await db.projectImage.deleteMany();
     await db.project.deleteMany();
+    await db.category.deleteMany();
+    await db.showcaseSlide.deleteMany();
     await db.focusArea.deleteMany();
     await db.siteProfile.deleteMany();
   });
@@ -392,6 +394,50 @@ describe('orphan cleanup (isStorageKeyReferenced / deleteIfUnreferenced)', () =>
     expect(fs.existsSync(filePath)).toBe(true);
 
     await db.siteProfile.update({ where: { id: 1 }, data: { resumeUrl: null } });
+    expect(await isStorageKeyReferenced(saved.storageKey, db)).toBe(false);
+    expect(await deleteIfUnreferenced(saved.storageKey, db, adapter)).toBe(true);
+    expect(fs.existsSync(filePath)).toBe(false);
+  });
+
+  it('keeps files referenced by ShowcaseSlide, Category.previewImagesJson, and SiteProfile.allFolderPreviewImagesJson', async () => {
+    const adapter = createLocalDiskStorage(tempUploadsDir);
+    const saved = await adapter.save(PNG_BYTES, 'png');
+    const filePath = path.join(tempUploadsDir, saved.storageKey);
+
+    await seedProfile();
+
+    // SiteProfile.allFolderPreviewImagesJson
+    await db.siteProfile.update({
+      where: { id: 1 },
+      data: { allFolderPreviewImagesJson: JSON.stringify([saved.url]) },
+    });
+    expect(await isStorageKeyReferenced(saved.storageKey, db)).toBe(true);
+    expect(await deleteIfUnreferenced(saved.storageKey, db, adapter)).toBe(false);
+    await db.siteProfile.update({
+      where: { id: 1 },
+      data: { allFolderPreviewImagesJson: '[]' },
+    });
+
+    // Category.previewImagesJson
+    const cat = await db.category.create({
+      data: {
+        name: 'Travel',
+        slug: 'travel',
+        previewImagesJson: JSON.stringify([saved.url]),
+      },
+    });
+    expect(await isStorageKeyReferenced(saved.storageKey, db)).toBe(true);
+    expect(await deleteIfUnreferenced(saved.storageKey, db, adapter)).toBe(false);
+    await db.category.delete({ where: { id: cat.id } });
+
+    // ShowcaseSlide.imageUrl
+    const slide = await db.showcaseSlide.create({
+      data: { title: 'Orbis', imageUrl: saved.url },
+    });
+    expect(await isStorageKeyReferenced(saved.storageKey, db)).toBe(true);
+    expect(await deleteIfUnreferenced(saved.storageKey, db, adapter)).toBe(false);
+    await db.showcaseSlide.delete({ where: { id: slide.id } });
+
     expect(await isStorageKeyReferenced(saved.storageKey, db)).toBe(false);
     expect(await deleteIfUnreferenced(saved.storageKey, db, adapter)).toBe(true);
     expect(fs.existsSync(filePath)).toBe(false);

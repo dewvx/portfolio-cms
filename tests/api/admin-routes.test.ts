@@ -110,6 +110,11 @@ describe('middleware, auth, and protected admin API routes', () => {
 
   let categoriesGET: typeof import('@/app/api/admin/categories/route').GET;
   let categoriesPOST: typeof import('@/app/api/admin/categories/route').POST;
+  let showcaseGET: typeof import('@/app/api/admin/showcase/route').GET;
+  let showcasePOST: typeof import('@/app/api/admin/showcase/route').POST;
+  let showcasePUT: typeof import('@/app/api/admin/showcase/[id]/route').PUT;
+  let showcaseDELETE: typeof import('@/app/api/admin/showcase/[id]/route').DELETE;
+  let showcaseReorderPOST: typeof import('@/app/api/admin/showcase/reorder/route').POST;
 
   let experiencesGET: typeof import('@/app/api/admin/experiences/route').GET;
   let experiencesPOST: typeof import('@/app/api/admin/experiences/route').POST;
@@ -177,6 +182,11 @@ describe('middleware, auth, and protected admin API routes', () => {
     ({ GET: focusAreasGET, POST: focusAreasPOST } = await import(
       '@/app/api/admin/focus-areas/route'
     ));
+    ({ GET: showcaseGET, POST: showcasePOST } = await import('@/app/api/admin/showcase/route'));
+    ({ PUT: showcasePUT, DELETE: showcaseDELETE } = await import(
+      '@/app/api/admin/showcase/[id]/route'
+    ));
+    ({ POST: showcaseReorderPOST } = await import('@/app/api/admin/showcase/reorder/route'));
   });
 
   beforeEach(async () => {
@@ -187,6 +197,7 @@ describe('middleware, auth, and protected admin API routes', () => {
     await db.project.deleteMany();
     await db.category.deleteMany();
     await db.focusArea.deleteMany();
+    await db.showcaseSlide.deleteMany();
     await db.experienceItem.deleteMany();
     await db.skillItem.deleteMany();
     await db.siteProfile.deleteMany();
@@ -823,6 +834,122 @@ describe('middleware, auth, and protected admin API routes', () => {
       );
       expect(clearRes.status).toBe(200);
       expect((await clearRes.json()).videoUrl).toBeNull();
+    });
+  });
+
+  describe('showcase & category previewImages routes', () => {
+    it('enforces auth (401), validates payloads (400), and supports full showcase CRUD + reorder', async () => {
+      // Unauthenticated -> 401
+      expect((await showcaseGET()).status).toBe(401);
+      expect(
+        (
+          await showcasePOST(
+            jsonRequest('http://localhost/api/admin/showcase', 'POST', {
+              title: 'Unauth',
+              imageUrl: '/api/media/a.png',
+            }),
+          )
+        ).status,
+      ).toBe(401);
+
+      await loginAsAdmin();
+
+      // Rejects unsafe URLs -> 400
+      const badRes = await showcasePOST(
+        jsonRequest('http://localhost/api/admin/showcase', 'POST', {
+          title: 'Bad Slide',
+          imageUrl: 'javascript:alert(1)',
+        }),
+      );
+      expect(badRes.status).toBe(400);
+
+      // Creates two slides -> 201
+      const c1 = await showcasePOST(
+        jsonRequest('http://localhost/api/admin/showcase', 'POST', {
+          title: 'Slide One',
+          subtitle: 'Sub',
+          imageUrl: '/api/media/slide-1.png',
+          linkUrl: '/works/demo',
+        }),
+      );
+      expect(c1.status).toBe(201);
+      const slide1 = await c1.json();
+
+      const c2 = await showcasePOST(
+        jsonRequest('http://localhost/api/admin/showcase', 'POST', {
+          title: 'Slide Two',
+          imageUrl: '/api/media/slide-2.png',
+        }),
+      );
+      expect(c2.status).toBe(201);
+      const slide2 = await c2.json();
+
+      // Update -> 200
+      const u1 = await showcasePUT(
+        jsonRequest(`http://localhost/api/admin/showcase/${slide1.id}`, 'PUT', {
+          title: 'Slide One Updated',
+          isVisible: false,
+        }),
+        makeParams({ id: slide1.id }),
+      );
+      expect(u1.status).toBe(200);
+      expect((await u1.json()).title).toBe('Slide One Updated');
+
+      // Reorder -> 200
+      const r = await showcaseReorderPOST(
+        jsonRequest('http://localhost/api/admin/showcase/reorder', 'POST', {
+          orderedIds: [slide2.id, slide1.id],
+        }),
+      );
+      expect(r.status).toBe(200);
+
+      const listRes = await showcaseGET();
+      expect(listRes.status).toBe(200);
+      const listed = (await listRes.json()) as { id: string }[];
+      expect(listed.map((s) => s.id)).toEqual([slide2.id, slide1.id]);
+
+      // Delete -> 200
+      const d1 = await showcaseDELETE(
+        jsonRequest(`http://localhost/api/admin/showcase/${slide1.id}`, 'DELETE'),
+        makeParams({ id: slide1.id }),
+      );
+      expect(d1.status).toBe(200);
+    });
+
+    it('validates previewImages on categories and allFolderPreviewImages on profile', async () => {
+      await loginAsAdmin();
+
+      const badCat = await categoriesPOST(
+        jsonRequest('http://localhost/api/admin/categories', 'POST', {
+          name: 'Bad Cat',
+          slug: 'bad-cat',
+          previewImages: ['javascript:alert(1)'],
+        }),
+      );
+      expect(badCat.status).toBe(400);
+
+      const goodCat = await categoriesPOST(
+        jsonRequest('http://localhost/api/admin/categories', 'POST', {
+          name: 'Travel',
+          slug: 'travel',
+          previewImages: ['/api/media/t1.png', '/api/media/t2.png'],
+        }),
+      );
+      expect(goodCat.status).toBe(201);
+
+      const profileRes = await profilePUT(
+        jsonRequest('http://localhost/api/admin/profile', 'PUT', {
+          showShowcase: true,
+          showcaseDefaultLayout: 'tunnel',
+          showcaseUseProjectsFallback: false,
+          allFolderPreviewImages: ['/api/media/all-1.png'],
+        }),
+      );
+      expect(profileRes.status).toBe(200);
+      const updatedProfile = await profileRes.json();
+      expect(updatedProfile.showcaseDefaultLayout).toBe('tunnel');
+      expect(updatedProfile.showcaseUseProjectsFallback).toBe(false);
+      expect(updatedProfile.allFolderPreviewImages).toEqual(['/api/media/all-1.png']);
     });
   });
 });

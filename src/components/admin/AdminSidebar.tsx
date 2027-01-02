@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Orbit,
   Settings,
   Tags,
   UserCircle2,
@@ -26,6 +27,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, matchExact: true },
   { href: '/admin/projects', label: 'ผลงาน (Projects)', icon: FolderKanban },
   { href: '/admin/categories', label: 'หมวดหมู่ (Categories)', icon: Tags },
+  { href: '/admin/showcase', label: 'Orbis 3D Showcase', icon: Orbit },
   { href: '/admin/profile', label: 'โปรไฟล์ & หน้าเว็บ (Profile & Sections)', icon: UserCircle2 },
   { href: '/admin/settings', label: 'ตั้งค่า (Settings)', icon: Settings },
 ];

@@ -14,6 +14,7 @@ import {
 
 export type TopNavProps = {
   siteName: string;
+  showShowcase?: boolean;
   showAbout: boolean;
   showFocusAreas: boolean;
   showWorks: boolean;
@@ -24,6 +25,7 @@ export type TopNavProps = {
 
 export function TopNav({
   siteName,
+  showShowcase = false,
   showAbout,
   showFocusAreas,
   showWorks,
@@ -49,6 +51,7 @@ export function TopNav({
   };
 
   const navItems = [
+    showShowcase ? { id: 'showcase', label: t.nav.showcase, en: '3D Gallery' } : null,
     showAbout ? { id: 'about', label: t.nav.about, en: 'About' } : null,
     showFocusAreas ? { id: 'focus-areas', label: t.nav.focusAreas, en: 'Focus' } : null,
     showWorks ? { id: 'works', label: t.nav.works, en: 'Works' } : null,

@@ -401,7 +401,7 @@ body {
   filter: blur(0);
 }
 
-/* 3D Frosted Sapphire-Blue Acrylic Folder (keep perspective: 900px strictly on .glass-folder-stage) */
+/* Dark Frosted-Glass Folder (Moodboard / Travel reference; keep perspective: 900px strictly on .glass-folder-stage) */
 .glass-folder {
   display: flex;
 }
@@ -411,35 +411,37 @@ body {
 }
 
 .glass-folder-back {
-  background: linear-gradient(155deg, rgba(24, 72, 196, 0.88) 0%, rgba(10, 27, 78, 0.96) 100%);
-  border: 1px solid rgba(125, 211, 252, 0.38);
+  background: linear-gradient(180deg, rgba(32, 34, 42, 0.96) 0%, rgba(16, 17, 22, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 16px 34px -12px rgba(2, 6, 23, 0.9);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 42px -16px rgba(0, 0, 0, 0.9);
+  transition:
+    border-color 280ms ease,
+    box-shadow 300ms ease,
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .glass-folder-peeks {
-  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
   transform-origin: bottom center;
 }
 
 .glass-folder-flap {
   background: linear-gradient(
-    155deg,
-    rgba(191, 219, 254, 0.26) 0%,
-    rgba(29, 99, 255, 0.48) 44%,
-    rgba(10, 34, 105, 0.86) 100%
+    180deg,
+    rgba(24, 26, 33, 0.56) 0%,
+    rgba(14, 15, 20, 0.88) 100%
   );
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(191, 219, 254, 0.42);
+  backdrop-filter: blur(26px) saturate(145%);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
-    0 20px 40px -12px rgba(2, 6, 23, 0.92),
-    0 0 28px -8px rgba(37, 99, 235, 0.52),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.46),
-    inset 0 -10px 24px rgba(4, 12, 44, 0.48);
+    0 22px 44px -14px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+    inset 0 -12px 24px rgba(0, 0, 0, 0.38);
   transform-origin: bottom center;
-  transform: rotateX(-13deg);
+  transform: rotateX(-6deg);
   transition:
     transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 260ms ease,
@@ -447,40 +449,77 @@ body {
     background 260ms ease;
 }
 
-.glass-folder:hover .glass-folder-flap,
-.glass-folder:focus-visible .glass-folder-flap {
-  transform: rotateX(-27deg) translateY(3px);
-  border-color: rgba(245, 196, 81, 0.82);
+.glass-folder:hover .glass-folder-flap {
+  border-color: rgba(255, 255, 255, 0.28);
   box-shadow:
-    0 26px 48px -12px rgba(2, 6, 23, 0.95),
-    0 0 38px -6px rgba(56, 189, 248, 0.55),
-    0 0 24px -6px rgba(245, 196, 81, 0.42),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.58);
+    0 26px 52px -14px rgba(0, 0, 0, 0.96),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.36),
+    inset 0 -12px 24px rgba(0, 0, 0, 0.42);
 }
 
-.glass-folder:hover .glass-folder-peeks,
-.glass-folder:focus-visible .glass-folder-peeks {
-  transform: translateY(-14px) scale(1.05);
+.glass-folder:hover .glass-folder-peeks {
+  transform: translateY(-6px) scale(1.02);
+}
+
+.glass-folder-expanded .glass-folder-back {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 26px 60px -16px rgba(0, 0, 0, 0.95);
+}
+
+.glass-folder-expanded .glass-folder-flap {
+  background: linear-gradient(
+    180deg,
+    rgba(28, 30, 38, 0.64) 0%,
+    rgba(13, 14, 19, 0.92) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow:
+    0 28px 58px -12px rgba(0, 0, 0, 0.98),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -12px 28px rgba(0, 0, 0, 0.44);
+  transform: rotateX(-16deg) translateY(3px);
+}
+
+.glass-folder-expanded .glass-folder-peeks {
+  transform: translateY(-18px) scale(1.04);
 }
 
 .glass-folder-active .glass-folder-flap {
-  background: linear-gradient(
-    150deg,
-    rgba(245, 196, 81, 0.32) 0%,
-    rgba(37, 99, 235, 0.56) 48%,
-    rgba(11, 31, 94, 0.92) 100%
-  );
-  border-color: #f5c451;
-  box-shadow:
-    0 26px 48px -12px rgba(2, 6, 23, 0.96),
-    0 0 36px -4px rgba(245, 196, 81, 0.45),
-    0 0 46px -10px rgba(56, 189, 248, 0.52),
-    inset 0 1.5px 2px rgba(255, 248, 220, 0.58);
-  transform: rotateX(-22deg);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
-.glass-folder-active .glass-folder-peeks {
-  transform: translateY(-14px) scale(1.05);
+/* Hanging Vintage Edison Lightbulb Pendulum & Hint Animations */
+@keyframes lamp-pendulum {
+  0%,
+  100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+@keyframes lamp-hint-fade {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, 2px, 0);
+  }
+}
+
+.lamp-sway {
+  transform-origin: top center;
+  animation: lamp-pendulum 6.5s ease-in-out infinite;
+}
+
+.lamp-hint-pulse {
+  animation: lamp-hint-fade 2.6s ease-in-out infinite;
 }
 
 /* Respect Reduced Motion Preferences */
@@ -500,7 +539,9 @@ body {
   .btn-shimmer::after,
   .hero-enter,
   .hero-enter-delay-1,
-  .hero-enter-delay-2 {
+  .hero-enter-delay-2,
+  .lamp-sway,
+  .lamp-hint-pulse {
     animation: none !important;
   }
 
@@ -519,6 +560,7 @@ body {
   }
 
   .aura-card,
+  .glass-folder-back,
   .glass-folder-peeks,
   .glass-folder-flap {
     transition: none !important;
@@ -527,9 +569,9 @@ body {
   .aura-card-interactive:hover,
   .aura-card-interactive:focus-visible,
   .glass-folder:hover .glass-folder-flap,
-  .glass-folder:focus-visible .glass-folder-flap,
   .glass-folder:hover .glass-folder-peeks,
-  .glass-folder:focus-visible .glass-folder-peeks,
+  .glass-folder-expanded .glass-folder-flap,
+  .glass-folder-expanded .glass-folder-peeks,
   .glass-folder-active .glass-folder-flap,
   .glass-folder-active .glass-folder-peeks {
     transform: none !important;

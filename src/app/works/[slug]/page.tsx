@@ -12,6 +12,7 @@ import {
   Star,
 } from 'lucide-react';
 import { AmbientAura } from '@/components/public/AmbientAura';
+import { HangingLampToggle } from '@/components/public/HangingLampToggle';
 import {
   CompassDialRing,
   CrosshairMark,
@@ -130,6 +131,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
     <div className="relative min-h-screen bg-[#040817] text-[#F5F3EE]">
       <ScrollProgressBar />
       <AmbientAura />
+      <HangingLampToggle locale={locale} />
 
       {project.isPublished && !session && (
         <ProjectViewTracker slug={project.slug} isPublished={project.isPublished} />

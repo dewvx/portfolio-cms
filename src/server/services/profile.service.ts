@@ -3,6 +3,7 @@ import type {
   ExperienceItem,
   FocusArea,
   Prisma,
+  ShowcaseSlide,
   SiteProfile,
   SkillItem,
 } from '@prisma/client';
@@ -12,9 +13,11 @@ import {
   type ContactLink,
   parseContactLinks,
   parseProfileMeta,
+  parseStringArray,
   type ProfileMetaItem,
 } from '../lib/json-fields';
 import { revalidatePortfolio } from '../lib/revalidate';
+import { normalizePreviewImages } from './category.service';
 import {
   type FolderPreviewItem,
   PROJECT_INCLUDE,
@@ -31,6 +34,7 @@ import {
   resolveDb,
   type ServiceDeps,
 } from './shared';
+import { normalizeShowcaseLayout, type ShowcaseLayout } from './showcase.service';
 
 export type ContactLinkInput = {
   label: string;
@@ -61,6 +65,10 @@ export type SiteProfileDTO = {
   showWorks: boolean;
   showContact: boolean;
   showResume: boolean;
+  showShowcase: boolean;
+  showcaseDefaultLayout: ShowcaseLayout;
+  showcaseUseProjectsFallback: boolean;
+  allFolderPreviewImages: string[];
   updatedAt: Date;
 };
 
@@ -72,6 +80,7 @@ export type PublicHomeData = {
   categories: Category[];
   projects: ProjectDTO[];
   folderPreviews: Record<string, FolderPreviewItem[]>;
+  showcaseSlides: ShowcaseSlide[];
 };
 
 export type AdminProfileBundle = {
@@ -79,6 +88,7 @@ export type AdminProfileBundle = {
   experiences: ExperienceItem[];
   skills: SkillItem[];
   focusAreas: FocusArea[];
+  showcaseSlides: ShowcaseSlide[];
 };
 
 export type TopProjectView = {
@@ -120,6 +130,10 @@ export type UpdateSiteProfileInput = Partial<{
   showWorks: boolean;
   showContact: boolean;
   showResume: boolean;
+  showShowcase: boolean;
+  showcaseDefaultLayout: ShowcaseLayout;
+  showcaseUseProjectsFallback: boolean;
+  allFolderPreviewImages: string[];
 }>;
 
 export type UpdateSeoSettingsInput = Partial<{
@@ -148,62 +162,92 @@ export type FocusAreaInput = {
 };
 
 function toSiteProfileDTO(record: SiteProfile): SiteProfileDTO {
-  const { profileMetaJson, contactLinksJson, ...rest } = record;
+  const {
+    profileMetaJson,
+    contactLinksJson,
+    allFolderPreviewImagesJson,
+    showcaseDefaultLayout,
+    ...rest
+  } = record;
   return {
     ...rest,
+    showcaseDefaultLayout: normalizeShowcaseLayout(showcaseDefaultLayout),
     profileMeta: parseProfileMeta(profileMetaJson),
     contactLinks: parseContactLinks(contactLinksJson),
+    allFolderPreviewImages: parseStringArray(allFolderPreviewImagesJson),
   };
 }
 
 export async function getPublicHomeData(deps?: ServiceDeps): Promise<PublicHomeData> {
   const db = resolveDb(deps);
-  const [profile, experiences, skills, focusAreas, categories, rawProjects] = await Promise.all([
-    db.siteProfile.findUnique({ where: { id: 1 } }),
-    db.experienceItem.findMany({ orderBy: { sortOrder: 'asc' } }),
-    db.skillItem.findMany({ orderBy: { sortOrder: 'asc' } }),
-    db.focusArea.findMany({ where: { isVisible: true }, orderBy: { sortOrder: 'asc' } }),
-    db.category.findMany({ orderBy: { sortOrder: 'asc' } }),
-    db.project.findMany({
-      where: { isPublished: true },
-      orderBy: { sortOrder: 'asc' },
-      include: PROJECT_INCLUDE,
-    }),
-  ]);
+  const [profile, experiences, skills, focusAreas, categories, rawProjects, showcaseSlides] =
+    await Promise.all([
+      db.siteProfile.findUnique({ where: { id: 1 } }),
+      db.experienceItem.findMany({ orderBy: { sortOrder: 'asc' } }),
+      db.skillItem.findMany({ orderBy: { sortOrder: 'asc' } }),
+      db.focusArea.findMany({ where: { isVisible: true }, orderBy: { sortOrder: 'asc' } }),
+      db.category.findMany({ orderBy: { sortOrder: 'asc' } }),
+      db.project.findMany({
+        where: { isPublished: true },
+        orderBy: { sortOrder: 'asc' },
+        include: PROJECT_INCLUDE,
+      }),
+      db.showcaseSlide.findMany({ where: { isVisible: true }, orderBy: { sortOrder: 'asc' } }),
+    ]);
 
   if (!profile) {
     throw new NotFoundError('Site profile not found');
   }
 
+  const profileDTO = toSiteProfileDTO(profile);
   const projects = rawProjects.map(toProjectDTO);
   const folderPreviews: Record<string, FolderPreviewItem[]> = {
-    all: selectFolderPreviews(projects, 3),
+    all:
+      profileDTO.allFolderPreviewImages.length > 0
+        ? profileDTO.allFolderPreviewImages.map((imageUrl, idx) => ({
+            id: `all-custom-${idx}`,
+            title: '',
+            slug: '',
+            imageUrl,
+          }))
+        : selectFolderPreviews(projects, 4),
   };
   for (const category of categories) {
-    folderPreviews[category.slug] = selectFolderPreviews(
-      projects.filter((project) => project.categoryId === category.id),
-      3,
-    );
+    const customImages = parseStringArray(category.previewImagesJson);
+    folderPreviews[category.slug] =
+      customImages.length > 0
+        ? customImages.map((imageUrl, idx) => ({
+            id: `${category.id}-custom-${idx}`,
+            title: category.name,
+            slug: category.slug,
+            imageUrl,
+          }))
+        : selectFolderPreviews(
+            projects.filter((project) => project.categoryId === category.id),
+            4,
+          );
   }
 
   return {
-    profile: toSiteProfileDTO(profile),
+    profile: profileDTO,
     experiences,
     skills,
     focusAreas,
     categories,
     projects,
     folderPreviews,
+    showcaseSlides,
   };
 }
 
 export async function getAdminProfileBundle(deps?: ServiceDeps): Promise<AdminProfileBundle> {
   const db = resolveDb(deps);
-  const [profile, experiences, skills, focusAreas] = await Promise.all([
+  const [profile, experiences, skills, focusAreas, showcaseSlides] = await Promise.all([
     db.siteProfile.findUnique({ where: { id: 1 } }),
     db.experienceItem.findMany({ orderBy: { sortOrder: 'asc' } }),
     db.skillItem.findMany({ orderBy: { sortOrder: 'asc' } }),
     db.focusArea.findMany({ orderBy: { sortOrder: 'asc' } }),
+    db.showcaseSlide.findMany({ orderBy: { sortOrder: 'asc' } }),
   ]);
 
   if (!profile) {
@@ -215,6 +259,7 @@ export async function getAdminProfileBundle(deps?: ServiceDeps): Promise<AdminPr
     experiences,
     skills,
     focusAreas,
+    showcaseSlides,
   };
 }
 
@@ -317,6 +362,22 @@ export async function updateSiteProfile(
   if (input.showWorks !== undefined) data.showWorks = input.showWorks;
   if (input.showContact !== undefined) data.showContact = input.showContact;
   if (input.showResume !== undefined) data.showResume = input.showResume;
+  if (input.showShowcase !== undefined) data.showShowcase = input.showShowcase;
+  if (input.showcaseDefaultLayout !== undefined) {
+    data.showcaseDefaultLayout = normalizeShowcaseLayout(input.showcaseDefaultLayout);
+  }
+  if (input.showcaseUseProjectsFallback !== undefined) {
+    data.showcaseUseProjectsFallback = input.showcaseUseProjectsFallback;
+  }
+
+  let removedAllFolderImages: string[] = [];
+  if (input.allFolderPreviewImages !== undefined) {
+    const previousImages = parseStringArray(existing.allFolderPreviewImagesJson);
+    const nextImages = normalizePreviewImages(input.allFolderPreviewImages);
+    const nextSet = new Set(nextImages);
+    removedAllFolderImages = previousImages.filter((url) => !nextSet.has(url));
+    data.allFolderPreviewImagesJson = JSON.stringify(nextImages);
+  }
 
   const updated = await db.siteProfile.update({
     where: { id: 1 },
@@ -343,6 +404,9 @@ export async function updateSiteProfile(
     existing.resumeUrl !== updated.resumeUrl
   ) {
     await cleanupMediaUrl(existing.resumeUrl, db, adapter);
+  }
+  for (const removedUrl of removedAllFolderImages) {
+    await cleanupMediaUrl(removedUrl, db, adapter);
   }
 
   revalidatePortfolio();

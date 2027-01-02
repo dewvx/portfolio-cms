@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdmin } from '@/server/auth/session';
-import { handleApiError, readJsonBody } from '@/server/lib/http';
+import { handleApiError, readJsonBody, safeUrlSchema } from '@/server/lib/http';
 import { createCategory, listCategoriesWithMeta } from '@/server/services/category.service';
 
 const createCategorySchema = z.object({
   name: z.string().trim().min(1, 'Category name is required'),
   slug: z.string().optional(),
   description: z.string().optional(),
+  previewImages: z.array(safeUrlSchema).max(6).optional(),
 });
 
 export async function GET(): Promise<NextResponse> {

@@ -9,6 +9,7 @@ export function normalizeLocale(raw: string | null | undefined): Locale {
 
 export type PublicUiCopy = {
   nav: {
+    showcase: string;
     about: string;
     focusAreas: string;
     works: string;
@@ -16,6 +17,33 @@ export type PublicUiCopy = {
     openMenu: string;
     closeMenu: string;
     switchLanguage: string;
+  };
+  lamp: {
+    turnOnLabel: string;
+    turnOffLabel: string;
+    hintOff: string;
+    hintOn: string;
+  };
+  showcase: {
+    badge: string;
+    headingPrefix: string;
+    headingAccent: string;
+    subtitle: string;
+    modes: {
+      sphere: string;
+      dome: string;
+      helix: string;
+      tunnel: string;
+    };
+    dragHint: string;
+    playLabel: string;
+    pauseLabel: string;
+    resetView: string;
+    openLink: string;
+    closeModal: string;
+    prevSlide: string;
+    nextSlide: string;
+    itemsUnit: string;
   };
   hero: {
     specialtiesAria: string;
@@ -49,6 +77,10 @@ export type PublicUiCopy = {
     noPreview: string;
     enterRoomButton: string;
     folderClickHint: string;
+    folderExpandAria: string;
+    folderCollapseAria: string;
+    folderOpenRoom: string;
+    itemsUnit: string;
     roomLabel: string;
     roomExitButton: string;
     roomCloseAria: string;
@@ -123,6 +155,7 @@ export type PublicUiCopy = {
 export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
   th: {
     nav: {
+      showcase: '3D แกลเลอรี',
       about: 'เกี่ยวกับ',
       focusAreas: 'ความเชี่ยวชาญ',
       works: 'ผลงาน',
@@ -130,6 +163,34 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       openMenu: 'เปิดเมนูนำทาง',
       closeMenu: 'ปิดเมนูนำทาง',
       switchLanguage: 'สลับภาษา',
+    },
+    lamp: {
+      turnOnLabel: 'เปิดไฟให้เว็บมีสีสัน',
+      turnOffLabel: 'ปิดไฟเป็นโหมดสีเทา',
+      hintOff: 'คลิกเปิดไฟ',
+      hintOn: 'ปิดไฟ',
+    },
+    showcase: {
+      badge: 'Interactive 3D Archive',
+      headingPrefix: 'ORBIS',
+      headingAccent: 'Showcase',
+      subtitle:
+        'ลากเพื่อหมุนสำรวจผลงานแบบ 3 มิติ สลับมุมมองได้ 4 รูปแบบ หรือคลิกที่ภาพเพื่อขยายดูรายละเอียดเต็ม',
+      modes: {
+        sphere: 'Sphere',
+        dome: 'Dome',
+        helix: 'Helix',
+        tunnel: 'Tunnel',
+      },
+      dragHint: 'ลากเพื่อหมุน 3D · ใช้ปุ่ม ← → หรือคลิกภาพเพื่อเปิดดูเต็มจอ',
+      playLabel: 'หมุนอัตโนมัติ',
+      pauseLabel: 'หยุดหมุน',
+      resetView: 'รีเซ็ตมุมมอง',
+      openLink: 'เปิดดูผลงาน',
+      closeModal: 'ปิดหน้าต่างภาพขยาย',
+      prevSlide: 'ภาพก่อนหน้า',
+      nextSlide: 'ภาพถัดไป',
+      itemsUnit: 'ภาพ',
     },
     hero: {
       specialtiesAria: 'สาขาความเชี่ยวชาญ',
@@ -164,6 +225,10 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       noPreview: 'No Preview',
       enterRoomButton: 'เข้าห้องจัดแสดง',
       folderClickHint: 'คลิกเข้าห้องผลงาน',
+      folderExpandAria: 'กางดูภาพในโฟลเดอร์',
+      folderCollapseAria: 'พับปิดโฟลเดอร์',
+      folderOpenRoom: 'เข้าห้องงาน',
+      itemsUnit: 'รายการ',
       roomLabel: 'ห้องจัดแสดงผลงาน',
       roomExitButton: 'ออกสู่หน้ารวม (ESC)',
       roomCloseAria: 'ปิดห้องจัดแสดงผลงาน',
@@ -237,6 +302,7 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
   },
   en: {
     nav: {
+      showcase: '3D Gallery',
       about: 'About',
       focusAreas: 'Focus Areas',
       works: 'Works',
@@ -244,6 +310,34 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       openMenu: 'Open navigation menu',
       closeMenu: 'Close navigation menu',
       switchLanguage: 'Switch language',
+    },
+    lamp: {
+      turnOnLabel: 'Turn on the light for full color',
+      turnOffLabel: 'Turn off the light for monochrome',
+      hintOff: 'Click to light up',
+      hintOn: 'Lights off',
+    },
+    showcase: {
+      badge: 'Interactive 3D Archive',
+      headingPrefix: 'ORBIS',
+      headingAccent: 'Showcase',
+      subtitle:
+        'Drag to orbit the collection in 3D, switch between four spatial layouts, or click any frame to inspect it fullscreen.',
+      modes: {
+        sphere: 'Sphere',
+        dome: 'Dome',
+        helix: 'Helix',
+        tunnel: 'Tunnel',
+      },
+      dragHint: 'Drag to orbit · Use ← → keys or click any card to expand',
+      playLabel: 'Auto-Rotate',
+      pauseLabel: 'Pause',
+      resetView: 'Reset View',
+      openLink: 'Open Project',
+      closeModal: 'Close preview',
+      prevSlide: 'Previous slide',
+      nextSlide: 'Next slide',
+      itemsUnit: 'items',
     },
     hero: {
       specialtiesAria: 'Areas of focus',
@@ -278,6 +372,10 @@ export const PUBLIC_UI_COPY: Record<Locale, PublicUiCopy> = {
       noPreview: 'No Preview',
       enterRoomButton: 'Exhibition Room',
       folderClickHint: 'Click to enter room',
+      folderExpandAria: 'Expand folder previews',
+      folderCollapseAria: 'Collapse folder previews',
+      folderOpenRoom: 'Open Room',
+      itemsUnit: 'items',
       roomLabel: 'Exhibition Room',
       roomExitButton: 'Back to Archive (ESC)',
       roomCloseAria: 'Close exhibition room',

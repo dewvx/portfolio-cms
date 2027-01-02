@@ -3,13 +3,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { Category } from '@prisma/client';
-import { ArrowUpRight, DoorOpen, FolderOpen, Search, Star, Tag, X } from 'lucide-react';
+import { ArrowUpRight, DoorOpen, FolderOpen, Plus, Search, Star, Tag, X } from 'lucide-react';
 import type { FolderPreviewItem, ProjectDTO } from '@/server/services/project.service';
 import {
   CrosshairMark,
   CuttingMatRuler,
   HudBarcode,
-  PixelCursorArrow,
   PlanetOrbitIcon,
 } from './CraftOrnaments';
 import { FolderExhibitionRoom } from './FolderExhibitionRoom';
@@ -28,82 +27,116 @@ export type WorksSectionProps = {
 
 type GlassFolderCardProps = {
   label: string;
-  hint: string;
+  itemsUnit: string;
+  expandAria: string;
+  collapseAria: string;
+  openRoomLabel: string;
   count: number;
   previews: FolderPreviewItem[];
   isActive: boolean;
-  showCursorOrnament?: boolean;
-  onSelect: () => void;
+  isExpanded: boolean;
+  onToggleExpand: () => void;
+  onOpenRoom: () => void;
 };
+
+function getMiniCardTransform(idx: number, total: number, isExpanded: boolean): string {
+  if (total <= 1) {
+    return isExpanded
+      ? 'translate3d(0px, -42px, 0) rotate(0deg) scale(1.08)'
+      : 'translate3d(0px, -6px, 0) rotate(0deg) scale(1)';
+  }
+  if (total === 2) {
+    if (isExpanded) {
+      return idx === 0
+        ? 'translate3d(-50px, -36px, 0) rotate(-13deg) scale(1.04)'
+        : 'translate3d(48px, -40px, 0) rotate(11deg) scale(1.06)';
+    }
+    return idx === 0
+      ? 'translate3d(-26px, -6px, 0) rotate(-7deg) scale(0.96)'
+      : 'translate3d(24px, -10px, 0) rotate(5deg) scale(1)';
+  }
+  if (total === 3) {
+    if (isExpanded) {
+      return idx === 0
+        ? 'translate3d(-72px, -24px, 0) rotate(-18deg) scale(0.98)'
+        : idx === 1
+          ? 'translate3d(0px, -50px, 0) rotate(-2deg) scale(1.08)'
+          : 'translate3d(72px, -26px, 0) rotate(16deg) scale(1)';
+    }
+    return idx === 0
+      ? 'translate3d(-44px, -2px, 0) rotate(-10deg) scale(0.92)'
+      : idx === 1
+        ? 'translate3d(-4px, -16px, 0) rotate(-2deg) scale(1)'
+        : 'translate3d(40px, -4px, 0) rotate(8deg) scale(0.96)';
+  }
+  // 4 fanned cards matching Moodboard / Travel reference
+  if (isExpanded) {
+    return idx === 0
+      ? 'translate3d(-86px, -18px, 0) rotate(-20deg) scale(0.92)'
+      : idx === 1
+        ? 'translate3d(-30px, -52px, 0) rotate(-5deg) scale(1.06)'
+        : idx === 2
+          ? 'translate3d(34px, -46px, 0) rotate(8deg) scale(1.02)'
+          : 'translate3d(88px, -18px, 0) rotate(19deg) scale(0.94)';
+  }
+  return idx === 0
+    ? 'translate3d(-54px, 0px, 0) rotate(-12deg) scale(0.9)'
+    : idx === 1
+      ? 'translate3d(-20px, -14px, 0) rotate(-5deg) scale(0.95)'
+      : idx === 2
+        ? 'translate3d(14px, -18px, 0) rotate(2deg) scale(0.98)'
+        : 'translate3d(46px, -6px, 0) rotate(9deg) scale(1)';
+}
 
 function GlassFolderCard({
   label,
-  hint,
+  itemsUnit,
+  expandAria,
+  collapseAria,
+  openRoomLabel,
   count,
   previews,
   isActive,
-  showCursorOrnament = false,
-  onSelect,
+  isExpanded,
+  onToggleExpand,
+  onOpenRoom,
 }: GlassFolderCardProps) {
   const miniCards = previews.slice(0, 4);
+  const bleedImages = previews.slice(0, 2);
 
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={isActive}
-      data-cursor-label={`${hint} ↗`}
-      className={`glass-folder tap-spring group relative flex w-full max-w-[244px] flex-col items-center rounded-2xl px-2 pb-2 pt-11 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#F5C451]/45 ${
+    <div
+      className={`glass-folder group relative flex w-full max-w-[268px] flex-col items-center pt-16 text-left ${
         isActive ? 'glass-folder-active' : ''
-      }`}
+      } ${isExpanded ? 'glass-folder-expanded z-30' : 'z-10'}`}
     >
-      <div className="glass-folder-stage relative h-38 w-full sm:h-42">
-        {/* Count badge pinned top-right */}
-        <span
-          className={`font-display absolute -right-1.5 -top-3.5 z-30 flex h-8 min-w-8 items-center justify-center rounded-full border px-2 text-xs font-bold shadow-lg transition-transform duration-300 group-hover:scale-110 ${
-            isActive
-              ? 'border-[#F5C451] bg-[#F5C451] text-[#040817]'
-              : 'border-sky-300/45 bg-[#091A4A] text-sky-100'
+      <div className="glass-folder-stage relative h-[156px] w-full sm:h-[168px]">
+        {/* Dark matte backplate (sleek rounded Moodboard/Travel silhouette) */}
+        <div
+          aria-hidden="true"
+          className={`glass-folder-back absolute inset-x-1 bottom-0 rounded-[24px] transition-all duration-300 ${
+            isExpanded ? '-top-7' : 'top-3'
           }`}
-        >
-          <AnimatedCount value={count} padTo={2} />
-        </span>
+        />
 
-        {/* Back frosted royal-blue acrylic plate with folder tab (Social Media Flyer Designs DNA) */}
-        <div className="glass-folder-back absolute inset-x-1 bottom-0 top-3 rounded-2xl">
-          <div className="absolute -top-3.5 left-3.5 h-4.5 w-20 rounded-t-xl border-x border-t border-sky-300/45 bg-gradient-to-b from-[#2563EB] to-[#123AA6]" />
-        </div>
-
-        {/* Up to 4 fanning flyer cards arcing out with Jitter "Share Your Work" spring fan-out */}
-        <div className="glass-folder-peeks pointer-events-none absolute inset-x-2 bottom-6 top-0 z-10 flex items-end justify-center">
+        {/* Peeking / Fanning landscape preview cards (clickable when expanded to enter room) */}
+        <div className="glass-folder-peeks absolute inset-x-0 bottom-10 top-0 z-10 flex items-end justify-center">
           {miniCards.length > 0 ? (
             miniCards.map((item, idx) => {
-              const offsetClasses =
-                miniCards.length === 1
-                  ? 'translate-y-0 rotate-0 z-20 group-hover:-translate-y-3 group-hover:scale-105'
-                  : miniCards.length === 2
-                    ? idx === 0
-                      ? '-translate-x-5 translate-y-1 -rotate-7 z-10 group-hover:-translate-x-8 group-hover:-translate-y-2 group-hover:-rotate-12'
-                      : 'translate-x-5 translate-y-0 rotate-6 z-20 group-hover:translate-x-8 group-hover:-translate-y-3 group-hover:rotate-12'
-                    : miniCards.length === 3
-                      ? idx === 0
-                        ? '-translate-x-8 translate-y-2 -rotate-11 z-10 group-hover:-translate-x-11 group-hover:-translate-y-1 group-hover:-rotate-16'
-                        : idx === 1
-                          ? 'translate-x-0 -translate-y-2.5 rotate-0 z-30 group-hover:-translate-y-5 group-hover:scale-105'
-                          : 'translate-x-8 translate-y-2 rotate-11 z-20 group-hover:translate-x-11 group-hover:-translate-y-1 group-hover:rotate-16'
-                      : idx === 0
-                        ? '-translate-x-10 translate-y-3 -rotate-14 z-10 group-hover:-translate-x-13 group-hover:translate-y-0 group-hover:-rotate-18'
-                        : idx === 1
-                          ? '-translate-x-3.5 -translate-y-1.5 -rotate-4 z-20 group-hover:-translate-x-5 group-hover:-translate-y-4 group-hover:-rotate-8'
-                          : idx === 2
-                            ? 'translate-x-3.5 -translate-y-2 rotate-4 z-30 group-hover:translate-x-5 group-hover:-translate-y-5 group-hover:rotate-8'
-                            : 'translate-x-10 translate-y-3 rotate-14 z-10 group-hover:translate-x-13 group-hover:translate-y-0 group-hover:rotate-18';
-
+              const transform = getMiniCardTransform(idx, miniCards.length, isExpanded);
+              const zIndex = idx === 1 ? 24 : idx === 2 ? 22 : idx === 3 ? 20 : 18;
               return (
-                <div
+                <button
                   key={`${item.id}-${idx}`}
-                  style={{ transitionDelay: `${idx * 38}ms` }}
-                  className={`jitter-fan-card absolute bottom-0 h-24 w-22 overflow-hidden rounded-xl border border-white/35 bg-[#040817] shadow-2xl sm:h-28 sm:w-25 ${offsetClasses}`}
+                  type="button"
+                  onClick={isExpanded ? onOpenRoom : onToggleExpand}
+                  aria-label={isExpanded ? `${openRoomLabel}: ${label}` : `${expandAria}: ${label}`}
+                  style={{
+                    transform,
+                    zIndex,
+                    transitionDelay: `${idx * 35}ms`,
+                  }}
+                  className="jitter-fan-card absolute bottom-0 h-[86px] w-[116px] cursor-pointer overflow-hidden rounded-[14px] border border-white/25 bg-[#12141B] shadow-[0_14px_30px_-8px_rgba(0,0,0,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-[96px] sm:w-[128px]"
                 >
                   <img
                     src={item.imageUrl}
@@ -111,46 +144,83 @@ function GlassFolderCard({
                     aria-hidden="true"
                     className="h-full w-full object-cover"
                   />
-                </div>
+                </button>
               );
             })
           ) : (
-            <div className="absolute bottom-2 flex h-20 w-24 items-center justify-center rounded-xl border border-dashed border-sky-200/35 bg-sky-400/10 text-sky-200/60">
-              <FolderOpen className="h-7 w-7" aria-hidden="true" />
+            <div
+              aria-hidden="true"
+              className="absolute bottom-3 flex h-[76px] w-[112px] items-center justify-center rounded-[14px] border border-dashed border-white/20 bg-white/[0.04] text-zinc-500"
+            >
+              <FolderOpen className="h-6 w-6" />
             </div>
           )}
         </div>
 
-        {/* Translucent frosted sapphire-blue acrylic front pocket */}
-        <div className="glass-folder-flap absolute inset-x-0 bottom-0 z-20 flex h-25 flex-col justify-between rounded-2xl p-3.5 sm:h-27 sm:p-4">
-          <div className="flex items-center justify-between gap-1.5">
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className={`inline-block h-1.5 w-1.5 rounded-full ${
-                  isActive ? 'bg-[#F5C451] shadow-[0_0_8px_#F5C451]' : 'bg-sky-300'
-                }`}
-              />
-              <span className="font-display text-[9px] font-bold uppercase tracking-[0.18em] text-sky-100/85">
-                {hint}
+        {/* Frosted dark glass front pocket with blurred ambient color bleed */}
+        <div className="glass-folder-flap absolute inset-x-0 bottom-0 z-20 flex h-[96px] flex-col justify-end overflow-hidden rounded-[22px] p-4 sm:h-[104px]">
+          {/* Ambient color bleed from peeking images behind the frosted pocket */}
+          {bleedImages.length > 0 && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div className="flex h-full w-full opacity-55">
+                {bleedImages.map((img, idx) => (
+                  <img
+                    key={`bleed-${img.id}-${idx}`}
+                    src={img.imageUrl}
+                    alt=""
+                    className="h-24 w-full -translate-y-8 scale-125 object-cover blur-2xl saturate-150"
+                  />
+                ))}
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0D0E13]/92 via-[#0E1016]/68 to-transparent" />
+            </div>
+          )}
+
+          {/* Subtle top specular glass rim */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent"
+          />
+
+          <div className="relative z-10 flex items-end justify-between gap-3">
+            {/* Folder title & count — clicking opens room when expanded, otherwise expands fan */}
+            <button
+              type="button"
+              onClick={isExpanded ? onOpenRoom : onToggleExpand}
+              className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0E13]"
+            >
+              <span className="font-display block truncate text-[15px] font-bold leading-tight text-white sm:text-base">
+                {label}
               </span>
-            </span>
-            <DoorOpen
-              className="h-3.5 w-3.5 shrink-0 text-sky-100/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-[#F5C451]"
-              aria-hidden="true"
-            />
+              <span className="mt-0.5 block text-xs font-medium text-zinc-400">
+                <AnimatedCount value={count} /> {itemsUnit}
+              </span>
+              {isExpanded && (
+                <span className="mt-1 inline-flex items-center gap-1 font-display text-[10px] font-semibold uppercase tracking-wider text-white/90 transition-colors hover:text-[#F5C451]">
+                  <DoorOpen className="h-3 w-3" aria-hidden="true" />
+                  <span>{openRoomLabel}</span>
+                </span>
+              )}
+            </button>
+
+            {/* Crisp white circular + / × toggle button matching reference */}
+            <button
+              type="button"
+              onClick={onToggleExpand}
+              aria-expanded={isExpanded}
+              aria-label={isExpanded ? `${collapseAria}: ${label}` : `${expandAria}: ${label}`}
+              className="tap-spring inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#0B0C10] shadow-[0_6px_18px_rgba(0,0,0,0.45)] transition-transform hover:scale-105 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C451]"
+            >
+              {isExpanded ? (
+                <X className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+              ) : (
+                <Plus className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+              )}
+            </button>
           </div>
-
-          <span className="font-display line-clamp-2 text-sm font-bold leading-snug text-white drop-shadow-sm sm:text-base">
-            {label}
-          </span>
         </div>
-
-        {showCursorOrnament && (
-          <PixelCursorArrow className="pointer-events-none absolute -bottom-3 -right-2 z-30 hidden h-8 w-7 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110 sm:block" />
-        )}
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -162,6 +232,7 @@ export function WorksSection({
 }: WorksSectionProps) {
   const t = getPublicUiCopy(locale);
   const [selectedSlug, setSelectedSlug] = useState<string>('all');
+  const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isRoomOpen, setIsRoomOpen] = useState<boolean>(false);
@@ -209,6 +280,17 @@ export function WorksSection({
   const handleSelectCategory = (slug: string) => {
     setSelectedSlug(slug);
     syncUrlParams(slug, selectedTag, searchQuery);
+  };
+
+  const handleToggleFolderExpand = (slug: string) => {
+    setExpandedSlug((prev) => {
+      const next = prev === slug ? null : slug;
+      if (next !== null) {
+        setSelectedSlug(slug);
+        syncUrlParams(slug, selectedTag, searchQuery);
+      }
+      return next;
+    });
   };
 
   const handleEnterFolderRoom = (slug: string) => {
@@ -324,21 +406,25 @@ export function WorksSection({
         </ScrollReveal>
 
         <CursorFollowZone label={`${t.works.folderClickHint} ↗`}>
-          {/* Interactive 3D Frosted Sapphire-Blue Category Folders — click any folder to step into its Exhibition Room */}
+          {/* Dark Frosted-Glass Category Folders (Moodboard / Travel reference) — click + to fan out previews, then click cards/Open Room to enter Exhibition Room */}
           <ScrollReveal delayMs={80}>
             <div
               role="group"
               aria-label={t.works.categoriesAria}
-              className="mb-14 grid grid-cols-2 justify-items-center gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4"
+              className="mb-14 grid grid-cols-1 justify-items-center gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3"
             >
               <GlassFolderCard
                 label={t.works.allFolderLabel}
-                hint={t.works.folderClickHint}
+                itemsUnit={t.works.itemsUnit}
+                expandAria={t.works.folderExpandAria}
+                collapseAria={t.works.folderCollapseAria}
+                openRoomLabel={t.works.folderOpenRoom}
                 count={projects.length}
                 previews={folderPreviews.all ?? []}
                 isActive={selectedSlug === 'all'}
-                showCursorOrnament
-                onSelect={() => handleEnterFolderRoom('all')}
+                isExpanded={expandedSlug === 'all'}
+                onToggleExpand={() => handleToggleFolderExpand('all')}
+                onOpenRoom={() => handleEnterFolderRoom('all')}
               />
 
               {sortedCategories.map((category) => {
@@ -347,11 +433,16 @@ export function WorksSection({
                   <GlassFolderCard
                     key={category.id}
                     label={category.name}
-                    hint={t.works.folderClickHint}
+                    itemsUnit={t.works.itemsUnit}
+                    expandAria={t.works.folderExpandAria}
+                    collapseAria={t.works.folderCollapseAria}
+                    openRoomLabel={t.works.folderOpenRoom}
                     count={count}
                     previews={folderPreviews[category.slug] ?? []}
                     isActive={selectedSlug === category.slug}
-                    onSelect={() => handleEnterFolderRoom(category.slug)}
+                    isExpanded={expandedSlug === category.slug}
+                    onToggleExpand={() => handleToggleFolderExpand(category.slug)}
+                    onOpenRoom={() => handleEnterFolderRoom(category.slug)}
                   />
                 );
               })}

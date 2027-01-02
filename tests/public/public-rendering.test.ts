@@ -22,6 +22,10 @@ import {
   KineticHeadline,
   stepSpring1D,
 } from '@/components/public/MotionPrimitives';
+import {
+  HangingLampToggle,
+  resolveInitialLampState,
+} from '@/components/public/HangingLampToggle';
 import { HeroSection, resolveSafeResumeUrl } from '@/components/public/HeroSection';
 import { MarkdownContent, safeUrlTransform } from '@/components/public/MarkdownContent';
 import {
@@ -29,6 +33,11 @@ import {
   trapFocusOnTab,
 } from '@/components/public/ProjectGalleryLightbox';
 import { ProjectVideoEmbed } from '@/components/public/ProjectVideoEmbed';
+import {
+  OrbisShowcaseSection,
+  computeOrbisCardPose,
+  resolveOrbisItems,
+} from '@/components/public/OrbisShowcaseSection';
 import { TopNav } from '@/components/public/TopNav';
 import { WorksSection } from '@/components/public/WorksSection';
 import type { SiteProfileDTO } from '@/server/services/profile.service';
@@ -46,6 +55,7 @@ function makeProject(overrides: Partial<ProjectDTO> & { id: string; title: strin
       name: 'Brand Identity',
       slug: 'brand-identity',
       description: '',
+      previewImagesJson: '[]',
       sortOrder: 1,
     },
     year: '2026',
@@ -177,6 +187,7 @@ describe('WorksSection', () => {
             name: 'Brand Identity',
             slug: 'brand-identity',
             description: 'งานอัตลักษณ์',
+            previewImagesJson: '[]',
             sortOrder: 1,
           },
         ],
@@ -352,6 +363,10 @@ function makeProfile(overrides: Partial<SiteProfileDTO> = {}): SiteProfileDTO {
     showWorks: true,
     showContact: true,
     showResume: false,
+    showShowcase: true,
+    showcaseDefaultLayout: 'sphere',
+    showcaseUseProjectsFallback: true,
+    allFolderPreviewImages: [],
     updatedAt: new Date('2026-01-01T00:00:00Z'),
     ...overrides,
   };
@@ -684,6 +699,7 @@ describe('FolderExhibitionRoom & Sapphire-Prism @dxvvgraphics_ UI', () => {
             name: 'Brand Identity',
             slug: 'brand-identity',
             description: '',
+            previewImagesJson: '[]',
             sortOrder: 1,
           },
         ],
@@ -913,5 +929,172 @@ describe('BackstageGalleryRing (Motion+ Gallery: Backstage style)', () => {
     expect(html).toContain('Poster Beta');
     expect(html).toContain('2 images');
     expect(html).toContain('>Grid<');
+  });
+});
+
+describe('OrbisShowcaseSection & Dark Frosted Folder Cards', () => {
+  it('computes finite bounded poses for sphere, dome, helix, and tunnel layouts', () => {
+    const modes = ['sphere', 'dome', 'helix', 'tunnel'] as const;
+    for (const mode of modes) {
+      const poses = Array.from({ length: 8 }, (_, idx) =>
+        computeOrbisCardPose(idx, 8, mode, -0.1, 0.35, 1120, 540),
+      );
+      for (const pose of poses) {
+        expect(Number.isFinite(pose.x)).toBe(true);
+        expect(Number.isFinite(pose.y)).toBe(true);
+        expect(Number.isFinite(pose.z)).toBe(true);
+        expect(pose.scale).toBeGreaterThan(0);
+        expect(pose.opacity).toBeGreaterThan(0);
+        expect(pose.opacity).toBeLessThanOrEqual(1);
+      }
+      const uniqueX = new Set(poses.map((p) => p.x.toFixed(1)));
+      expect(uniqueX.size).toBeGreaterThan(2);
+    }
+  });
+
+  it('prefers custom visible showcase slides and falls back to project images when empty', () => {
+    const proj = makeProject({
+      id: 'p-fb',
+      title: 'Fallback Project',
+      slug: 'fallback-project',
+      coverImageUrl: '/api/media/fallback.png',
+    });
+    const slide = {
+      id: 'sl-1',
+      title: 'Custom Slide',
+      subtitle: 'Art',
+      imageUrl: '/api/media/custom.png',
+      linkUrl: '/works/fallback-project',
+      sortOrder: 1,
+      isVisible: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    const hiddenSlide = { ...slide, id: 'sl-2', title: 'Hidden', isVisible: false };
+
+    expect(resolveOrbisItems([slide, hiddenSlide], [proj], true)).toHaveLength(1);
+    expect(resolveOrbisItems([slide], [proj], true)[0]?.title).toBe('Custom Slide');
+    expect(resolveOrbisItems([hiddenSlide], [proj], true)[0]?.title).toBe('Fallback Project');
+    expect(resolveOrbisItems([], [proj], false)).toEqual([]);
+  });
+
+  it('renders OrbisShowcaseSection with mode buttons, slides, and returns empty when no items exist', () => {
+    expect(
+      renderToStaticMarkup(
+        createElement(OrbisShowcaseSection, {
+          slides: [],
+          projects: [],
+          useProjectsFallback: false,
+        }),
+      ),
+    ).toBe('');
+
+    const html = renderToStaticMarkup(
+      createElement(OrbisShowcaseSection, {
+        slides: [
+          {
+            id: 'sl-a',
+            title: 'Orbis Frame One',
+            subtitle: '3D Art',
+            imageUrl: '/api/media/orbis-1.png',
+            linkUrl: 'https://example.com/work',
+            sortOrder: 1,
+            isVisible: true,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+        ],
+        projects: [],
+        defaultLayout: 'helix',
+        locale: 'en',
+      }),
+    );
+
+    expect(html).toContain('ORBIS');
+    expect(html).toContain('Sphere');
+    expect(html).toContain('Dome');
+    expect(html).toContain('Helix');
+    expect(html).toContain('Tunnel');
+    expect(html).toContain('Orbis Frame One');
+    expect(html).toContain('/api/media/orbis-1.png');
+  });
+
+  it('renders TopNav with #showcase anchor only when showShowcase is enabled', () => {
+    const withShowcase = renderToStaticMarkup(
+      createElement(TopNav, {
+        siteName: 'DXVV',
+        showShowcase: true,
+        showAbout: false,
+        showFocusAreas: false,
+        showWorks: true,
+        showContact: false,
+        locale: 'en',
+      }),
+    );
+    expect(withShowcase).toContain('href="#showcase"');
+    expect(withShowcase).toContain('3D Gallery');
+
+    const withoutShowcase = renderToStaticMarkup(
+      createElement(TopNav, {
+        siteName: 'DXVV',
+        showAbout: false,
+        showFocusAreas: false,
+        showWorks: true,
+        showContact: false,
+        locale: 'en',
+      }),
+    );
+    expect(withoutShowcase).not.toContain('href="#showcase"');
+  });
+
+  it('renders dark frosted-glass folder cards with expand + button and item counts without nested buttons', () => {
+    const html = renderToStaticMarkup(
+      createElement(WorksSection, {
+        categories: [
+          {
+            id: 'cat-m',
+            name: 'Moodboard',
+            slug: 'moodboard',
+            description: '',
+            previewImagesJson: '[]',
+            sortOrder: 1,
+          },
+        ],
+        projects: [makeProject({ id: 'p-m1', title: 'Art 1', slug: 'art-1', categoryId: 'cat-m' })],
+        folderPreviews: {
+          all: [{ id: 'a1', title: 'Art 1', slug: 'art-1', imageUrl: '/api/media/art1.png' }],
+          moodboard: [{ id: 'm1', title: 'Art 1', slug: 'art-1', imageUrl: '/api/media/art1.png' }],
+        },
+        locale: 'en',
+      }),
+    );
+
+    expect(html).toContain('Moodboard');
+    expect(html).toMatch(/>1<\/span>\s*items/);
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*<button/i);
+  });
+});
+
+describe('HangingLampToggle (Vintage Edison Bulb)', () => {
+  it('defaults to OFF (grayscale) unless localStorage explicitly stores "on"', () => {
+    expect(resolveInitialLampState(null)).toBe(false);
+    expect(resolveInitialLampState('off')).toBe(false);
+    expect(resolveInitialLampState('invalid')).toBe(false);
+    expect(resolveInitialLampState('on')).toBe(true);
+  });
+
+  it('renders OFF by default with grayscale backdrop veil, SVG Edison bulb, and localized prompts', () => {
+    const thHtml = renderToStaticMarkup(createElement(HangingLampToggle, { locale: 'th' }));
+    expect(thHtml).toContain('aria-pressed="false"');
+    expect(thHtml).toContain('data-lamp-veil="on"');
+    expect(thHtml).toContain('grayscale(1)');
+    expect(thHtml).toContain('คลิกเปิดไฟ');
+    expect(thHtml).toContain('<svg');
+
+    const enHtml = renderToStaticMarkup(createElement(HangingLampToggle, { locale: 'en' }));
+    expect(enHtml).toContain('aria-pressed="false"');
+    expect(enHtml).toContain('Click to light up');
+    expect(enHtml).toContain('Turn on the light for full color');
   });
 });

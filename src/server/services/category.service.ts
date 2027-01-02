@@ -1,27 +1,54 @@
 import type { Category } from '@prisma/client';
-import { ValidationError } from '../lib/errors';
+import { NotFoundError, ValidationError } from '../lib/errors';
+import { parseStringArray } from '../lib/json-fields';
 import { revalidatePortfolio } from '../lib/revalidate';
 import { generateSlug, isValidSlug } from '../lib/slug';
-import { assertUniqueIds, mapPrismaError, resolveDb, type ServiceDeps } from './shared';
+import {
+  assertUniqueIds,
+  cleanupMediaUrl,
+  mapPrismaError,
+  resolveAdapter,
+  resolveDb,
+  type ServiceDeps,
+} from './shared';
+
+const MAX_PREVIEW_IMAGES = 6;
 
 export type CategoryWithMeta = Category & {
   _count: {
     projects: number;
   };
   publishedCount: number;
+  previewImages: string[];
 };
 
 export type CreateCategoryInput = {
   name: string;
   slug?: string;
   description?: string;
+  previewImages?: string[];
 };
 
 export type UpdateCategoryInput = Partial<{
   name: string;
   slug: string;
   description: string;
+  previewImages: string[];
 }>;
+
+export function normalizePreviewImages(images?: string[]): string[] {
+  if (!images || images.length === 0) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of images) {
+    const trimmed = raw.trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    result.push(trimmed);
+    if (result.length >= MAX_PREVIEW_IMAGES) break;
+  }
+  return result;
+}
 
 export async function listCategoriesWithMeta(deps?: ServiceDeps): Promise<CategoryWithMeta[]> {
   const db = resolveDb(deps);
@@ -39,6 +66,7 @@ export async function listCategoriesWithMeta(deps?: ServiceDeps): Promise<Catego
   return rows.map(({ projects, ...category }) => ({
     ...category,
     publishedCount: projects.length,
+    previewImages: parseStringArray(category.previewImagesJson),
   }));
 }
 
@@ -70,6 +98,7 @@ export async function createCategory(
 
   const maxSort = await db.category.aggregate({ _max: { sortOrder: true } });
   const sortOrder = (maxSort._max.sortOrder ?? 0) + 1;
+  const previewImages = normalizePreviewImages(input.previewImages);
 
   try {
     const created = await db.category.create({
@@ -77,6 +106,7 @@ export async function createCategory(
         name,
         slug,
         description: input.description ?? '',
+        previewImagesJson: JSON.stringify(previewImages),
         sortOrder,
       },
     });
@@ -93,7 +123,14 @@ export async function updateCategory(
   deps?: ServiceDeps,
 ): Promise<Category> {
   const db = resolveDb(deps);
-  const data: Partial<Pick<Category, 'name' | 'slug' | 'description'>> = {};
+  const adapter = resolveAdapter(deps);
+
+  const existing = await db.category.findUnique({ where: { id } });
+  if (!existing) {
+    throw new NotFoundError('Category not found');
+  }
+
+  const data: Partial<Pick<Category, 'name' | 'slug' | 'description' | 'previewImagesJson'>> = {};
 
   if (input.name !== undefined) {
     const name = input.name.trim();
@@ -118,11 +155,23 @@ export async function updateCategory(
     data.description = input.description;
   }
 
+  let removedImages: string[] = [];
+  if (input.previewImages !== undefined) {
+    const previousImages = parseStringArray(existing.previewImagesJson);
+    const nextImages = normalizePreviewImages(input.previewImages);
+    const nextSet = new Set(nextImages);
+    removedImages = previousImages.filter((url) => !nextSet.has(url));
+    data.previewImagesJson = JSON.stringify(nextImages);
+  }
+
   try {
     const updated = await db.category.update({
       where: { id },
       data,
     });
+    for (const removedUrl of removedImages) {
+      await cleanupMediaUrl(removedUrl, db, adapter);
+    }
     const affectedProjects = await db.project.findMany({
       where: { categoryId: id, isPublished: true },
       select: { slug: true },
@@ -142,6 +191,13 @@ export async function deleteCategory(
   deps?: ServiceDeps,
 ): Promise<{ deletedId: string; uncategorizedCount: number }> {
   const db = resolveDb(deps);
+  const adapter = resolveAdapter(deps);
+
+  const existing = await db.category.findUnique({ where: { id } });
+  if (!existing) {
+    throw new NotFoundError('Category not found');
+  }
+  const previousImages = parseStringArray(existing.previewImagesJson);
 
   try {
     const { uncategorizedCount, affectedSlugs } = await db.$transaction(async (tx) => {
@@ -157,6 +213,9 @@ export async function deleteCategory(
           .map((project) => project.slug),
       };
     });
+    for (const imageUrl of previousImages) {
+      await cleanupMediaUrl(imageUrl, db, adapter);
+    }
     revalidatePortfolio(affectedSlugs);
     return { deletedId: id, uncategorizedCount };
   } catch (err) {

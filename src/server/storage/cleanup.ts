@@ -20,7 +20,7 @@ export async function isStorageKeyReferenced(
 ): Promise<boolean> {
   const mediaUrl = `${MEDIA_URL_PREFIX}${storageKey}`;
 
-  const [siteProfile, focusArea, project, projectImage] = await Promise.all([
+  const [siteProfile, focusArea, category, showcaseSlide, project, projectImage] = await Promise.all([
     db.siteProfile.findFirst({
       where: {
         OR: [
@@ -28,11 +28,20 @@ export async function isStorageKeyReferenced(
           { contactQrImageUrl: mediaUrl },
           { ogImageUrl: mediaUrl },
           { resumeUrl: mediaUrl },
+          { allFolderPreviewImagesJson: { contains: storageKey } },
         ],
       },
       select: { id: true },
     }),
     db.focusArea.findFirst({
+      where: { imageUrl: mediaUrl },
+      select: { id: true },
+    }),
+    db.category.findFirst({
+      where: { previewImagesJson: { contains: storageKey } },
+      select: { id: true },
+    }),
+    db.showcaseSlide.findFirst({
       where: { imageUrl: mediaUrl },
       select: { id: true },
     }),
@@ -51,7 +60,7 @@ export async function isStorageKeyReferenced(
     }),
   ]);
 
-  return Boolean(siteProfile || focusArea || project || projectImage);
+  return Boolean(siteProfile || focusArea || category || showcaseSlide || project || projectImage);
 }
 
 export async function deleteIfUnreferenced(
